@@ -2,7 +2,7 @@
 
 **Pay for any API. Leave no trail.** Anonymous pay-per-request for AI agents and APIs on Stellar testnet: prepaid zero-knowledge tickets, a custom x402 `shadow-pass` scheme, and batched on-chain settlement. I built this for Stellar Hacks: Full Orbit (team GovMind).
 
-> Status: pool contract live on Stellar testnet with seeded anonymity set and end-to-end deposit/prove/redeem proven. SDKs and web app are next. Testnet only, not audited, no real funds.
+> Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Web app is next. Testnet only, not audited, no real funds.
 
 ## Pool on testnet
 
@@ -19,7 +19,27 @@
 3. The API verifies the proof off-chain in milliseconds and answers at once.
 4. The API settles proofs in batches on Stellar and is paid from the pool.
 
-x402 note: current x402 v2 uses `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` headers (legacy `X-PAYMENT` is also seen in the wild). The server SDK will support both; the scheme name here is `shadow-pass`.
+## SDKs and the `shadow-pass` x402 scheme
+
+- [`@shadowpass/client`](packages/client) — tickets, Merkle sync from deposit events, Groth16 proving, and a `fetch` wrapper that pays `shadow-pass` 402s automatically. Browser-compatible core; Node file store + keypair signer under `@shadowpass/client/node`.
+- [`@shadowpass/server`](packages/server) — Express middleware: 402 challenge, off-chain proof verification (~10-15ms measured), nullifier replay protection, persistent proof queue, batched settlement, stats/batches endpoints.
+- [`apps/merchant-demo`](apps/merchant-demo) — Private Health AI demo merchant. [`examples/agent.ts`](examples/agent.ts) — CLI agent that buys tickets, pays for 3 questions, and settles.
+
+The scheme follows x402 v2 (`PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE` headers, `amount` in atomic units, `accepted` echo, CAIP-2 network `stellar:testnet`; legacy `X-PAYMENT` also accepted). Deviations inherent to the custom scheme: the payload is a Groth16 proof + public inputs instead of a signed transaction (no payer address anywhere), settlement is deferred/batched so the response reports `settlement: "pending"` with a proof hash, and `extra` carries `{pool, denomination, depth}`. Full details and measured E2E evidence: [docs/sdk-report.md](docs/sdk-report.md).
+
+SDK E2E on testnet: agent deposit of 10 tickets [`80e1e93e…`](https://stellar.expert/explorer/testnet/tx/80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a), 6 paid questions across two runs (proving 2.3-3.0s each), replayed payment header rejected `nullifier_reused`, settlement batches [`fb0fda07…`](https://stellar.expert/explorer/testnet/tx/fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4) and [`3087a018…`](https://stellar.expert/explorer/testnet/tx/3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a). Pool stats after: 350 deposits, 10 redeemed.
+
+## Run locally
+
+```bash
+npm install
+npm run build
+npm test                 # 21 tests: vectors, stores, 402 parsing, real-proof integration
+npm run merchant         # terminal 1: Private Health AI on http://127.0.0.1:4021
+npm run agent -- --replay  # terminal 2: buy tickets, ask 3, replay demo, settle
+```
+
+First run creates gitignored `.local/` keypairs/tickets/queue (mode 600) and friendbot-funds the demo accounts on testnet.
 
 ## Trusted setup disclosure
 

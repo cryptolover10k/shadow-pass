@@ -71,5 +71,36 @@
    "totalRedeemed": 4
   },
   "ranAt": "2026-12-16T16:37:15.603Z"
+ },
+ "sdkE2e": {
+  "merchant": "GB2BG4QTZKHDEW6IWMGCC5DY3W57XAQCKO4WACNVHIB55XNEFBLZ56GS",
+  "agent": "GBPUDIONYXXNPNKPI3ASSSTXQWGR2V7TI24XOAUU5R6CAOO7VODTXUJB",
+  "note": "Demo merchant/agent keypairs and agent tickets live only in gitignored .local/ (mode 600).",
+  "depositTickets": 10,
+  "depositTx": "80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a",
+  "depositFeeStroops": "103112",
+  "paidRequests": 6,
+  "proveMs": [
+   2900,
+   2465,
+   2637,
+   2957,
+   2345,
+   2519
+  ],
+  "lastVerifyMs": 10,
+  "replayRejected": "HTTP 402 nullifier_reused (reusedBlocked=1)",
+  "settleBatchTxs": [
+   "fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4",
+   "3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a"
+  ],
+  "settleFeeStroopsPerBatch": "240088",
+  "merchantBalanceBeforeStroops": "100000000000",
+  "merchantBalanceAfterStroops": "100000119824",
+  "poolStatsAfter": {
+   "totalDeposits": 350,
+   "totalRedeemed": 10
+  },
+  "ranAt": "2026-12-16T16:51:33Z"
  }
 }
