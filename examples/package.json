@@ -1,0 +1,12 @@
+{
+  "name": "@shadowpass/examples",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ShadowPass examples: CLI agent that pays a merchant with ZK tickets",
+  "scripts": { "build": "tsc -b .", "agent": "node dist/agent.js" },
+  "dependencies": {
+    "@shadowpass/client": "*",
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}

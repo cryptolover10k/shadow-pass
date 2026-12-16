@@ -4,9 +4,19 @@
   "private": true,
   "type": "module",
   "description": "Anonymous pay-per-request for AI agents and APIs on Stellar (testnet)",
+  "workspaces": [
+    "packages/client",
+    "packages/server",
+    "apps/merchant-demo",
+    "examples"
+  ],
   "scripts": {
+    "build": "tsc -b packages/client packages/server apps/merchant-demo examples",
+    "typecheck": "tsc -b packages/client packages/server apps/merchant-demo examples --verbose",
+    "test": "npm run build && tsx --test \"packages/client/test/*.test.ts\" \"packages/server/test/*.test.ts\" \"apps/merchant-demo/test/*.test.ts\"",
+    "merchant": "npm run build && node apps/merchant-demo/dist/index.js",
+    "agent": "npm run build && node examples/dist/agent.js",
     "spike": "node scripts/spike.mjs",
-    "vectors": "node scripts/gen-vectors.mjs",
     "setup:circuits": "node scripts/setup-circuits.mjs",
     "fixtures": "node scripts/gen-fixtures.mjs",
     "deploy:testnet": "node scripts/deploy.mjs",
@@ -18,5 +28,14 @@
     "circomlib": "2.0.5",
     "circomlibjs": "0.1.7",
     "snarkjs": "0.8.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

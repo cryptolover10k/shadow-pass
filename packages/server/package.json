@@ -1,0 +1,17 @@
+{
+  "name": "@shadowpass/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ShadowPass server SDK: x402 shadow-pass Express middleware, off-chain proof verification, batched settlement",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "scripts": { "build": "tsc -b ." },
+  "dependencies": {
+    "@shadowpass/client": "*",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "express": "^4.21.2",
+    "snarkjs": "0.8.0"
+  }
+}

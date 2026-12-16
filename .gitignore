@@ -17,3 +17,5 @@ secret*
 !circuits/artifacts/*.wasm
 # Local testnet identities / ticket secrets for scripts (never commit)
 .local/
+dist/
+*.tsbuildinfo
