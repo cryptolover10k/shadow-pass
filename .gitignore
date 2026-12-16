@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+target/
+*.ptau
+*.zkey
+*.wtns
+circuits/build/
+.stellar/
+*.secret
+secret*
