@@ -9,7 +9,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 soroban-sdk = { workspace = true }
-soroban-poseidon = { workspace = true }
+shadowpass-groth16 = { path = "../groth16" }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }

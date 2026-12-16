@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/spike-verify"]
+members = ["contracts/groth16", "contracts/spike-verify", "contracts/pool"]
 
 [workspace.dependencies]
 soroban-sdk = "30.0.0"

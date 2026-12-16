@@ -1,0 +1,26 @@
+{
+ "circuit": "ticket_spend (depth 20, 5388 constraints, 4 public inputs)",
+ "provingSystem": "Groth16 over BN254 (alt_bn128)",
+ "phase1": {
+  "source": "Hermez Powers of Tau ceremony, 54 contributions + beacon",
+  "file": "powersOfTau28_hez_final_14.ptau",
+  "url": "https://circom.info/powersOfTau28_hez_final_14.ptau",
+  "bytes": 18957464,
+  "blake2b512": "eeefbcf7c3803b523c94112023c7ff89558f9b8e0cf5d6cdcba3ade60f168af4a181c9c21774b94fbae6c90411995f7d854d02ebd93fb66043dbb06f17a831c1",
+  "blake2b512PublishedIn": "https://github.com/iden3/snarkjs (README, BN128 ptau table)",
+  "sha256": "489be9e5ac65d524f7b1685baac8a183c6e77924fdb73d2b8105e335f277895d",
+  "powersoftauVerify": "passed 2026-12-16 (snarkjs powersOfTau.verify -> true)"
+ },
+ "phase2": {
+  "contributions": [
+   "shadowpass-govmind-phase2-2026-12-16 (one contribution, by me)"
+  ],
+  "disclosure": "Hackathon setup. Production would need a proper multi-party ceremony for phase 2."
+ },
+ "artifacts": {
+  "ticket_spend.zkey": "a7be606a6241795ec602b7ffccff7d0b3ccd447506b27c37d8af813ebe0084a9",
+  "ticket_spend.wasm": "452bf4abdc09991f4cdd1d0e68ac81c36a6635211373185e393dd7f5bacf04f7",
+  "verification_key.json": "900424cec3271342ebbbb6c1042623d09a22e44772e254211aa6f9e2f4014dd5"
+ },
+ "date": "2026-12-16T16:23:10.294Z"
+}

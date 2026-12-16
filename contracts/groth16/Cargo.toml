@@ -1,0 +1,12 @@
+[package]
+name = "shadowpass-groth16"
+version = "0.1.0"
+edition = "2021"
+description = "Groth16/BN254 verifier + Poseidon helpers shared by ShadowPass contracts"
+
+[dependencies]
+soroban-sdk = { workspace = true }
+soroban-poseidon = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

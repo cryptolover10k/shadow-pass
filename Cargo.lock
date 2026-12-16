@@ -1593,6 +1593,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "shadowpass-groth16"
+version = "0.1.0"
+dependencies = [
+ "soroban-poseidon",
+ "soroban-sdk",
+]
+
+[[package]]
+name = "shadowpass-pool"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shadowpass-groth16",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "shake"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1862,7 +1882,7 @@ name = "spike-verify"
 version = "0.1.0"
 dependencies = [
  "serde_json",
- "soroban-poseidon",
+ "shadowpass-groth16",
  "soroban-sdk",
 ]
 

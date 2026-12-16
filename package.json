@@ -6,9 +6,12 @@
   "description": "Anonymous pay-per-request for AI agents and APIs on Stellar (testnet)",
   "scripts": {
     "spike": "node scripts/spike.mjs",
-    "vectors": "node scripts/gen-vectors.mjs"
+    "vectors": "node scripts/gen-vectors.mjs",
+    "setup:circuits": "node scripts/setup-circuits.mjs",
+    "fixtures": "node scripts/gen-fixtures.mjs"
   },
   "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
     "circomlib": "2.0.5",
     "circomlibjs": "0.1.7",
     "snarkjs": "0.8.0"

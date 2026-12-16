@@ -10,3 +10,10 @@ circuits/build/
 .stellar/
 *.secret
 secret*
+# Public proving parameters are committed on purpose (reproducible demo;
+# the web app serves wasm+zkey). Everything else generated stays out.
+!circuits/artifacts/
+!circuits/artifacts/*.zkey
+!circuits/artifacts/*.wasm
+# Local testnet identities / ticket secrets for scripts (never commit)
+.local/
