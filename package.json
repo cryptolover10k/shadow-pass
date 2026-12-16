@@ -13,7 +13,7 @@
   "scripts": {
     "build": "tsc -b packages/client packages/server apps/merchant-demo examples",
     "typecheck": "tsc -b packages/client packages/server apps/merchant-demo examples --verbose",
-    "test": "npm run build && tsx --test \"packages/client/test/*.test.ts\" \"packages/server/test/*.test.ts\" \"apps/merchant-demo/test/*.test.ts\"",
+    "test": "npm run build && tsx --test --test-force-exit \"packages/client/test/*.test.ts\" \"packages/server/test/*.test.ts\" \"apps/merchant-demo/test/*.test.ts\"",
     "merchant": "npm run build && node apps/merchant-demo/dist/index.js",
     "agent": "npm run build && node examples/dist/agent.js",
     "spike": "node scripts/spike.mjs",
