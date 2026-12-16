@@ -22,6 +22,8 @@ export interface MerchantConfig {
   price?: string;
   settleThreshold?: number;
   settleIntervalMs?: number;
+  /** Browser origin(s) allowed by CORS (web app). Default "*". */
+  webOrigin?: string | string[];
 }
 
 export function defaultMerchantConfig(merchantKeypair: Keypair): MerchantConfig {
@@ -36,6 +38,9 @@ export function defaultMerchantConfig(merchantKeypair: Keypair): MerchantConfig 
     vkPath: process.env.VK_PATH ?? join(root, "circuits/artifacts/verification_key.json"),
     queueFile: process.env.MERCHANT_QUEUE_FILE ?? join(root, ".local/merchant-queue.json"),
     ...(process.env.STELLAR_RPC_URL ? { rpcUrl: process.env.STELLAR_RPC_URL } : {}),
+    ...(process.env.WEB_ORIGIN
+      ? { webOrigin: process.env.WEB_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean) }
+      : {}),
   };
 }
 
@@ -54,11 +59,43 @@ export function createMerchantApp(config: MerchantConfig): { app: Express; pay: 
     ...(config.rpcUrl ? { rpcUrl: config.rpcUrl } : {}),
     ...(config.settleThreshold ? { settleThreshold: config.settleThreshold } : {}),
     ...(config.settleIntervalMs ? { settleIntervalMs: config.settleIntervalMs } : {}),
+    ...(config.webOrigin ? { corsOrigin: config.webOrigin } : {}),
     logger: (msg) => console.log(`[merchant] ${msg}`),
   });
 
   const app = express();
   app.disable("x-powered-by");
+
+  // CORS for the web app. The paid route needs a preflight answer: browsers
+  // send OPTIONS before a POST carrying the PAYMENT-SIGNATURE header, and
+  // must be allowed to read PAYMENT-REQUIRED / PAYMENT-RESPONSE back.
+  // Origin is configurable via WEB_ORIGIN (comma-separated); default "*"
+  // for the public testnet demo.
+  const allowedOrigins = config.webOrigin
+    ? Array.isArray(config.webOrigin)
+      ? config.webOrigin
+      : [config.webOrigin]
+    : null;
+  app.use((req, res, next) => {
+    const origin = req.get("origin");
+    if (!allowedOrigins) {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+    } else if (origin && allowedOrigins.includes(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+    }
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "content-type, payment-signature, x-payment");
+    res.setHeader(
+      "Access-Control-Expose-Headers",
+      "payment-required, payment-response, x-payment-response",
+    );
+    if (req.method === "OPTIONS") {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
 
   app.get("/", (_req, res) => {
     res.json({

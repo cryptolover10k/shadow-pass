@@ -99,6 +99,12 @@ export interface ShadowPassServerOptions {
   settleIntervalMs?: number;
   /** Expose POST /__shadowpass/settle (default true; protect it in production). */
   settleEndpoint?: boolean;
+  /**
+   * CORS origin(s) allowed to call the paid route + stats endpoints from a
+   * browser. Default "*" (public demo APIs); set to your web origin in
+   * production, e.g. "https://shadowpass.example".
+   */
+  corsOrigin?: string | string[];
   logger?: (msg: string) => void;
 }
 
@@ -153,8 +159,15 @@ function stroopsToDecimal(stroops: bigint, decimals: number): string {
   return frac ? `${whole}.${frac}` : whole.toString();
 }
 
-function cors(res: Response): void {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+function cors(res: Response, req?: Request, allowed: string | string[] = "*"): void {
+  const origin = req?.get("origin");
+  let allow = "*";
+  if (allowed !== "*") {
+    const list = Array.isArray(allowed) ? allowed : [allowed];
+    allow = origin && list.includes(origin) ? origin : list[0]!;
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Origin", allow);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "content-type, payment-signature, x-payment");
   res.setHeader("Access-Control-Expose-Headers", "payment-required, payment-response, x-payment-response");
@@ -237,7 +250,7 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
       },
       accepts: [requirements(req)],
     };
-    cors(res);
+    cors(res, req, opts.corsOrigin);
     res.setHeader("PAYMENT-REQUIRED", base64EncodeJson(body));
     res.status(402).json(body);
   }
@@ -335,21 +348,21 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
   }
 
   const router = express.Router();
-  router.options("/__shadowpass/*", (_req, res) => {
-    cors(res);
+  router.options("/__shadowpass/*", (req, res) => {
+    cors(res, req, opts.corsOrigin);
     res.status(204).end();
   });
-  router.get("/__shadowpass/stats", (_req, res) => {
-    cors(res);
+  router.get("/__shadowpass/stats", (req, res) => {
+    cors(res, req, opts.corsOrigin);
     res.json(stats());
   });
-  router.get("/__shadowpass/batches", (_req, res) => {
-    cors(res);
+  router.get("/__shadowpass/batches", (req, res) => {
+    cors(res, req, opts.corsOrigin);
     res.json({ batches: queue.state.batches });
   });
   if (opts.settleEndpoint !== false) {
-    router.post("/__shadowpass/settle", async (_req, res) => {
-      cors(res);
+    router.post("/__shadowpass/settle", async (req, res) => {
+      cors(res, req, opts.corsOrigin);
       try {
         const result = await settleNow();
         res.json({ ...result, stats: stats() });
@@ -465,7 +478,7 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
         queue.enqueue(item);
         queue.countValidProof(verifyMs);
 
-        cors(res);
+        cors(res, req, opts.corsOrigin);
         res.setHeader(
           "PAYMENT-RESPONSE",
           base64EncodeJson({
