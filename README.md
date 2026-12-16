@@ -2,7 +2,7 @@
 
 **Pay for any API. Leave no trail.** Anonymous pay-per-request for AI agents and APIs on Stellar testnet: prepaid zero-knowledge tickets, a custom x402 `shadow-pass` scheme, and batched on-chain settlement. I built this for Stellar Hacks: Full Orbit (team GovMind).
 
-> Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Web app is next. Testnet only, not audited, no real funds.
+> Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Web app built and verified locally (Phase 4). Testnet only, not audited, no real funds.
 
 ## Pool on testnet
 
@@ -37,9 +37,25 @@ npm run build
 npm test                 # 21 tests: vectors, stores, 402 parsing, real-proof integration
 npm run merchant         # terminal 1: Private Health AI on http://127.0.0.1:4021
 npm run agent -- --replay  # terminal 2: buy tickets, ask 3, replay demo, settle
+npm run web:dev          # web app on http://localhost:3000
 ```
 
 First run creates gitignored `.local/` keypairs/tickets/queue (mode 600) and friendbot-funds the demo accounts on testnet.
+
+## Web app
+
+`apps/web` — landing, Wallet, Live demo, Merchant, What the chain sees,
+matching the design mockups with every number real (pool contract,
+merchant stats, or your browser wallet). Judges need nothing installed:
+the Wallet creates a friendbot-funded testnet demo wallet in the browser
+(Freighter also supported), buys tickets with a real deposit, and the
+live demo proves in-browser (2.2-3.0s measured in headless Chromium),
+shows what the API saw, rejects a replayed ticket, and settles a real
+`redeem_batch` from the Merchant screen. The chain screen contrasts
+three real direct payments (labelled honestly, not x402 facilitator txs)
+with the pool deposit + batch payouts. Evidence, screenshots and deploy
+topology: [docs/web-report.md](docs/web-report.md). Not deployed publicly
+yet.
 
 ## Trusted setup disclosure
 
@@ -62,4 +78,4 @@ Groth16 needs a trusted setup. Phase 1 is the public Hermez Powers of Tau (`powe
 
 ## Built with
 
-Soroban (BN254 + Poseidon host functions, CAP-0074/0075), Circom/snarkjs (Groth16 over BN254), x402, Next.js (web app, coming).
+Soroban (BN254 + Poseidon host functions, CAP-0074/0075), Circom/snarkjs (Groth16 over BN254), x402, Next.js.
