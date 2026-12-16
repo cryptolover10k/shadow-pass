@@ -1,0 +1,38 @@
+{
+  "name": "@shadowpass/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ShadowPass web app: landing, Wallet, Live demo, Merchant, What the chain sees (Stellar testnet)",
+  "scripts": {
+    "predev": "node scripts/copy-circuits.mjs",
+    "dev": "next dev --webpack -p 3000",
+    "prebuild": "node scripts/copy-circuits.mjs",
+    "build": "next build --webpack",
+    "prestart": "node scripts/copy-circuits.mjs",
+    "start": "next start -p 3000",
+    "test": "tsx --test test/*.test.ts",
+    "e2e": "node scripts/e2e.mjs",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/sora": "^5.2.5",
+    "@shadowpass/client": "*",
+    "@stellar/freighter-api": "^6.0.1",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "buffer": "^6.0.3",
+    "next": "^16.5.2",
+    "process": "^0.11.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "^1.66.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

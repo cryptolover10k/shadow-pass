@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <rect width="160" height="160" fill="#09090F"/>
+  <defs><clipPath id="sun"><circle cx="60" cy="80" r="25"/></clipPath></defs>
+  <path d="M24 36H136A14 14 0 0 1 150 50V70A10 10 0 0 0 150 90V110A14 14 0 0 1 136 124H24A14 14 0 0 1 10 110V90A10 10 0 0 0 10 70V50A14 14 0 0 1 24 36Z" fill="none" stroke="#D4FF3A" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M112 46V114" stroke="#D4FF3A" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <circle cx="60" cy="80" r="24" fill="#D4FF3A"/>
+  <g clip-path="url(#sun)">
+    <circle cx="72" cy="74" r="20" fill="#09090F"/>
+    <circle cx="72" cy="74" r="20" fill="none" stroke="#7C5CFF" stroke-width="3"/>
+  </g>
+  <circle cx="131" cy="80" r="7" fill="#D4FF3A"/>
+</svg>

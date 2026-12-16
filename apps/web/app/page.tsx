@@ -1,0 +1,247 @@
+import Link from "next/link";
+import { LogoLockup, LogoMark } from "@/components/Logo";
+import { PoolCount } from "@/components/PoolCount";
+import { POOL_ID, explorerContract, explorerTx } from "@/lib/config";
+import { SDK_E2E } from "@/lib/deployments";
+import { shortHash } from "@/lib/format";
+
+export default function LandingPage() {
+  return (
+    <div className="landing">
+      <header className="landing-nav">
+        <Link href="/" aria-label="ShadowPass home">
+          <LogoLockup markSize={36} textSize={19} />
+        </Link>
+        <nav aria-label="Site">
+          <Link className="nav-link" href="/app">Wallet</Link>
+          <Link className="nav-link" href="/app/demo">Live demo</Link>
+          <Link className="nav-link" href="/app/merchant">Merchant</Link>
+          <Link className="nav-link" href="/app/chain">What the chain sees</Link>
+        </nav>
+      </header>
+
+      <section className="hero">
+        <LogoMark size={150} animated />
+        <h1>
+          Pay for any API.
+          <br />
+          Leave no trail.
+        </h1>
+        <p className="lede">
+          With x402, every API call is a public on-chain payment — anyone can
+          see which wallet paid a health AI, and when. I built ShadowPass so
+          agents and APIs can pay per request anonymously on Stellar, with
+          prepaid zero-knowledge tickets.
+        </p>
+        <div className="hero-ctas">
+          <Link className="btn btn-primary" href="/app/demo">
+            Try the live demo
+          </Link>
+          <Link className="btn" href="/app/chain">
+            See what the chain sees
+          </Link>
+        </div>
+        <p style={{ marginTop: 22 }}>
+          <span className="pill">Stellar testnet · 0.01 XLM per ticket</span>{" "}
+          <span className="pill pill-violet">
+            <PoolCount /> unspent tickets in the pool right now
+          </span>
+        </p>
+      </section>
+
+      <section className="section" aria-labelledby="problem">
+        <h2 id="problem">The problem: x402 payments are a public trail</h2>
+        <p className="sub">
+          Pay-per-request is the right model for AI agents, but the standard
+          payment flow publishes the payer. A wallet that pays a health AI,
+          a legal-advice API or a trading feed three times tonight can be
+          read by anyone, forever, and linked to everything else it ever paid
+          for.
+        </p>
+        <div className="grid-3">
+          <div className="card">
+            <h3>Who paid is public</h3>
+            <p className="muted">
+              The payer address sits in every settlement transaction. The API
+              knows, and so does every observer.
+            </p>
+          </div>
+          <div className="card">
+            <h3>Requests link together</h3>
+            <p className="muted">
+              Same wallet, same API, three times — a pattern of life, built
+              from payment metadata alone.
+            </p>
+          </div>
+          <div className="card">
+            <h3>Agents can&apos;t opt out</h3>
+            <p className="muted">
+              An agent paying per call has no cash option. ShadowPass is the
+              cash: prepaid tickets, spent with a proof, not an identity.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <p className="sub">
+          Deposit once, prove per request, settle in batches. The API is
+          paid, but it can&apos;t tell who paid or link two requests together.
+        </p>
+        <div className="grid-3">
+          <div className="card">
+            <div className="step-num">1 · Deposit</div>
+            <h3>Buy fixed-value tickets</h3>
+            <p className="muted">
+              Deposit into the pool contract and get 0.01 XLM tickets. The
+              contract stores only Poseidon commitments in a Merkle tree —
+              never who will spend them, or where.
+            </p>
+          </div>
+          <div className="card">
+            <div className="step-num">2 · Prove</div>
+            <h3>Pay with a zero-knowledge proof</h3>
+            <p className="muted">
+              When an API answers <span className="mono">402 Payment Required</span>{" "}
+              with the <span className="mono lime">shadow-pass</span> scheme,
+              your agent proves &ldquo;I own an unspent ticket&rdquo; plus a
+              nullifier that marks it spent — without revealing which ticket
+              it was. No payer address anywhere.
+            </p>
+          </div>
+          <div className="card">
+            <div className="step-num">3 · Settle</div>
+            <h3>Merchants settle in batches</h3>
+            <p className="muted">
+              The API verifies the proof off-chain in milliseconds and answers
+              straight away, then settles proofs in batches on Stellar and is
+              paid from the pool. On-chain: deposits in, batch payouts out,
+              no link between them.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="sdk">
+        <h2 id="sdk">Two SDKs, one scheme</h2>
+        <p className="sub">
+          I built <span className="mono">@shadowpass/client</span> and{" "}
+          <span className="mono">@shadowpass/server</span> around the x402 v2
+          flow with a custom <span className="mono lime">shadow-pass</span>{" "}
+          scheme. This is the real API from this repo:
+        </p>
+        <div className="grid-2">
+          <pre className="code" aria-label="Client SDK example">{`import { ShadowPassClient } from "@shadowpass/client";
+
+const client = new ShadowPassClient({
+  poolId, store, signer,
+  prover: { wasm, zkey },
+});
+await client.buyTickets(10);
+
+// Pays the 402 automatically, with a proof:
+const { response, receipt } = await client.fetch(
+  "https://api.example/ask",
+  { method: "POST", body: JSON.stringify({ q }) },
+);`}</pre>
+          <pre className="code" aria-label="Server SDK example">{`import { shadowPass } from "@shadowpass/server";
+
+const pay = shadowPass({
+  price: "0.01",          // one ticket per request
+  payTo: merchantAddress, // proofs bind to it
+  pool: poolContractId,
+  asset: tokenSacId,
+  network: "stellar:testnet",
+  vk, settler, queueFile,
+});
+app.use(pay.router);      // stats / batches / settle
+app.post("/ask", pay, handler);`}</pre>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="proof">
+        <h2 id="proof">Live on Stellar testnet</h2>
+        <p className="sub">
+          Every number in this app comes from the chain, the demo merchant, or
+          your own browser wallet. The pool contract and the first end-to-end
+          run are public:
+        </p>
+        <div className="card">
+          <div className="kv">
+            <span className="k">Pool contract</span>
+            <span className="v mono">
+              <a href={explorerContract(POOL_ID)} target="_blank" rel="noreferrer">
+                {POOL_ID.slice(0, 8)}…{POOL_ID.slice(-6)}
+              </a>
+            </span>
+          </div>
+          <div className="kv">
+            <span className="k">Ticket denomination</span>
+            <span className="v">0.01 XLM (native SAC, testnet)</span>
+          </div>
+          <div className="kv">
+            <span className="k">Agent deposit (10 tickets)</span>
+            <span className="v mono">
+              <a href={explorerTx(SDK_E2E.depositTx)} target="_blank" rel="noreferrer">
+                {shortHash(SDK_E2E.depositTx)}
+              </a>
+            </span>
+          </div>
+          <div className="kv">
+            <span className="k">Settlement batch (3 proofs)</span>
+            <span className="v mono">
+              <a
+                href={explorerTx(SDK_E2E.settleBatchTxs[0]!)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {shortHash(SDK_E2E.settleBatchTxs[0]!)}
+              </a>
+            </span>
+          </div>
+          <div className="kv">
+            <span className="k">Unspent tickets in pool</span>
+            <span className="v">
+              <PoolCount /> (live from contract stats)
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="limits">
+        <h2 id="limits">Honest limits</h2>
+        <p className="sub">
+          Judges should not have to guess. These are the real limits of what I
+          built:
+        </p>
+        <div className="limits">
+          {[
+            ["Anonymity set", "Privacy is only as strong as the number of unspent tickets in the pool. On testnet I seeded many deposits; I say so."],
+            ["Timing", "Depositing and spending a minute later can be linked by timing. The app tells you to buy ahead."],
+            ["Fixed denominations", "Every ticket is the same size (0.01 XLM here). Mixed amounts would leak which deposit a spend came from."],
+            ["Settlement race", "Until a batch settles, a ticket shown to two APIs at once pays only the first to settle. Acceptable for 0.01 XLM tickets; merchants settle often."],
+            ["Network privacy", "ShadowPass hides who paid, not your IP address. Use Tor or a VPN for that."],
+            ["Trusted setup", "Groth16 needs one. Phase 1 is the public Hermez Powers of Tau; phase 2 is one contribution by me for this hackathon. Production needs a proper ceremony."],
+            ["Not audited", "Testnet only, no real funds. The demo API's answers are canned, not medical advice."],
+          ].map(([title, body]) => (
+            <div className="card" key={title}>
+              <b>{title}.</b> <span className="muted">{body}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="footer">
+        <span>
+          ShadowPass · team GovMind · I built this for Stellar Hacks: Full
+          Orbit.
+        </span>
+        <span>
+          Soroban BN254 + Poseidon · Circom/snarkjs · x402 · Next.js ·{" "}
+          <Link href="/app/demo">live demo</Link>
+        </span>
+      </footer>
+    </div>
+  );
+}

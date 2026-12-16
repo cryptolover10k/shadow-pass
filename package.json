@@ -8,7 +8,8 @@
     "packages/client",
     "packages/server",
     "apps/merchant-demo",
-    "examples"
+    "examples",
+    "apps/web"
   ],
   "scripts": {
     "build": "tsc -b packages/client packages/server apps/merchant-demo examples",
@@ -21,7 +22,11 @@
     "fixtures": "node scripts/gen-fixtures.mjs",
     "deploy:testnet": "node scripts/deploy.mjs",
     "seed:testnet": "node scripts/seed.mjs",
-    "e2e:testnet": "node scripts/e2e-testnet.mjs"
+    "e2e:testnet": "node scripts/e2e-testnet.mjs",
+    "web:dev": "npm run dev -w @shadowpass/web",
+    "web:build": "npm run build -w @shadowpass/web",
+    "web:start": "npm run start -w @shadowpass/web",
+    "normal-trail": "node scripts/normal-trail.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",

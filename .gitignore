@@ -19,3 +19,8 @@ secret*
 .local/
 dist/
 *.tsbuildinfo
+
+# Next.js web app
+.next/
+apps/web/public/circuits/
+apps/web/.env.local
