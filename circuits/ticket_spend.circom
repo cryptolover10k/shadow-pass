@@ -45,6 +45,5 @@ template TicketSpend(depth) {
     signal merchantSq <== merchantHash * merchantHash;
     signal requestSq <== requestHash * requestHash;
     signal bind <== merchantSq + requestSq;
-    bind === merchantHash * merchantHash + requestHash * requestHash;
 }
 component main {public [root, nullifierHash, merchantHash, requestHash]} = TicketSpend(20);
