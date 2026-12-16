@@ -1,1 +1,12 @@
-{ "network": "testnet", "spikeVerify": null }
+{
+  "network": "testnet",
+  "protocolVersion": 30,
+  "spikeVerify": {
+    "contractId": "CD4WSWDDCZUT63236YOALTAJDPF22GVECVZCI6K6OQ3DB6VYPI5WXDRR",
+    "wasmHash": "3559c49bdc9e7f7c48a326cad45129c9a6ce6801e933aed589390e15c50a8342",
+    "deployer": "GAMU3RKRYQIKXCX5OPGI3FZ7FISG3APCIPFX4BO6AJQJODES4TWN3YNW",
+    "uploadTx": "c282cba44a271762b16b3ec1aca0af70d274f7752aa62d046094125cc244fa6c",
+    "deployTx": "f4406ca552caf612bd4516237560ba2860926100e48828ec38b1156cbe35cad2",
+    "verifyTx": "0be1422583c550b81002083da8b5ed7ff4b2d79682e374396088c603abb31348"
+  }
+}

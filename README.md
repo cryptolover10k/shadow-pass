@@ -30,7 +30,7 @@ Groth16 needs a trusted setup. The spike used a locally generated Powers of Tau 
 
 ## Spike evidence
 
-See [docs/spike-report.md](docs/spike-report.md) for the day-1 go/no-go: versions, proving times, on-chain cost per proof, contract ID and transaction hashes.
+**GO (2026-12-16):** a Groth16/BN254 proof verifies on Stellar testnet — contract [`CD4WSWDDCZUT63236YOALTAJDPF22GVECVZCI6K6OQ3DB6VYPI5WXDRR`](https://stellar.expert/explorer/testnet/contract/CD4WSWDDCZUT63236YOALTAJDPF22GVECVZCI6K6OQ3DB6VYPI5WXDRR), verify tx [`0be14225…`](https://stellar.expert/explorer/testnet/tx/0be1422583c550b81002083da8b5ed7ff4b2d79682e374396088c603abb31348) returning `true` for 10,530 stroops. Full evidence in [docs/spike-report.md](docs/spike-report.md).
 
 ## Built with
 
