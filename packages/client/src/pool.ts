@@ -348,3 +348,8 @@ export class PoolClient {
 }
 
 export { nativeToScVal };
+
+/** ScVal args for redeem_batch (exported for server-side simulation). */
+export function redeemBatchArgs(merchant: string, items: RedeemItem[]): xdr.ScVal[] {
+  return [scAddress(merchant), scVec(items.map(scRedeemItem))];
+}

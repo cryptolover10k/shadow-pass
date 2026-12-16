@@ -3,7 +3,7 @@
  * signer. Kept out of the core entry so browser bundles stay clean.
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
 import type { TransactionSigner } from "./pool.js";
 import { emptyState, type TicketStore, type TicketStoreState } from "./tickets.js";
@@ -60,4 +60,42 @@ export class KeypairSigner implements TransactionSigner {
     tx.sign(this.keypair);
     return tx.toXDR();
   }
+}
+
+
+/** Walk up from `start` to the repo root (the dir holding deployments/testnet.json). */
+export function findRepoRoot(start: string = process.cwd()): string {
+  let dir = resolve(start);
+  for (let i = 0; i < 8; i++) {
+    if (existsSync(join(dir, "deployments", "testnet.json"))) return dir;
+    const parent = resolve(dir, "..");
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return resolve(start);
+}
+
+/**
+ * Load a testnet keypair from a gitignored env file (`VAR=S...`), creating
+ * and friendbot-funding one on first run. Testnet/dev only: the secret is
+ * written mode 600 and never logged. Returns the keypair and whether it was
+ * newly created.
+ */
+export async function ensureTestnetKeypair(
+  envFile: string,
+  envVar: string,
+): Promise<{ keypair: Keypair; created: boolean }> {
+  if (existsSync(envFile)) {
+    const text = readFileSync(envFile, "utf8");
+    const match = text.match(new RegExp(`^${envVar}=(\\S+)`, "m"));
+    if (match) return { keypair: Keypair.fromSecret(match[1]!), created: false };
+  }
+  const keypair = Keypair.random();
+  mkdirSync(dirname(envFile), { recursive: true });
+  writeFileSync(envFile, `${envVar}=${keypair.secret()}\n`, { mode: 0o600 });
+  chmodSync(envFile, 0o600);
+  const res = await fetch(`https://friendbot.stellar.org/?addr=${keypair.publicKey()}`);
+  if (!res.ok && res.status !== 400)
+    throw new Error(`friendbot funding failed: HTTP ${res.status}`);
+  return { keypair, created: true };
 }
