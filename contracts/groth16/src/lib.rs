@@ -99,10 +99,38 @@ pub fn be32_from_u256(x: &U256) -> BytesN<32> {
 }
 
 /// Poseidon(a, b), t=3 circomlib parameters. Inputs must be field elements.
+///
+/// Cost note (measured on testnet): `soroban_poseidon::poseidon_hash`
+/// constructs a fresh sponge per call, reloading all round constants
+/// (204 U256 values) — ~2.16M instructions per hash. Reusing one
+/// `PoseidonHasher` for many hashes amortises parameter loading; the
+/// pool deposit path depends on this to fit the 100M instruction cap.
+pub struct PoseidonHasher {
+    env: Env,
+    sponge: soroban_poseidon::PoseidonSponge<3, Bn254Fr>,
+}
+
+impl PoseidonHasher {
+    pub fn new(env: &Env) -> Self {
+        Self {
+            env: env.clone(),
+            sponge: soroban_poseidon::PoseidonSponge::<3, Bn254Fr>::new(env),
+        }
+    }
+
+    pub fn hash2(&mut self, a: &BytesN<32>, b: &BytesN<32>) -> BytesN<32> {
+        let inputs = vec![
+            &self.env,
+            u256_from_be32(&self.env, a),
+            u256_from_be32(&self.env, b),
+        ];
+        be32_from_u256(&self.sponge.compute_hash(&inputs))
+    }
+}
+
+/// One-shot Poseidon(a, b). Prefer `PoseidonHasher` when hashing repeatedly.
 pub fn poseidon2(env: &Env, a: &BytesN<32>, b: &BytesN<32>) -> BytesN<32> {
-    let inputs = vec![env, u256_from_be32(env, a), u256_from_be32(env, b)];
-    let hash = soroban_poseidon::poseidon_hash::<3, Bn254Fr>(env, &inputs);
-    be32_from_u256(&hash)
+    PoseidonHasher::new(env).hash2(a, b)
 }
 
 /// Field element from a small integer (domain constants 1/2/3).

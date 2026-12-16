@@ -17,14 +17,18 @@
 //! payment is made, and a failed invocation rolls back regardless.
 mod encoding;
 
-use shadowpass_groth16::{is_field_element, poseidon2, verify, Proof, VerificationKey};
+use shadowpass_groth16::{is_field_element, verify, PoseidonHasher, Proof, VerificationKey};
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token, Address, BytesN,
     Env, Vec,
 };
 
 pub const MAX_BATCH: u32 = 3;
-pub const MAX_DEPOSIT: u32 = 256;
+/// Per-transaction deposit cap. Measured on testnet: one Poseidon hash
+/// costs ~1.1M instructions (permutation host fn, sponge reused), and the
+/// frontier batch insert below needs ~51 hashes for 32 leaves, fitting
+/// the 100M instruction cap. Clients chunk larger buys into 32s.
+pub const MAX_DEPOSIT: u32 = 32;
 pub const ROOTS_HISTORY: u32 = 64;
 // TTL: bump-on-access. 17_280 ledgers ~= 1 day at ~5s ledgers.
 const TTL_THRESHOLD: u32 = 501_120; // ~29 days
@@ -86,7 +90,7 @@ pub struct Stats {
 enum DataKey {
     Config,
     NextLeafIndex,
-    FilledSubtrees,
+    Frontier,
     ZeroHashes,
     Roots,
     TotalRedeemed,
@@ -133,17 +137,20 @@ impl Pool {
             return Err(Error::InvalidVerificationKey);
         }
         let zero = BytesN::from_array(&env, &[0u8; 32]);
+        let mut hasher = PoseidonHasher::new(&env);
         let mut zeros: Vec<BytesN<32>> = Vec::new(&env);
         zeros.push_back(zero.clone());
         for i in 0..depth {
             let z = zeros.get(i).unwrap();
-            let next = poseidon2(&env, &z, &z);
+            let next = hasher.hash2(&z, &z);
             zeros.push_back(next);
         }
         let empty_root = zeros.get(depth).unwrap();
-        let mut filled: Vec<BytesN<32>> = Vec::new(&env);
+        // Frontier[level] is valid iff bit `level` of next_leaf_index is
+        // set (binary decomposition of the leaf count).
+        let mut frontier: Vec<BytesN<32>> = Vec::new(&env);
         for i in 0..depth {
-            filled.push_back(zeros.get(i).unwrap());
+            frontier.push_back(zeros.get(i).unwrap());
         }
         let mut roots: Vec<BytesN<32>> = Vec::new(&env);
         roots.push_back(empty_root);
@@ -154,7 +161,7 @@ impl Pool {
             &Config { admin, token, denomination, vk, depth },
         );
         s.set(&DataKey::NextLeafIndex, &0u32);
-        s.set(&DataKey::FilledSubtrees, &filled);
+        s.set(&DataKey::Frontier, &frontier);
         s.set(&DataKey::ZeroHashes, &zeros);
         s.set(&DataKey::Roots, &roots);
         s.set(&DataKey::TotalRedeemed, &0u32);
@@ -202,24 +209,54 @@ impl Pool {
         );
 
         let zeros: Vec<BytesN<32>> = s.get(&DataKey::ZeroHashes).unwrap();
-        let mut filled: Vec<BytesN<32>> = s.get(&DataKey::FilledSubtrees).unwrap();
-        let mut root = BytesN::from_array(&env, &[0u8; 32]);
-        for commitment in commitments.iter() {
-            let leaf_index = next_leaf;
-            let mut cur = commitment.clone();
-            let mut idx = leaf_index;
-            for level in 0..cfg.depth {
-                if idx % 2 == 0 {
-                    filled.set(level, cur.clone());
-                    cur = poseidon2(&env, &cur, &zeros.get(level).unwrap());
-                } else {
-                    cur = poseidon2(&env, &filled.get(level).unwrap(), &cur);
-                }
-                idx /= 2;
+        let mut frontier: Vec<BytesN<32>> = s.get(&DataKey::Frontier).unwrap();
+        let mut hasher = PoseidonHasher::new(&env);
+        // Frontier batch insert: pair leaves level by level, merging with
+        // the stored frontier where the batch starts mid-subtree. This
+        // shares internal-node hashes across the batch (~51 hashes for
+        // 32 leaves at depth 20, vs 640 for naive per-leaf insertion).
+        let first_leaf = next_leaf;
+        let mut items = commitments.clone();
+        let mut start = next_leaf;
+        for level in 0..cfg.depth {
+            if items.is_empty() {
+                break;
             }
-            root = cur;
-            next_leaf += 1;
-            Deposit { leaf_index, commitment }.publish(&env);
+            let mut next_items: Vec<BytesN<32>> = Vec::new(&env);
+            let mut i = 0u32;
+            if start % 2 == 1 {
+                let combined = hasher.hash2(&frontier.get(level).unwrap(), &items.get(0).unwrap());
+                next_items.push_back(combined);
+                i = 1;
+            }
+            while i + 1 < items.len() {
+                let combined = hasher.hash2(&items.get(i).unwrap(), &items.get(i + 1).unwrap());
+                next_items.push_back(combined);
+                i += 2;
+            }
+            if i < items.len() {
+                frontier.set(level, items.get(i).unwrap());
+            }
+            items = next_items;
+            start /= 2;
+        }
+        next_leaf += n;
+        let root = if next_leaf as u64 == (1u64 << cfg.depth) {
+            items.get(0).unwrap()
+        } else {
+            // Fold the frontier with zero hashes to get the new root.
+            let mut acc = zeros.get(0).unwrap();
+            for level in 0..cfg.depth {
+                if (next_leaf >> level) & 1 == 1 {
+                    acc = hasher.hash2(&frontier.get(level).unwrap(), &acc);
+                } else {
+                    acc = hasher.hash2(&acc, &zeros.get(level).unwrap());
+                }
+            }
+            acc
+        };
+        for (j, commitment) in commitments.iter().enumerate() {
+            Deposit { leaf_index: first_leaf + j as u32, commitment }.publish(&env);
         }
 
         let mut roots: Vec<BytesN<32>> = s.get(&DataKey::Roots).unwrap();
@@ -228,7 +265,7 @@ impl Pool {
             roots.remove(0);
         }
         s.set(&DataKey::NextLeafIndex, &next_leaf);
-        s.set(&DataKey::FilledSubtrees, &filled);
+        s.set(&DataKey::Frontier, &frontier);
         s.set(&DataKey::Roots, &roots);
         Self::bump_instance(&env);
         Ok(root)
@@ -285,11 +322,17 @@ impl Pool {
             .denomination
             .checked_mul(n as i128)
             .ok_or(Error::AmountOverflow)?;
+        // Nullifier entries are deliberately NOT TTL-extended: extending
+        // each one to 30 days cost ~274k stroops of rent per redeem
+        // (measured on testnet), dwarfing a 100k-stroop ticket. A new
+        // persistent entry gets the network minimum TTL (~7 days); after
+        // that it archives rather than deletes, and simulation
+        // auto-restores it on access (Protocol 23+), so double-spend
+        // protection is preserved — the settler just pays restore rent
+        // for old nullifiers. See docs/pool-report.md.
         let persistent = env.storage().persistent();
         for item in items.iter() {
-            let key = DataKey::Nullifier(item.nullifier_hash.clone());
-            persistent.set(&key, &true);
-            persistent.extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+            persistent.set(&DataKey::Nullifier(item.nullifier_hash.clone()), &true);
         }
         token::Client::new(&env, &cfg.token).transfer(
             &env.current_contract_address(),

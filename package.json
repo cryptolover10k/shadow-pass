@@ -8,7 +8,10 @@
     "spike": "node scripts/spike.mjs",
     "vectors": "node scripts/gen-vectors.mjs",
     "setup:circuits": "node scripts/setup-circuits.mjs",
-    "fixtures": "node scripts/gen-fixtures.mjs"
+    "fixtures": "node scripts/gen-fixtures.mjs",
+    "deploy:testnet": "node scripts/deploy.mjs",
+    "seed:testnet": "node scripts/seed.mjs",
+    "e2e:testnet": "node scripts/e2e-testnet.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",

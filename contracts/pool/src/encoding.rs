@@ -9,7 +9,7 @@
 //! requestHash is computed by the client/server (sha256-bound, domain 3);
 //! the contract only receives it as a public input. Its Rust reference
 //! implementation lives in the tests (sha2) and matches the same vectors.
-use shadowpass_groth16::{field_from_u32, poseidon2};
+use shadowpass_groth16::{field_from_u32, PoseidonHasher};
 use soroban_sdk::{Address, BytesN, Env};
 
 pub const DOMAIN_MERCHANT: u32 = 2;
@@ -36,6 +36,7 @@ pub fn merchant_hash(env: &Env, merchant: &Address) -> Option<BytesN<32>> {
         soroban_sdk::address_payload::AddressPayload::ContractIdHash(b) => b,
     };
     let (hi, lo) = chunks32(env, &bytes.to_array());
-    let inner = poseidon2(env, &hi, &lo);
-    Some(poseidon2(env, &inner, &field_from_u32(env, DOMAIN_MERCHANT)))
+    let mut hasher = PoseidonHasher::new(env);
+    let inner = hasher.hash2(&hi, &lo);
+    Some(hasher.hash2(&inner, &field_from_u32(env, DOMAIN_MERCHANT)))
 }

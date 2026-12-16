@@ -354,3 +354,22 @@ fn constructor_validation() {
     }));
     assert!(res.is_err());
 }
+
+#[test]
+fn deposit_batch_sequences_match_js_roots() {
+    // Cumulative batches 1,1,1,2,3 -> totals 1,2,3,5,8 with JS roots.
+    let v = fx();
+    let s = setup();
+    let batches = [(0usize, 1usize), (1, 2), (2, 3), (3, 5), (5, 8)];
+    for (from, to) in batches {
+        let r = s.pool.deposit(&s.user, &commitments(&s.env, &v, from..to));
+        assert_eq!(
+            r,
+            hex_bytes::<32>(&s.env, v["rootsAfterLeaves"][std::format!("{to}")].as_str().unwrap()),
+            "root after {to} leaves"
+        );
+    }
+    // deposit cap: 33 leaves in one call is rejected before any transfer
+    let many = Vec::from_iter(&s.env, (0..33).map(|_| commitments(&s.env, &v, 0..1).get(0).unwrap()));
+    assert_eq!(s.pool.try_deposit(&s.user, &many), Err(Ok(Error::DepositTooLarge)));
+}
