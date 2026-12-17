@@ -110,8 +110,9 @@ three real direct payments (labelled honestly, not x402 facilitator txs)
 with the pool deposit + batch payouts. Evidence and screenshots:
 [docs/web-report.md](docs/web-report.md). Deploy: web on Vercel
 (`shadowpass.govmind.xyz`), merchant on Render via root `render.yaml`
-(generated seed, no pasted secret; auto-settle bounds the ephemeral-queue
-window) — steps and caveats in [docs/deploy-report.md](docs/deploy-report.md).
+(generated seed, no pasted secret; auto-settle + boot settle bound the
+ephemeral-queue window, keep-alive ping from 2026-12-26) — steps and
+caveats in [docs/deploy-report.md](docs/deploy-report.md).
 
 ## Trusted setup disclosure
 
@@ -173,6 +174,7 @@ and what I would do differently — as 99 numbered, evidence-linked findings:
 - **Timing:** depositing and spending a minute later can be linked by timing. Buy ahead.
 - **Fixed denominations** are required; mixed amounts would leak.
 - **Settlement race:** a ticket shown to two merchants before settlement pays only the first to settle. Acceptable for 0.1 XLM tickets.
+- **Demo merchant restart window:** the merchant settles at 3 waiting proofs or every 60s, reserves restored nullifiers on boot and settles restored proofs before serving new paid requests. But on Render's free tier its queue file is in ephemeral `/tmp` and is wiped on restart/redeploy, so proofs served in the ~60s before a wipe can be lost (merchant unpaid; that ticket could in principle be served twice, paid once). A keep-alive ping keeps it awake from 2026-12-26 through judging; a paid Render plan + disk would remove the window — documented in [docs/deploy-report.md](docs/deploy-report.md), not hidden.
 - **Network privacy:** ShadowPass hides who *paid*, not your IP address (use Tor or a VPN for that).
 - **The trusted setup** was done by me for the hackathon; production needs a proper ceremony.
 - **RPC event retention:** deposit events age out of Soroban RPC after ~7 days; cold tree sync then depends on the published leaf snapshot (refreshed daily, root-verified client-side). If the daily snapshot job stopped for over a week, new wallets could not sync until it resumed — existing wallets with a leaf cache would be unaffected.

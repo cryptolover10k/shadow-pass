@@ -31,9 +31,12 @@ services:
       - key: STELLAR_RPC_URL
         value: https://soroban-testnet.stellar.org
       # Proof queue. Render free tier filesystem is ephemeral: this file is
-      # wiped on restart/redeploy/spin-down. Auto-settle (below) keeps the
-      # loss window to at most ~60s of unsettled proofs; see
-      # docs/deploy-report.md for the honest caveat.
+      # wiped on restart/redeploy/spin-down, so boot settle (restored proofs
+      # settle before new paid requests) usually finds nothing here — it
+      # closes the window only when the queue file survives. Auto-settle
+      # (below) keeps the loss window to at most ~60s of unsettled proofs;
+      # a paid plan + Render Disk would remove it. See
+      # docs/deploy-report.md (keep-alive Action from 2026-12-26 included).
       - key: MERCHANT_QUEUE_FILE
         value: /tmp/merchant-queue.json
       # Auto-settle: full batch of 3 immediately, sweep remainder every 60s.

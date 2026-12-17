@@ -36,15 +36,34 @@ Topology: **web (Vercel) → merchant API (Render free) → pool contract
 - Auto-settle defaults now on: **threshold 3** (settle as soon as a full
   batch waits) + **60s sweep** of any remainder. Env:
   `SETTLE_THRESHOLD`, `SETTLE_INTERVAL_MS` (`0` disables either).
-- Honest caveat: Render free filesystem is ephemeral — the proof queue
-  file (`/tmp/merchant-queue.json`) is wiped on restart/redeploy/spin-down.
-  Proofs accepted but not yet settled in that window are lost (the ticket
-  nullifier is *not* marked on-chain, so the payer could in principle
-  re-spend elsewhere; the merchant simply never gets paid for that one).
-  With the defaults the exposure is at most ~60s of proofs, and only if a
-  restart lands exactly then. Earned/batches counters shown in the UI also
-  reset with the queue file. A persistent disk (paid Render plan) or VPS
-  removes this; for a testnet demo the trade-off is documented, not hidden.
+- Boot settle (added 2026-12-17, FIX 3): on startup the merchant loads
+  the queue, reserves restored pending nullifiers immediately, and settles
+  restored proofs before serving new paid requests. Paid `/ask` waits for
+  that first attempt (bounded by `BOOT_SETTLE_TIMEOUT_MS`, default 30s,
+  then 503 + `Retry-After`, ticket not consumed); unpaid challenges and
+  `GET /health` answer during it (`/health` reports
+  `settling`/`bootSettling`/`waiting`). If the attempt fails, the reason
+  is logged and the proofs stay queued for the 60s sweep — never silently
+  dropped. Settlement is single-flight (boot/threshold/sweep/manual join
+  one in-flight batch). Tests: `packages/server/test/boot-settle.test.ts`
+  (restart-mid-queue, failure, hung-settle 503, empty queue) and
+  `apps/merchant-demo/test/boot-health.test.ts`.
+- Honest caveat — what boot settle does **not** fix: Render free
+  filesystem is ephemeral — the proof queue file
+  (`/tmp/merchant-queue.json`) is wiped on restart/redeploy/spin-down, so
+  on Render free there is usually nothing to restore and boot settle
+  finds an empty queue. Proofs accepted but not yet settled when the
+  filesystem is wiped are still lost (the ticket nullifier is *not*
+  marked on-chain, so the payer could in principle re-spend elsewhere —
+  including being served twice by the restarted merchant, which has no
+  record of the reservation; the merchant is paid at most once). With
+  threshold 3 + 60s sweep the exposure is at most ~60s of proofs, and
+  only if a restart lands exactly then. Earned/batches counters shown in
+  the UI also reset with the queue file. Boot settle closes the window
+  only where the queue file survives (process restart without a disk
+  wipe, local runs, a persistent disk). Removing the Render-free window
+  needs the paid option below; for a testnet demo the trade-off is
+  documented, not hidden.
 - `GET /health` already existed (`{ok, payTo, pool}`); it is the Render
   `healthCheckPath` and the web wake-up ping target.
 - Free-tier spin-down: after ~15 min idle Render sleeps the merchant; the
@@ -53,6 +72,37 @@ Topology: **web (Vercel) → merchant API (Render free) → pool contract
   answered yet shows an honest "Waking the demo merchant…" note (after
   2.5s pending, or on first failures) instead of an error, retrying via
   the existing 5s poll until it answers (`apps/web/lib/merchant.ts`).
+
+### Keep-alive from Dec 26 + the paid option (FIX 3, Francis's call)
+
+- `.github/workflows/keep-alive.yml` pings
+  `GET https://shadowpass-merchant.onrender.com/health` every 10 minutes,
+  **date-gated**: scheduled runs before **2026-12-26** exit 0 without
+  pinging (saving free instance hours while the wake-up UX is enough);
+  from Dec 26 they ping, keeping the merchant awake through judging.
+  Manual `workflow_dispatch` runs ping immediately on any date (wake it
+  before a demo). Best effort only: Actions cron can be delayed or
+  dropped under load, so an occasional spin-down remains possible and the
+  web wake-up UX covers it.
+- Instance-hours math: Render free includes 750 instance-hours/month per
+  workspace. Pinging 24/7 from Dec 26 through ~2 weeks of judging is
+  ≈336 h, inside the free allowance **if** no other free service in the
+  same Render workspace eats the rest. That assumption is not verifiable
+  from this repo: the GovMind backend (`govmind-gg3h.onrender.com`) is a
+  separate Render service, and whether it shares this workspace (and its
+  750 h) is an account fact only Francis can confirm in the dashboard.
+  If the hours run out, Render suspends free services until the next
+  month — check the workspace usage before Dec 26.
+- Disable after judging: GitHub repo → Actions → "Keep-alive merchant" →
+  `...` → Disable workflow (or delete `.github/workflows/keep-alive.yml`).
+- **Paid option (not taken; spending is Francis's decision):** Render
+  Starter plan (**$7/month**) removes spin-down entirely, and attaching a
+  Render Disk (billed per GB/month on top; confirm the current rate in
+  the dashboard) with `MERCHANT_QUEUE_FILE` pointed at the disk (e.g.
+  `/var/data/merchant-queue.json`) makes the queue survive restarts, at
+  which point boot settle above closes the loss window for real. Until
+  then the merchant stays on the free plan with the keep-alive + the
+  documented ~60s ephemeral-queue window.
 
 ### Mobile polish
 
@@ -80,6 +130,7 @@ records do not belong in the evidence set.)
 | `MERCHANT_QUEUE_FILE` | render.yaml | `/tmp/merchant-queue.json` (ephemeral, see caveat) |
 | `SETTLE_THRESHOLD` | render.yaml | Auto-settle at N waiting proofs (default 3, 0=off) |
 | `SETTLE_INTERVAL_MS` | render.yaml | Auto-settle sweep interval (default 60000, 0=off) |
+| `BOOT_SETTLE_TIMEOUT_MS` | optional | Max ms a paid request waits for boot settle (default 30000, then 503 + retry hint) |
 | `NODE_VERSION` | render.yaml | `22` |
 
 ### Web (Vercel, all public `NEXT_PUBLIC_*`)
@@ -247,9 +298,13 @@ Implications and exact fixes:
 ## Risks / caveats
 
 - **Render free spin-down** (~15 min idle, wake seconds–~1 min): mitigated
-  by web wake ping + honest waking state; judges may still wait on first
-  question. Paid plan or keep-alive ping would remove it (not assumed).
-- **Ephemeral queue**: see settlement caveat above. Auto-settle bounds it.
+  by web wake ping + honest waking state, and from 2026-12-26 by the
+  keep-alive Action (best effort; Actions cron can be delayed/dropped).
+  Starter plan ($7/mo) would remove it entirely — Francis's decision,
+  not taken.
+- **Ephemeral queue**: see settlement caveat above. Threshold + sweep
+  bound it to ~60s of proofs; boot settle only helps when the queue file
+  survives, which Render free `/tmp` does not. A paid disk removes it.
 - **Public settle endpoint**: unauthenticated by design for the demo
   (anyone can trigger settlement; it only pays the merchant). Documented
   in server README; can be disabled via SDK option if Francis prefers.

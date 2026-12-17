@@ -1,0 +1,55 @@
+# Keep-alive for the demo merchant (FIX 3): Render's free tier spins the
+# service down after ~15 min idle and the first request then takes up to
+# ~a minute to wake it. During judging that stall would land on a judge's
+# first question, so from 2026-12-26 this job pings /health every
+# 10 minutes to keep the merchant awake.
+#
+# Why date-gated: pinging 24/7 burns Render free instance hours
+# (750 h/month per workspace). Before Dec 26 the wake-up UX in the web app
+# is enough and the hours are worth saving; from Dec 26 through judging
+# (~2 weeks ≈ 336 h) it fits inside the free allowance assuming no other
+# free service in the same Render workspace eats the rest — see
+# docs/deploy-report.md for the assumptions and the paid alternative.
+#
+# Manual runs (workflow_dispatch) ping immediately, any date — use that to
+# wake the merchant before a demo. Scheduled runs before 2026-12-26 exit 0
+# without pinging.
+#
+# Best effort only: GitHub Actions cron can be delayed or dropped under
+# load, so an occasional spin-down is still possible; the web wake-up UX
+# covers that. Disable after judging: Actions tab -> Keep-alive merchant
+# -> "..." -> Disable workflow (or delete this file).
+name: Keep-alive merchant
+
+on:
+  schedule:
+    # Every 10 minutes (Render free spins down after ~15 min idle).
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive-merchant
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping merchant /health (scheduled runs only from 2026-12-26)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          today="$(date -u +%F)"
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ "$today" \< "2026-12-26" ]; then
+            echo "Keep-alive starts 2026-12-26 (today is $today UTC); not pinging, saving Render free instance hours."
+            exit 0
+          fi
+          echo "Pinging https://shadowpass-merchant.onrender.com/health ($today UTC, event: $EVENT_NAME)"
+          # --max-time 120: a spun-down free instance can take ~a minute
+          # to wake; that first ping is the wake-up, not a failure.
+          curl -fsS --max-time 120 --retry 2 --retry-delay 10 \
+            https://shadowpass-merchant.onrender.com/health
+          echo
+          echo "Merchant is awake."
