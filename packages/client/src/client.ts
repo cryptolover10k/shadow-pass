@@ -4,7 +4,7 @@
  * Typical agent flow:
  *   const client = new ShadowPassClient({ poolId, store, prover: {wasm, zkey}, signer });
  *   await client.buyTickets(10);
- *   const { response, receipt } = await client.fetch("https://api.example/ask", {
+ *   const { response, receipt } = await client.fetch("https://shadowpass-merchant.onrender.com/ask", {
  *     method: "POST", headers: {"content-type": "application/json"},
  *     body: JSON.stringify({ q: "..." }),
  *   });
@@ -39,6 +39,7 @@ import {
   parsePaymentResponse,
   selectShadowPassOption,
   type PaymentPayload,
+  type PaymentRequired,
   type PaymentRequirements,
 } from "./x402.js";
 
@@ -105,6 +106,9 @@ export class ShadowPassClient {
   private readonly knownLeaves?: string[];
   private state: TicketStoreState | null = null;
   private tree: MerkleTree | null = null;
+  /** Tickets with a proof/payment in flight in this process, so concurrent
+   *  fetch() calls never pick the same ticket twice. */
+  private readonly reservedTickets = new Set<string>();
 
   constructor(opts: ShadowPassClientOptions) {
     this.pool = new PoolClient({
@@ -343,8 +347,32 @@ export class ShadowPassClient {
           `(offered: ${required.accepts.map((a) => `${a.scheme}/${a.network}`).join(", ") || "none"})`,
       );
 
-    const ticket = state.tickets.find((t) => t.status === "unspent" && t.leafIndex !== undefined);
+    const ticket = state.tickets.find(
+      (t) =>
+        t.status === "unspent" &&
+        t.leafIndex !== undefined &&
+        !this.reservedTickets.has(t.id),
+    );
     if (!ticket) throw new NoTicketsError();
+    this.reservedTickets.add(ticket.id);
+    try {
+      return await this.payAndRetry(urlStr, init, opts, state, option, required, ticket, method, bodyBytes);
+    } finally {
+      this.reservedTickets.delete(ticket.id);
+    }
+  }
+
+  private async payAndRetry(
+    urlStr: string,
+    init: RequestInit,
+    opts: { legacyHeader?: boolean },
+    state: TicketStoreState,
+    option: PaymentRequirements,
+    required: PaymentRequired,
+    ticket: Ticket,
+    method: string,
+    bodyBytes: Uint8Array,
+  ): Promise<PaidFetchResult> {
 
     const parsed = new URL(urlStr);
     const path = parsed.pathname + parsed.search;

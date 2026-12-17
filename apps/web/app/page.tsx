@@ -142,7 +142,7 @@ await client.buyTickets(10);
 
 // Pays the 402 automatically, with a proof:
 const { response, receipt } = await client.fetch(
-  "https://api.example/ask",
+  "https://shadowpass-merchant.onrender.com/ask",
   { method: "POST", body: JSON.stringify({ q }) },
 );`}</pre>
           <pre className="code" aria-label="Server SDK example">{`import { shadowPass } from "@shadowpass/server";
@@ -164,8 +164,9 @@ app.post("/ask", pay, handler);`}</pre>
         <h2 id="proof">Live on Stellar testnet</h2>
         <p className="sub">
           Every number in this app comes from the chain, the demo merchant, or
-          your own browser wallet. The pool contract and the first end-to-end
-          run are public:
+          your own browser wallet. The pool contract is live; the two
+          transactions below are the recorded first SDK end-to-end run
+          (2026-12-16), labelled as history, not current state:
         </p>
         <div className="card">
           <div className="kv">
@@ -181,7 +182,7 @@ app.post("/ask", pay, handler);`}</pre>
             <span className="v">0.01 XLM (native SAC, testnet)</span>
           </div>
           <div className="kv">
-            <span className="k">Agent deposit (10 tickets)</span>
+            <span className="k">Recorded agent deposit, 2026-12-16 (10 tickets)</span>
             <span className="v mono">
               <a href={explorerTx(SDK_E2E.depositTx)} target="_blank" rel="noreferrer">
                 {shortHash(SDK_E2E.depositTx)}
@@ -189,7 +190,7 @@ app.post("/ask", pay, handler);`}</pre>
             </span>
           </div>
           <div className="kv">
-            <span className="k">Settlement batch (3 proofs)</span>
+            <span className="k">Recorded settlement batch, 2026-12-16 (3 proofs)</span>
             <span className="v mono">
               <a
                 href={explorerTx(SDK_E2E.settleBatchTxs[0]!)}

@@ -5,8 +5,9 @@ verified **locally only** against the live testnet pool
 (`CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2`, 0.01 XLM/ticket)
 and the local demo merchant. Nothing was deployed publicly and nothing was
 pushed. All numbers below are measured; tx hashes link to stellar.expert.
-Screenshots are real captures from the verification run
+Screenshots are real captures from the 2026-12-16 verification run
 (`docs/screenshots/`), compared against `design/` mockups 01/03/04/05/06.
+Numbers in them are as of that run, not current state.
 
 ## What was built
 

@@ -135,6 +135,10 @@ export interface SettleResult {
 
 export interface ShadowPassHandler extends RequestHandler {
   router: Router;
+  /** Warm Poseidon + snarkjs verifier so the first paid request is not the
+   *  cold one (measured 4,994ms cold in production vs ~13ms warm).
+   *  Resolves with the warm-up duration in ms. Call before listen(). */
+  warmUp(): Promise<number>;
   stats(): ShadowPassStats;
   batches(): SettlementBatch[];
   settleNow(): Promise<SettleResult>;
@@ -157,6 +161,13 @@ function stroopsToDecimal(stroops: bigint, decimals: number): string {
   const whole = stroops / base;
   const frac = (stroops % base).toString().padStart(decimals, "0").replace(/0+$/, "");
   return frac ? `${whole}.${frac}` : whole.toString();
+}
+
+/** Protocol as the client saw it: x-forwarded-proto behind a proxy
+ *  (Render), else Express's req.protocol (which honours trust proxy). */
+function forwardedProto(req: Request): string {
+  const fwd = req.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  return fwd === "https" || fwd === "http" ? fwd : req.protocol;
 }
 
 function cors(res: Response, req?: Request, allowed: string | string[] = "*"): void {
@@ -244,7 +255,7 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
       x402Version: 2,
       error,
       resource: {
-        url: `${req.protocol}://${req.get("host") ?? "localhost"}${req.originalUrl}`,
+        url: `${forwardedProto(req)}://${req.get("host") ?? "localhost"}${req.originalUrl}`,
         ...(opts.resourceDescription ? { description: opts.resourceDescription } : {}),
         mimeType: "application/json",
       },
@@ -433,9 +444,22 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
         return send402(req, res, "nullifier_reused");
       }
       try {
-        const [knownRoot, spentOnChain] = await Promise.all([
+        // Proof verification (CPU) runs in parallel with the two RPC
+        // checks instead of after them.
+        const publicSignals = [
+          fromBe32(rootHex).toString(),
+          fromBe32(nullifierHex).toString(),
+          expectedMerchantHash.toString(),
+          expectedRequestHash.toString(),
+        ];
+        const verifyStarted = Date.now();
+        const verifyPromise = snarkjs.groth16
+          .verify(vk, publicSignals, payload.proof as never)
+          .then((ok) => ({ ok, verifyMs: Date.now() - verifyStarted }));
+        const [knownRoot, spentOnChain, verified] = await Promise.all([
           chain.isKnownRoot(rootHex),
           chain.isSpent(nullifierHex),
+          verifyPromise,
         ]);
         if (spentOnChain) {
           queue.release(nullifierHex);
@@ -447,15 +471,7 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
           return send402(req, res, "unknown_root");
         }
 
-        const publicSignals = [
-          fromBe32(rootHex).toString(),
-          fromBe32(nullifierHex).toString(),
-          expectedMerchantHash.toString(),
-          expectedRequestHash.toString(),
-        ];
-        const t0 = Date.now();
-        const ok = await snarkjs.groth16.verify(vk, publicSignals, payload.proof as never);
-        const verifyMs = Date.now() - t0;
+        const { ok, verifyMs } = verified;
         if (!ok) {
           queue.release(nullifierHex);
           return send402(req, res, "invalid_proof");
@@ -507,6 +523,23 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
   }) as unknown as ShadowPassHandler;
 
   handler.router = router;
+  handler.warmUp = async (): Promise<number> => {
+    const t0 = Date.now();
+    await initPoseidon();
+    // Exercise the pairing path once with VK points as a dummy proof
+    // (verifies false, as it should) so ffjavascript/snarkjs are hot
+    // before the first real payment arrives.
+    const dummy = {
+      pi_a: vk.vk_alpha_1,
+      pi_b: vk.vk_beta_2,
+      pi_c: vk.vk_delta_2,
+      protocol: "groth16",
+      curve: "bn128",
+    };
+    const signals = Array.from({ length: vk.IC.length - 1 }, () => "0");
+    await snarkjs.groth16.verify(vk, signals, dummy as never).catch(() => false);
+    return Date.now() - t0;
+  };
   handler.stats = stats;
   handler.batches = () => queue.state.batches;
   handler.settleNow = settleNow;

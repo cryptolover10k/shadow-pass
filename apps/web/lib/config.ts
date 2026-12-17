@@ -15,10 +15,11 @@ export const TOKEN_ID =
   process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ID ??
   "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
 
-/** Demo merchant address (simulation source for read-only pool calls). */
+/** Production demo merchant address (simulation source for read-only pool
+ *  calls; deployments/testnet.json `production.merchantAddress`). */
 export const MERCHANT_ADDRESS =
   process.env.NEXT_PUBLIC_MERCHANT_ADDRESS ??
-  "GB2BG4QTZKHDEW6IWMGCC5DY3W57XAQCKO4WACNVHIB55XNEFBLZ56GS";
+  "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF";
 
 export const RPC_URL =
   process.env.NEXT_PUBLIC_STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org";

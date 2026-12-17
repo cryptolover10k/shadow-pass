@@ -58,6 +58,11 @@ try {
 const config = defaultMerchantConfig(merchantKeypair);
 const { app, pay } = createMerchantApp(config);
 
+// Warm the proof verifier before accepting traffic: the first production
+// proof check measured 4,994ms cold vs ~13ms warm.
+const warmMs = await pay.warmUp();
+console.log(`proof verifier warmed up in ${warmMs}ms`);
+
 // Bind 0.0.0.0:$PORT — required by Render (and harmless locally).
 app.listen(port, "0.0.0.0", () => {
   console.log(`Private Health AI merchant on http://0.0.0.0:${port}`);

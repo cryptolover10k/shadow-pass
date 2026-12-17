@@ -58,9 +58,9 @@ Topology: **web (Vercel) → merchant API (Render free) → pool contract
 
 Recent private spends table no longer clips the Proof column on mobile:
 below 640px each spend stacks as a block (`table.spends-table` in
-`apps/web/app/globals.css`). Evidence:
-`docs/screenshots/02-wallet-mobile-spends.png` (390px viewport, layout
-check with a seeded local spend record — layout evidence, not a new spend).
+`apps/web/app/globals.css`). (A layout-check screenshot made with a seeded
+local spend record was removed in the 2026-12-17 mock-data audit — seeded
+records do not belong in the evidence set.)
 
 ## Env var table (everything the code reads)
 

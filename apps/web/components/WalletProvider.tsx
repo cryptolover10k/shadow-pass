@@ -42,6 +42,8 @@ export interface BuyOutcome {
 
 interface WalletContextValue {
   ready: boolean;
+  /** True once the local ticket store has actually loaded (vs still syncing). */
+  ticketsLoaded: boolean;
   wallet: StoredWallet | null;
   balanceXlm: string | null;
   tickets: Ticket[];
@@ -74,6 +76,7 @@ export function useWallet(): WalletContextValue {
 
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [ticketsLoaded, setTicketsLoaded] = useState(false);
   const [wallet, setWallet] = useState<StoredWallet | null>(null);
   const [balanceXlm, setBalanceXlm] = useState<string | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -92,6 +95,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const [t, s] = await Promise.all([client.tickets(), client.recentSpends(50)]);
       setTickets([...t]);
       setSpends(s);
+      setTicketsLoaded(true);
     } catch {
       /* SDK load failure surfaces on the action that needs it */
     }
@@ -200,6 +204,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const value = useMemo<WalletContextValue>(
     () => ({
       ready,
+      ticketsLoaded,
       wallet,
       balanceXlm,
       tickets,
@@ -223,6 +228,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }),
     [
       ready,
+      ticketsLoaded,
       wallet,
       balanceXlm,
       tickets,

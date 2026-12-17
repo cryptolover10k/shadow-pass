@@ -72,6 +72,9 @@ export function createMerchantApp(config: MerchantConfig): { app: Express; pay: 
 
   const app = express();
   app.disable("x-powered-by");
+  // Behind Render's proxy req.protocol must honour x-forwarded-proto so
+  // the x402 resource URL is https:// in production, not http://.
+  app.set("trust proxy", 1);
 
   // CORS for the web app. The paid route needs a preflight answer: browsers
   // send OPTIONS before a POST carrying the PAYMENT-SIGNATURE header, and

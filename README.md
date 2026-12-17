@@ -27,14 +27,14 @@
 
 The scheme follows x402 v2 (`PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE` headers, `amount` in atomic units, `accepted` echo, CAIP-2 network `stellar:testnet`; legacy `X-PAYMENT` also accepted). Deviations inherent to the custom scheme: the payload is a Groth16 proof + public inputs instead of a signed transaction (no payer address anywhere), settlement is deferred/batched so the response reports `settlement: "pending"` with a proof hash, and `extra` carries `{pool, denomination, depth}`. Full details and measured E2E evidence: [docs/sdk-report.md](docs/sdk-report.md).
 
-SDK E2E on testnet: agent deposit of 10 tickets [`80e1e93e…`](https://stellar.expert/explorer/testnet/tx/80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a), 6 paid questions across two runs (proving 2.3-3.0s each), replayed payment header rejected `nullifier_reused`, settlement batches [`fb0fda07…`](https://stellar.expert/explorer/testnet/tx/fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4) and [`3087a018…`](https://stellar.expert/explorer/testnet/tx/3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a). Pool stats after: 350 deposits, 10 redeemed.
+SDK E2E on testnet: agent deposit of 10 tickets [`80e1e93e…`](https://stellar.expert/explorer/testnet/tx/80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a), 6 paid questions across two runs (proving 2.3-3.0s each), replayed payment header rejected `nullifier_reused`, settlement batches [`fb0fda07…`](https://stellar.expert/explorer/testnet/tx/fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4) and [`3087a018…`](https://stellar.expert/explorer/testnet/tx/3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a). Pool stats after that run (2026-12-16): 350 deposits, 10 redeemed.
 
 ## Run locally
 
 ```bash
 npm install
 npm run build
-npm test                 # 21 tests: vectors, stores, 402 parsing, real-proof integration
+npm test                 # unit/integration tests: vectors, stores, 402 parsing, real-proof integration
 npm run merchant         # terminal 1: Private Health AI on http://127.0.0.1:4021
 npm run agent -- --replay  # terminal 2: buy tickets, ask 3, replay demo, settle
 npm run web:dev          # web app on http://localhost:3000
@@ -68,7 +68,7 @@ Groth16 needs a trusted setup. Phase 1 is the public Hermez Powers of Tau (`powe
 - **Anonymity set:** privacy is only as strong as the number of unspent tickets in the pool. On testnet I seed many deposits; I say so.
 - **Timing:** depositing and spending a minute later can be linked by timing. Buy ahead.
 - **Fixed denominations** are required; mixed amounts would leak.
-- **Settlement race:** a ticket shown to two merchants before settlement pays only the first to settle. Acceptable for 1¢ tickets.
+- **Settlement race:** a ticket shown to two merchants before settlement pays only the first to settle. Acceptable for 0.01 XLM tickets.
 - **Network privacy:** ShadowPass hides who *paid*, not your IP address (use Tor or a VPN for that).
 - **The trusted setup** was done by me for the hackathon; production needs a proper ceremony.
 - **Not audited.** Testnet only.

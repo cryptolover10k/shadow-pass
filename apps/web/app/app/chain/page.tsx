@@ -26,10 +26,6 @@ export default function ChainPage() {
     ...new Set(tickets.map((t) => t.depositTx).filter((x): x is string => Boolean(x))),
   ];
   const recentBatches = [...batches].reverse().slice(0, 4);
-  const fallbackBatches =
-    recentBatches.length === 0
-      ? SDK_E2E.settleBatchTxs.map((txHash) => ({ txHash, count: 3, amountStroops: "300000", at: SDK_E2E.ranAt }))
-      : recentBatches;
 
   return (
     <>
@@ -82,7 +78,8 @@ export default function ChainPage() {
                 scheme on Stellar settles as a public transfer from your wallet
                 to the API. These are three real direct payments of the same{" "}
                 {TICKET_PRICE_LABEL} from one demo wallet to this merchant,
-                made for contrast — not x402 facilitator transactions.
+                made for contrast on {formatDateTime(trail.ranAt)} — not x402
+                facilitator transactions.
               </p>
             </>
           ) : (
@@ -111,7 +108,7 @@ export default function ChainPage() {
             <span>ShadowPass pool</span>
             <span className="amount">
               {stroopsToXlm(BigInt(SDK_E2E.depositTickets) * 100_000n)} XLM ·{" "}
-              {SDK_E2E.depositTickets} tickets
+              {SDK_E2E.depositTickets} tickets (recorded SDK run)
               <br />
               <span className="faint">{formatDateTime(SDK_E2E.ranAt)}</span>
             </span>
@@ -145,7 +142,7 @@ export default function ChainPage() {
             mixed together · · ·
           </div>
 
-          {fallbackBatches.map((b) => (
+          {recentBatches.map((b) => (
             <a
               key={b.txHash}
               className="tx-row"
@@ -165,6 +162,13 @@ export default function ChainPage() {
             </a>
           ))}
 
+          {recentBatches.length === 0 && (
+            <p className="muted">
+              This merchant has not settled a batch yet — ask a question in
+              the live demo, then settle it from the Merchant screen and the
+              batch transaction will appear here.
+            </p>
+          )}
           <div className="note note-lime">
             Your deposit is public. What you spent it on, and when, is not: the
             APIs are paid from the pool, in batches, by many tickets at once.

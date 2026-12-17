@@ -27,7 +27,7 @@ const client = new ShadowPassClient({
 });
 
 await client.buyTickets(10);              // deposit 10 x 0.01 XLM, chunked <=32/tx
-const { response, receipt } = await client.fetch("https://api.example/ask", {
+const { response, receipt } = await client.fetch("https://shadowpass-merchant.onrender.com/ask", {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({ q: "What helps with anxiety at night?" }),

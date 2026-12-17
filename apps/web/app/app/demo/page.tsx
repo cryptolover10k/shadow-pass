@@ -21,21 +21,15 @@ interface ChatEntry {
   error?: string;
 }
 
-const FALLBACK_QUESTIONS = [
-  "Can I take ibuprofen with my blood pressure medication?",
-  "Is a home HIV test reliable?",
-  "What helps with anxiety at night?",
-  "When should I see a doctor about chest pain?",
-];
-
 export default function DemoPage() {
-  const { unspentCount, ready, ask, lastAsk, refresh } = useWallet();
+  const { unspentCount, ready, ticketsLoaded, ask, lastAsk, refresh } = useWallet();
   const { stats, error: merchantError, waking, refresh: refreshMerchant } = useMerchant(5000);
   const [chat, setChat] = useState<ChatEntry[]>([]);
   const [input, setInput] = useState("");
   const [asking, setAsking] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [suggested, setSuggested] = useState<string[]>(FALLBACK_QUESTIONS);
+  // Suggested questions come only from the merchant; no local fallback list.
+  const [suggested, setSuggested] = useState<string[]>([]);
   const [disclaimer, setDisclaimer] = useState(
     "This is general health information from a demo with canned answers, not medical advice.",
   );
@@ -51,7 +45,7 @@ export default function DemoPage() {
         if (body.disclaimer) setDisclaimer(body.disclaimer);
       })
       .catch(() => {
-        /* merchant offline: panel below says so; suggestions stay as fallback */
+        /* merchant offline: panel below says so; no suggestions shown */
       });
   }, []);
 
@@ -110,7 +104,7 @@ export default function DemoPage() {
     }
   }
 
-  const noTickets = ready && unspentCount === 0;
+  const noTickets = ready && ticketsLoaded && unspentCount === 0;
 
   return (
     <>
@@ -138,6 +132,11 @@ export default function DemoPage() {
             <span className="mono">npm run merchant</span> from the repo root.
           </div>
         )
+      )}
+      {ready && !ticketsLoaded && (
+        <div className="note" role="status" style={{ marginBottom: 16 }}>
+          Loading your tickets from this browser…
+        </div>
       )}
       {noTickets && !merchantError && (
         <div className="note" role="status" style={{ marginBottom: 16 }}>
@@ -227,7 +226,7 @@ export default function DemoPage() {
           </form>
           <p className="faint" style={{ fontSize: 13, margin: 0 }}>
             {disclaimer} Tickets left in this browser:{" "}
-            <b style={{ color: "var(--lime)" }}>{ready ? unspentCount : "…"}</b>
+            <b style={{ color: "var(--lime)" }}>{ticketsLoaded ? unspentCount : "…"}</b>
           </p>
 
           {lastAsk && (

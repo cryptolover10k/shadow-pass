@@ -143,6 +143,7 @@ label.field-label { display: block; font-size: 13px; color: var(--text-3); margi
 .stat-sub { font-size: 13px; color: var(--text-3); }
 
 /* Two-column content rows */
+.split > *, .split-even > *, .card { min-width: 0; }
 .split { display: grid; grid-template-columns: 1.9fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
 .split-even { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
 .card h2 { font-size: 17px; margin-bottom: 6px; }
@@ -304,4 +305,13 @@ pre.code .hl { color: var(--lime); }
   .page-head h1 { font-size: 25px; }
   .bubble-user, .bubble-ai { max-width: 100%; }
   .ask-row { flex-direction: column; }
+}
+
+/* Merchant screen at phone widths: settlement table + SDK code block must
+   not clip or force horizontal page overflow. */
+@media (max-width: 700px) {
+  table.data { min-width: 0; font-size: 13px; }
+  table.data th, table.data td { padding: 10px 6px 10px 0; overflow-wrap: anywhere; }
+  pre.code { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .table-wrap { overflow-x: visible; }
 }
