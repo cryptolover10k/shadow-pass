@@ -1,35 +1,73 @@
 /**
  * Start the Private Health AI demo merchant.
  *
- * Merchant keypair: `MERCHANT_SECRET` env var if set, otherwise
+ * Merchant keypair precedence (see config.ts): MERCHANT_SEED_HEX env
+ * (hex or base64 32-byte seed — Render blueprint generateValue mints the
+ * base64 form, so nobody pastes a secret), then MERCHANT_SECRET env, then
  * `.local/merchant.env` (created + friendbot-funded on first run, testnet
- * only, mode 600, never logged). See .env.example.
+ * only, mode 600). The seed/secret is never logged; the public address is.
+ *
+ * On boot the merchant account is friendbot-funded if it does not exist on
+ * testnet yet (idempotent), so a fresh Render deploy with a generated seed
+ * works with zero manual steps. Native XLM needs no trustline.
  */
 import { join } from "node:path";
-import { Keypair } from "@stellar/stellar-sdk";
 import { ensureTestnetKeypair, findRepoRoot } from "@shadowpass/client/node";
 import { createMerchantApp, defaultMerchantConfig } from "./app.js";
+import { ensureMerchantFunded, resolveMerchantKeypair } from "./config.js";
 
 const root = findRepoRoot();
 const port = Number(process.env.PORT ?? 4021);
 
-const merchantKeypair = process.env.MERCHANT_SECRET
-  ? Keypair.fromSecret(process.env.MERCHANT_SECRET)
-  : (
+const { keypair: merchantKeypair, source } = await resolveMerchantKeypair(
+  process.env,
+  async () =>
+    (
       await ensureTestnetKeypair(
         process.env.MERCHANT_ENV_FILE ?? join(root, ".local/merchant.env"),
         "MERCHANT_SECRET",
       )
-    ).keypair;
+    ).keypair,
+);
+
+console.log(`merchant key source: ${source}`);
+console.log(`merchant address (payTo): ${merchantKeypair.publicKey()}`);
+
+try {
+  const funded = await ensureMerchantFunded(merchantKeypair.publicKey(), {
+    ...(process.env.STELLAR_HORIZON_URL
+      ? { horizonUrl: process.env.STELLAR_HORIZON_URL }
+      : {}),
+    log: (msg) => console.log(`[merchant] ${msg}`),
+  });
+  console.log(
+    funded.fundedNow
+      ? "merchant account created + funded by friendbot (testnet)"
+      : "merchant account already exists on testnet",
+  );
+} catch (err) {
+  // Still serve: /health + stats work, and funding is retried next boot.
+  // Settlement will fail until the account exists, so say so loudly.
+  console.error(
+    `WARNING: could not confirm merchant account funding on testnet: ${
+      err instanceof Error ? err.message : err
+    }. Settlement will fail until the account is funded.`,
+  );
+}
 
 const config = defaultMerchantConfig(merchantKeypair);
 const { app, pay } = createMerchantApp(config);
 
-app.listen(port, () => {
-  console.log(`Private Health AI merchant on http://127.0.0.1:${port}`);
+// Bind 0.0.0.0:$PORT — required by Render (and harmless locally).
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Private Health AI merchant on http://0.0.0.0:${port}`);
   console.log(`  payTo (merchant): ${merchantKeypair.publicKey()}`);
   console.log(`  pool:             ${config.poolId}`);
   console.log(`  price:            0.01 XLM per question (shadow-pass ticket)`);
-  console.log(`  stats:            http://127.0.0.1:${port}/__shadowpass/stats`);
+  console.log(
+    `  auto-settle:      threshold=${config.settleThreshold ?? 0} intervalMs=${config.settleIntervalMs ?? 0}`,
+  );
+  console.log(`  health:           http://0.0.0.0:${port}/health`);
+  console.log(`  stats:            http://0.0.0.0:${port}/__shadowpass/stats`);
   console.log(`  waiting proofs:   ${pay.stats().waiting}`);
 });

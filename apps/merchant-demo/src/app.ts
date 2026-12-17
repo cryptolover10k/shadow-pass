@@ -11,6 +11,7 @@ import { findRepoRoot } from "@shadowpass/client/node";
 import { shadowPass, type ShadowPassHandler } from "@shadowpass/server";
 import { KeypairSigner } from "@shadowpass/client/node";
 import { DISCLAIMER, SUGGESTED_QUESTIONS, answerQuestion } from "./answers.js";
+import { parseNonNegativeInt } from "./config.js";
 
 export interface MerchantConfig {
   merchantKeypair: Keypair;
@@ -41,6 +42,12 @@ export function defaultMerchantConfig(merchantKeypair: Keypair): MerchantConfig 
     ...(process.env.WEB_ORIGIN
       ? { webOrigin: process.env.WEB_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean) }
       : {}),
+    // Auto-settle defaults keep the proof-queue loss window small on
+    // ephemeral hosts (Render free tier wipes the queue file on restart):
+    // settle as soon as a full batch of 3 is waiting, and sweep any
+    // remainder every 60s. Set either env var to 0 to disable that trigger.
+    settleThreshold: parseNonNegativeInt(process.env.SETTLE_THRESHOLD, 3),
+    settleIntervalMs: parseNonNegativeInt(process.env.SETTLE_INTERVAL_MS, 60_000),
   };
 }
 
