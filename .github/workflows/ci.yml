@@ -1,0 +1,58 @@
+# CI (FIX 4): the test suites, visible as passing on GitHub.
+#
+# contracts: cargo test for the Soroban workspace (pool, groth16,
+# spike-verify). Cargo.lock is committed, so --locked. The wasm32v1-none
+# target is installed because the contracts build for it (Soroban), even
+# though host tests compile natively.
+#
+# js: npm ci, SDK/merchant build, root test suite (client + server +
+# merchant-demo, real Groth16 proofs against a faked chain seam), web
+# unit tests, and the web production build via root `npm run web:build`
+# (builds @shadowpass/client first; apps/web prebuild copies the circuit
+# assets, same as Vercel).
+#
+# Pushes that only touch the daily leaf snapshot
+# (apps/web/public/leaves/*.json, committed by snapshot-leaves.yml) skip
+# CI: a data refresh cannot break code, and the badge then reflects the
+# last code push. Pull requests always run. The keep-alive workflow is
+# separate and unaffected.
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - "apps/web/public/leaves/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - run: cargo test --locked
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Web unit tests
+        run: npm test -w @shadowpass/web
+      - name: Web build
+        run: npm run web:build
