@@ -92,6 +92,13 @@ separately: `npm test` 28/28, web tests 4/4, pool cargo tests 17/17.
 Rerun the 50 with `npm run test:50` (generates fresh wallets, ~5 minutes,
 testnet only).
 
+![Terminal output of the 2026-12-17 evening test:50 rerun: all 50 scenarios PASS, ending 50/50 passed](docs/screenshots/test-50-terminal.png)
+
+*Screenshot captured 2026-12-17 from the real `npm run test:50` terminal
+output (rerun started 17:35 Lagos; rendered from the captured log).
+More captures in the [full report](docs/test-report-50.md#screenshots).
+Timings and fees vary slightly per run.*
+
 ## Findings
 
 I documented everything I learned building this — brief assumptions that

@@ -57,6 +57,28 @@ production paths).
 - Settlement fees observed (stroops): 279543, 279543, 279543, 279543, 279543, 279543, 190302, 101082, 190302, 101082.
 - Wallets/merchants generated: merchant-main `GCUK3N…7FW5`, merchant-auto `GDXWZA…7HOO`, merchant-empty `GA472J…QRLO`, merchant-warm `GAYGL2…WKDU`, merchant-wrong (unfunded, proof binding only) `GB2ZVK…YML3`, wallet-a `GCW6BA…OUV6`, wallet-b `GDMKLJ…3YWW`, wallet-c `GAH762…2HLK`, wallet-d `GBONAH…IKGL`, wallet-e `GCQY2Q…KQMF`, wallet-unfunded `GDTOYP…4CWO`, wallet-f `GDAOIM…5YQH`, wallet-g `GCB6PQ…O2MV`, wallet-h `GBCN5R…MSQ6`, wallet-i `GDGXN6…5D4G`, wallet-j-prod `GDCIQD…QJNP`.
 
+## Screenshots
+
+Captured 2026-12-17 from the evening rerun (started 17:35 Lagos, again
+50/50). Timings/fees vary slightly per run; the table below is this run's
+data. Note: rerunning `npm run test:50` rewrites this report, so this
+section would need re-adding after a rerun.
+
+![Terminal output of the test:50 rerun showing all 50 scenarios PASS](screenshots/test-50-terminal.png)
+
+*Real terminal output of `npm run test:50`, rendered from the captured
+log file.*
+
+![README test-report section with category table and measured timings](screenshots/test-50-readme.png)
+
+*The README "Test report" section, rendered locally from README.md for
+capture.*
+
+![Test report summary and scenarios 1-20 table with pass marks and tx links](screenshots/test-50-report-table.png)
+
+*Excerpt of this report (summary + scenarios 1–20), rendered locally for
+capture; the full 50-row table is below.*
+
 ## The 50 scenarios
 
 | # | Scenario | Wallet(s) | Expected | Actual | Pass | Time | Tx |
