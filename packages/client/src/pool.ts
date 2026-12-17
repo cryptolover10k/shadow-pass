@@ -294,9 +294,12 @@ export class PoolClient {
    * (`knownLeaves`, e.g. the persisted leaf cache) only need events from
    * `startLedger` onward; a cold client syncing a pool whose early deposits
    * aged out must be given the leaf list (or a start ledger inside the
-   * window plus the leaves before it). This method throws `TreeSyncError`
-   * rather than silently returning a partial tree when the requested start
-   * is outside the retention window.
+   * window plus the leaves before it — normally the published leaf
+   * snapshot, see snapshot.ts / scripts/snapshot-leaves.mjs). This method
+   * throws `TreeSyncError` rather than silently returning a partial tree
+   * when the requested start is outside the retention window; the client
+   * SDK clamps its start into the window and lets its gap/root checks
+   * decide whether the snapshot + events complete the tree.
    */
   async fetchDepositLeaves(opts: {
     startLedger?: number;

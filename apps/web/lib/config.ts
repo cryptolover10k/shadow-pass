@@ -36,6 +36,16 @@ export const TICKET_PRICE_LABEL = "0.1 XLM";
 export const DEPOSIT_CAP_PER_TX = 32;
 export const REDEEM_CAP_PER_TX = 3;
 
+/**
+ * Published leaf snapshot for the pool (scripts/snapshot-leaves.mjs, refreshed
+ * daily by .github/workflows/snapshot-leaves.yml). The client loads it before
+ * fetching deposit events so a fresh wallet can still sync the Merkle tree
+ * after early deposits age out of the RPC event-retention window (~7 days);
+ * the rebuilt root is verified against the contract before it is trusted.
+ */
+export const LEAF_SNAPSHOT_URL =
+  process.env.NEXT_PUBLIC_LEAF_SNAPSHOT_URL ?? `/leaves/${POOL_ID}.json`;
+
 export const PROVER_WASM_URL = "/circuits/ticket_spend.wasm";
 export const PROVER_ZKEY_URL = "/circuits/ticket_spend.zkey";
 

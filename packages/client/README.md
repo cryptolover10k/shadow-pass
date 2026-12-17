@@ -46,10 +46,19 @@ const backup = await client.exportBackup();  // contains secrets: treat as cash
 - **Tree sync** (`syncTree`): rebuilds the Poseidon Merkle tree from pool
   `deposit` events via RPC `getEvents` (paginated), caches leaves in the
   ticket store, and verifies the root against the contract's `latest_root`
-  before proving. RPC retention is finite (~120,960 ledgers / ~7 days on
-  testnet at time of writing): a cold client whose pool's early deposits
-  aged out must pass `knownLeaves` and/or `startLedger`; sync fails loudly
-  (`TreeSyncError`) instead of proving against a partial tree.
+  (or `is_known_root`) before proving. RPC retention is finite (~120,960
+  ledgers / ~7 days on testnet at time of writing), so a cold client whose
+  pool's early deposits aged out cannot sync from events alone. For that,
+  pass `snapshotUrl` (browser same-origin path or absolute URL) or
+  `snapshotLoader` (e.g. `fileSnapshotLoader` from
+  `@shadowpass/client/node`): the client loads the published leaf snapshot
+  (`{poolId, generatedAt, ledger, leafCount, leaves}`, refreshed daily by
+  `scripts/snapshot-leaves.mjs`), fetches only events from the snapshot
+  ledger onward, merges by leaf index, and root-verifies before trusting
+  it — a wrong snapshot fails sync loudly (`TreeSyncError`), it cannot
+  create a fake proof. No snapshot (404) falls back to event-only sync.
+  `knownLeaves`/`startLedger` still work for manual seeding, and
+  `onSyncStatus` reports syncing/done/error for UIs.
 - **buyTickets(n)**: persists tickets as `pending` before broadcasting,
   deposits in chunks of <=32 (contract cap), activates each chunk only
   after confirmation, then syncs to assign exact leaf indices. Pending

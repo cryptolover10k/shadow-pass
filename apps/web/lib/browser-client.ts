@@ -21,6 +21,7 @@
  * import() so the landing page never ships it.
  */
 import {
+  LEAF_SNAPSHOT_URL,
   MERCHANT_ADDRESS,
   MERCHANT_URL,
   NETWORK_PASSPHRASE,
@@ -35,9 +36,12 @@ import type {
   SpendRecord,
   Ticket,
   TicketStore,
+  SyncStatusEvent,
   TicketStoreState,
   TransactionSigner,
 } from "@shadowpass/client";
+
+export type { SyncStatusEvent };
 
 export type { PaymentReceipt, SpendRecord, Ticket };
 
@@ -87,6 +91,19 @@ class LocalStorageTicketStore implements TicketStore {
 
 let clientPromise: Promise<ShadowPassClient> | null = null;
 
+/**
+ * Tree-sync status listeners (WalletProvider registers one to show
+ * "Syncing the ticket pool from snapshot…" / a clear sync error instead of
+ * a silent hang when the snapshot + RPC events cannot complete the tree).
+ */
+const syncListeners = new Set<(event: SyncStatusEvent) => void>();
+export function onSyncStatus(
+  listener: (event: SyncStatusEvent) => void,
+): () => void {
+  syncListeners.add(listener);
+  return () => syncListeners.delete(listener);
+}
+
 /** Singleton SDK client (prover assets are URLs, fetched lazily by snarkjs). */
 export function getClient(): Promise<ShadowPassClient> {
   clientPromise ??= (async () => {
@@ -99,6 +116,13 @@ export function getClient(): Promise<ShadowPassClient> {
       rpcUrl: RPC_URL,
       networkPassphrase: NETWORK_PASSPHRASE,
       simulationSource: wallet?.address ?? MERCHANT_ADDRESS,
+      // Same-origin published leaf snapshot: keeps cold tree sync working
+      // after early deposits age out of RPC event retention (root-verified
+      // by the SDK; 404 falls back to event-only sync).
+      snapshotUrl: LEAF_SNAPSHOT_URL,
+      onSyncStatus: (event) => {
+        for (const listener of syncListeners) listener(event);
+      },
     });
     await client.init();
     return client;

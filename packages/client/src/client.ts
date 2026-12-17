@@ -22,6 +22,12 @@ import {
 } from "./errors.js";
 import { MerkleTree } from "./merkle.js";
 import { PoolClient, type TransactionSigner } from "./pool.js";
+import {
+  mergeLeaves,
+  snapshotUrlLoader,
+  type LeafSnapshot,
+  type LeafSnapshotLoader,
+} from "./snapshot.js";
 import { SnarkjsProver, type ProveRequest, type ProveResult, type Prover, type ProverConfig } from "./prover.js";
 import {
   exportBackup,
@@ -63,7 +69,37 @@ export interface ShadowPassClientOptions {
   /** Leaf list (commitment hex, leaf order) to seed a cold sync, e.g. when
    *  early deposits have aged out of the RPC retention window. */
   knownLeaves?: string[];
+  /**
+   * Published leaf snapshot URL (see snapshot.ts): a same-origin path in the
+   * browser (e.g. `/leaves/<poolId>.json`) or an absolute URL in Node.
+   * `syncTree` loads it when the local leaf cache is behind, fetches only
+   * deposit events from the snapshot's ledger onward, and verifies the
+   * rebuilt root against the contract before trusting it. HTTP 404 falls
+   * back to event-only sync. This is what keeps cold sync working after
+   * early deposits age out of the RPC event-retention window.
+   */
+  snapshotUrl?: string;
+  /**
+   * Custom snapshot loader (e.g. reading a local file in Node — see
+   * `fileSnapshotLoader` in `@shadowpass/client/node`). Takes precedence
+   * over `snapshotUrl`. Return null when no snapshot is published.
+   */
+  snapshotLoader?: LeafSnapshotLoader;
+  /**
+   * Never fetch deposit events before this ledger. Exists to simulate an
+   * aged-out RPC retention window in tests (set it to the snapshot ledger:
+   * sync must then succeed from the snapshot + newer events alone).
+   */
+  eventFloorLedger?: number;
+  /** Tree-sync status for UIs: "syncing" while syncTree runs, then "done"
+   *  or "error" with a human-readable message. Never throws into sync. */
+  onSyncStatus?: (event: SyncStatusEvent) => void;
   fetchImpl?: typeof fetch;
+}
+
+export interface SyncStatusEvent {
+  phase: "syncing" | "done" | "error";
+  message: string;
 }
 
 export interface PaymentReceipt {
@@ -104,6 +140,9 @@ export class ShadowPassClient {
   private depth: number;
   private readonly startLedger?: number;
   private readonly knownLeaves?: string[];
+  private readonly snapshotLoader?: LeafSnapshotLoader;
+  private readonly eventFloorLedger?: number;
+  private readonly onSyncStatus?: (event: SyncStatusEvent) => void;
   private state: TicketStoreState | null = null;
   private tree: MerkleTree | null = null;
   /** Tickets with a proof/payment in flight in this process, so concurrent
@@ -129,6 +168,19 @@ export class ShadowPassClient {
     this.depth = opts.depth ?? 20;
     if (opts.startLedger !== undefined) this.startLedger = opts.startLedger;
     if (opts.knownLeaves) this.knownLeaves = opts.knownLeaves;
+    if (opts.snapshotLoader) this.snapshotLoader = opts.snapshotLoader;
+    else if (opts.snapshotUrl)
+      this.snapshotLoader = snapshotUrlLoader(opts.snapshotUrl, opts.poolId, this.fetchImpl);
+    if (opts.eventFloorLedger !== undefined) this.eventFloorLedger = opts.eventFloorLedger;
+    if (opts.onSyncStatus) this.onSyncStatus = opts.onSyncStatus;
+  }
+
+  private emitSyncStatus(phase: SyncStatusEvent["phase"], message: string): void {
+    try {
+      this.onSyncStatus?.({ phase, message });
+    } catch {
+      /* a UI callback must never break tree sync */
+    }
   }
 
   async init(): Promise<this> {
@@ -178,18 +230,48 @@ export class ShadowPassClient {
   }
 
   /**
-   * Sync the local Merkle tree from pool deposit events and verify the root
-   * against the contract's `latest_root`. Leaves are cached in the ticket
-   * store, so later syncs only fetch new events. Throws `TreeSyncError` if
-   * the leaves cannot be completed (e.g. aged out of RPC retention with no
-   * cached/supplied leaf list) or the root does not match.
+   * Sync the local Merkle tree and verify the root against the contract
+   * before proving. Sources, in order: the leaf cache in the ticket store,
+   * the published leaf snapshot (when configured and ahead of the cache),
+   * and pool `deposit` events from the snapshot/cache ledger onward.
+   *
+   * The snapshot is what keeps a cold client working after early deposits
+   * age out of the RPC event-retention window (~120,960 ledgers / ~7 days
+   * on testnet): events alone no longer reach back to leaf 0. Whatever the
+   * source, the rebuilt root must equal `latest_root` (or be a known root
+   * when deposits landed mid-sync) or sync throws `TreeSyncError` — a
+   * wrong snapshot can break sync, never create a fake proof. With no
+   * snapshot published (404) this falls back to the original event-only
+   * sync; if both sources fail, the error says so.
    */
   async syncTree(opts: { startLedger?: number; knownLeaves?: string[] } = {}): Promise<MerkleTree> {
+    this.emitSyncStatus(
+      "syncing",
+      this.snapshotLoader
+        ? "Syncing the ticket pool from snapshot…"
+        : "Syncing the ticket pool…",
+    );
+    try {
+      const tree = await this.syncTreeInner(opts);
+      this.emitSyncStatus("done", "");
+      return tree;
+    } catch (err) {
+      this.emitSyncStatus(
+        "error",
+        err instanceof Error ? err.message : "ticket pool sync failed",
+      );
+      throw err;
+    }
+  }
+
+  private async syncTreeInner(
+    opts: { startLedger?: number; knownLeaves?: string[] },
+  ): Promise<MerkleTree> {
     const state = await this.ensureState();
     if (opts.knownLeaves && opts.knownLeaves.length > state.leaves.length)
       state.leaves = [...opts.knownLeaves];
 
-    const stats = await this.pool.stats();
+    let stats = await this.pool.stats();
     if (state.leaves.length === stats.nextLeafIndex) {
       const tree = new MerkleTree(this.depth, state.leaves.map((h) => BigInt("0x" + h)));
       if (tree.root().toString(16).padStart(64, "0") === stats.latestRoot) {
@@ -199,48 +281,132 @@ export class ShadowPassClient {
         return tree;
       }
       // Cached leaves disagree with the chain: fall through to a full resync
-      // from events (keeping nothing) rather than proving against a bad root.
+      // rather than proving against a bad root.
+      state.leaves = [];
+      delete state.syncedToLedger;
+    } else if (state.leaves.length > stats.nextLeafIndex) {
+      // Cache claims more leaves than the pool has: corrupt, discard it.
       state.leaves = [];
       delete state.syncedToLedger;
     }
 
-    const startLedger =
-      opts.startLedger ??
-      (state.leaves.length > 0 ? state.syncedToLedger : this.startLedger);
-    const { leaves: found, latestLedger, oldestLedger } = await this.pool.fetchDepositLeaves({
-      ...(startLedger !== undefined ? { startLedger } : {}),
-      knownLeafCount: state.leaves.length,
-    });
-
-    const merged = new Map<number, string>();
-    state.leaves.forEach((hex, i) => merged.set(i, hex));
-    for (const [idx, hex] of found) merged.set(idx, hex);
-
-    if (merged.size < stats.nextLeafIndex) {
-      throw new TreeSyncError(
-        `tree sync incomplete: found ${merged.size} of ${stats.nextLeafIndex} deposit leaves ` +
-          `(RPC oldest ledger ${oldestLedger}). Early deposits may have aged out of the ` +
-          `retention window; supply knownLeaves or a startLedger inside the window plus the earlier leaves.`,
-      );
+    let baseLeaves: string[] = state.leaves;
+    let baseLedger: number | undefined = state.syncedToLedger;
+    let snapshotNote = "";
+    let snapshotError: string | null = null;
+    let usedSnapshot = false;
+    if (this.snapshotLoader && baseLeaves.length < stats.nextLeafIndex) {
+      try {
+        const snap: LeafSnapshot | null = await this.snapshotLoader();
+        if (snap === null) {
+          snapshotNote = "no leaf snapshot published";
+        } else if (snap.poolId !== this.pool.poolId) {
+          throw new TreeSyncError(
+            `leaf snapshot is for pool ${snap.poolId}, not ${this.pool.poolId}`,
+          );
+        } else if (snap.leaves.length > baseLeaves.length) {
+          baseLeaves = [...snap.leaves];
+          baseLedger = snap.ledger;
+          usedSnapshot = true;
+          snapshotNote =
+            `leaf snapshot has ${snap.leafCount} leaves covered to ledger ` +
+            `${snap.ledger} (generated ${snap.generatedAt})`;
+        } else {
+          snapshotNote =
+            `leaf snapshot (${snap.leafCount} leaves to ledger ${snap.ledger}) ` +
+            `is not ahead of the local leaf cache`;
+        }
+      } catch (err) {
+        // Not fatal yet: event-only sync may still work inside the RPC
+        // retention window. Only fail if both sources fail.
+        snapshotError = err instanceof Error ? err.message : String(err);
+      }
     }
-    const leaves: string[] = [];
-    for (let i = 0; i < stats.nextLeafIndex; i++) {
-      const hex = merged.get(i);
-      if (!hex) throw new TreeSyncError(`tree sync missing leaf ${i} of ${stats.nextLeafIndex}`);
-      leaves.push(hex);
-    }
-    const tree = new MerkleTree(this.depth, leaves.map((h) => BigInt("0x" + h)));
-    const rootHex = tree.root().toString(16).padStart(64, "0");
-    if (rootHex !== stats.latestRoot)
-      throw new TreeSyncError(
-        `synced root ${rootHex} does not match contract latest_root ${stats.latestRoot}`,
+
+    const context = () =>
+      `pool has ${stats.nextLeafIndex} deposits` +
+      (snapshotNote ? `; ${snapshotNote}` : "") +
+      (snapshotError ? `; leaf snapshot load failed: ${snapshotError}` : "");
+
+    // A deposit can land while we sync; retry a few times to reach the
+    // latest root instead of failing on a moving target.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const health = await this.pool.health();
+      const requested =
+        opts.startLedger ??
+        (baseLeaves.length > 0 ? baseLedger : this.startLedger);
+      // Clamp into the retention window (and any simulated floor): the
+      // gap check below, not the RPC, decides whether sync is possible.
+      const effectiveStart = Math.min(
+        Math.max(
+          requested ?? health.oldestLedger,
+          health.oldestLedger,
+          this.eventFloorLedger ?? 0,
+        ),
+        health.latestLedger,
       );
-    state.leaves = leaves;
-    state.syncedToLedger = latestLedger;
-    this.tree = tree;
-    this.reconcilePending(state);
-    await this.persist();
-    return tree;
+      const found = await this.pool.fetchDepositLeaves({ startLedger: effectiveStart });
+
+      let leaves: string[];
+      try {
+        leaves = mergeLeaves(baseLeaves, found.leaves, "tree sync");
+      } catch (err) {
+        throw new TreeSyncError(
+          `${err instanceof Error ? err.message : String(err)} ` +
+            `(${context()}; RPC oldest ledger ${health.oldestLedger}, ` +
+            `event fetch started at ledger ${effectiveStart})`,
+        );
+      }
+
+      if (leaves.length < stats.nextLeafIndex) {
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 1000));
+          stats = await this.pool.stats();
+          continue;
+        }
+        throw new TreeSyncError(
+          `tree sync incomplete: found ${leaves.length} of ${stats.nextLeafIndex} ` +
+            `deposit leaves (${context()}; RPC oldest ledger ${health.oldestLedger}, ` +
+            `event fetch started at ledger ${effectiveStart}). Early deposits may ` +
+            `have aged out of the RPC retention window without a fresh enough ` +
+            `leaf snapshot covering them.`,
+        );
+      }
+      if (leaves.length > stats.nextLeafIndex) {
+        // Deposits landed after the stats read (or a snapshot/cache from
+        // the future): refresh stats once before judging.
+        stats = await this.pool.stats();
+        if (leaves.length > stats.nextLeafIndex)
+          throw new TreeSyncError(
+            `tree sync found ${leaves.length} leaves but the pool reports ` +
+              `${stats.nextLeafIndex} deposits (${context()}); refusing to ` +
+              `trust a leaf list ahead of the chain`,
+          );
+        if (leaves.length < stats.nextLeafIndex && attempt < 2) {
+          baseLeaves = leaves;
+          baseLedger = found.latestLedger;
+          continue;
+        }
+      }
+
+      const tree = new MerkleTree(this.depth, leaves.map((h) => BigInt("0x" + h)));
+      const rootHex = tree.root().toString(16).padStart(64, "0");
+      if (rootHex !== stats.latestRoot && !(await this.pool.isKnownRoot(rootHex)))
+        throw new TreeSyncError(
+          `synced root ${rootHex} does not match contract latest_root ` +
+            `${stats.latestRoot} and is not a known root (${context()}).` +
+            (usedSnapshot
+              ? " The leaf snapshot does not match the chain; refusing to trust it."
+              : ""),
+        );
+      state.leaves = leaves;
+      state.syncedToLedger = found.latestLedger;
+      this.tree = tree;
+      this.reconcilePending(state);
+      await this.persist();
+      return tree;
+    }
+    throw new TreeSyncError(`tree sync did not converge (${context()})`);
   }
 
   /** Pending tickets whose commitment is in the synced leaves become unspent. */

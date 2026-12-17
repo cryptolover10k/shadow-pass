@@ -5,7 +5,9 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
+import { TreeSyncError } from "./errors.js";
 import type { TransactionSigner } from "./pool.js";
+import { parseLeafSnapshot, type LeafSnapshot } from "./snapshot.js";
 import { emptyState, type TicketStore, type TicketStoreState } from "./tickets.js";
 
 /**
@@ -98,4 +100,26 @@ export async function ensureTestnetKeypair(
   if (!res.ok && res.status !== 400)
     throw new Error(`friendbot funding failed: HTTP ${res.status}`);
   return { keypair, created: true };
+}
+
+/**
+ * Leaf-snapshot loader reading a local JSON file (Node). Returns null when
+ * the file does not exist (no snapshot published), mirroring the HTTP 404
+ * behaviour of `snapshotUrlLoader`; a malformed file throws TreeSyncError.
+ * The snapshot is still root-verified against the contract by syncTree.
+ */
+export function fileSnapshotLoader(
+  path: string,
+  poolId: string,
+): () => Promise<LeafSnapshot | null> {
+  return async () => {
+    if (!existsSync(path)) return null;
+    let raw: unknown;
+    try {
+      raw = JSON.parse(readFileSync(path, "utf8"));
+    } catch {
+      throw new TreeSyncError(`leaf snapshot at ${path} is not valid JSON`);
+    }
+    return parseLeafSnapshot(raw, poolId);
+  };
 }

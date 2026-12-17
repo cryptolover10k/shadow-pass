@@ -25,6 +25,7 @@ import {
   friendbotFund,
   getClient,
   loadStoredWallet,
+  onSyncStatus,
   saveStoredWallet,
   signerFor,
   type AskResult,
@@ -53,6 +54,11 @@ interface WalletContextValue {
   pendingCount: number;
   poolStats: PoolStatsView | null;
   poolError: string | null;
+  /** "Syncing the ticket pool from snapshot…" while the SDK syncs the tree. */
+  syncMessage: string | null;
+  /** Clear tree-sync failure (snapshot + RPC events could not complete the
+   *  tree); shown instead of a silent hang. Cleared on the next sync. */
+  syncError: string | null;
   freighterInstalled: boolean | null;
   lastAsk: AskResult | null;
   createDemo: (onStatus: (m: string) => void) => Promise<void>;
@@ -83,6 +89,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [spends, setSpends] = useState<SpendRecord[]>([]);
   const [poolStats, setPoolStats] = useState<PoolStatsView | null>(null);
   const [poolError, setPoolError] = useState<string | null>(null);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [freighterInstalled, setFreighterInstalled] = useState<boolean | null>(null);
   const [lastAsk, setLastAsk] = useState<AskResult | null>(null);
   const walletRef = useRef<StoredWallet | null>(null);
@@ -112,6 +120,25 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setBalanceXlm(null);
     }
   }, []);
+
+  useEffect(
+    () =>
+      onSyncStatus((event) => {
+        if (event.phase === "syncing") {
+          setSyncMessage(event.message);
+          setSyncError(null);
+        } else if (event.phase === "done") {
+          setSyncMessage(null);
+        } else {
+          setSyncMessage(null);
+          setSyncError(
+            `Could not sync the ticket pool: ${event.message} ` +
+              `Your tickets are safe in this browser; try again in a moment.`,
+          );
+        }
+      }),
+    [],
+  );
 
   useEffect(() => {
     const stored = loadStoredWallet();
@@ -214,6 +241,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       pendingCount: tickets.filter((t) => t.status === "pending").length,
       poolStats,
       poolError,
+      syncMessage,
+      syncError,
       freighterInstalled,
       lastAsk,
       createDemo,
@@ -235,6 +264,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       spends,
       poolStats,
       poolError,
+      syncMessage,
+      syncError,
       freighterInstalled,
       lastAsk,
       createDemo,

@@ -17,7 +17,7 @@ const NAV = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { wallet, unspentCount, ready } = useWallet();
+  const { wallet, unspentCount, ready, syncMessage, syncError } = useWallet();
   const isMerchant = pathname.startsWith("/app/merchant");
   return (
     <div className="shell">
@@ -65,7 +65,19 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </aside>
-      <main className="main">{children}</main>
+      <main className="main">
+        {syncMessage && (
+          <div className="note" role="status" style={{ marginBottom: 16 }}>
+            {syncMessage}
+          </div>
+        )}
+        {syncError && (
+          <div className="error-box" role="alert" style={{ marginBottom: 16 }}>
+            {syncError}
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }
