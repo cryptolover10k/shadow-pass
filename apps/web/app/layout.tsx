@@ -7,6 +7,7 @@ import "@fontsource/inter/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
+import { MerchantWake } from "@/components/MerchantWake";
 
 export const metadata: Metadata = {
   // Absolute OG/canonical URLs in production; override per deployment.
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <MerchantWake />
         <WalletProvider>{children}</WalletProvider>
       </body>
     </html>
