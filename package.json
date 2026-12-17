@@ -23,8 +23,8 @@
     "deploy:testnet": "node scripts/deploy.mjs",
     "seed:testnet": "node scripts/seed.mjs",
     "e2e:testnet": "node scripts/e2e-testnet.mjs",
-    "web:dev": "npm run dev -w @shadowpass/web",
-    "web:build": "npm run build -w @shadowpass/web",
+    "web:dev": "tsc -b packages/client --force && npm run dev -w @shadowpass/web",
+    "web:build": "tsc -b packages/client --force && npm run build -w @shadowpass/web",
     "web:start": "npm run start -w @shadowpass/web",
     "normal-trail": "node scripts/normal-trail.mjs"
   },
