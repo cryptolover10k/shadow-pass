@@ -153,6 +153,22 @@ picks up each snapshot; if that integration were disconnected, the repo
 snapshot still stays current and the next deploy picks it up (the client
 only needs events from the snapshot ledger onward, root-verified).
 
+Workflow verification (Round 2 FIX 2, checked 2026-12-17 evening): CI is
+green on the latest commit `363bb42` (both jobs,
+[run 50126687342](https://github.com/cryptolover10k/shadow-pass/actions/runs/50126687342));
+`main` has no branch protection, the snapshot workflow declares
+`permissions: contents: write`, and the keep-alive workflow's manual
+`workflow_dispatch` runs bypass the Dec 26 date gate (only scheduled runs
+are gated). Neither scheduled workflow had run yet at this check, and
+dispatching them needs a signed-in GitHub session, so the bot-commit →
+Vercel-deploy path is **not yet proven end to end** — first proof is the
+scheduled snapshot run (daily 03:17 UTC) or a manual dispatch from the
+Actions tab ("Snapshot leaves" → "Run workflow"; "Keep-alive merchant" →
+"Run workflow" should print "Merchant is awake."). Until a bot commit is
+observed, the fallback is a manual daily `npm run snapshot:leaves` +
+commit; a manual refresh on 2026-12-17 verified the script against the
+live pool (471 leaves, root matched `latest_root`).
+
 ## Verified locally (exact commands Render/Vercel will run)
 
 Render build + start, from `npm ci` clean state, booted with a throwaway
