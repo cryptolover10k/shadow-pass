@@ -38,6 +38,8 @@ export interface HistorySdkE2e {
   depositTickets: number;
   depositTx: string;
   settleBatchTxs: string[];
+  settleProofsPerBatch?: number;
+  settleAmountStroopsPerBatch?: string;
   ranAt: string;
 }
 

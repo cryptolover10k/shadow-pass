@@ -168,6 +168,8 @@
     "fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4",
     "3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a"
    ],
+   "settleProofsPerBatch": 3,
+   "settleAmountStroopsPerBatch": "300000",
    "settleFeeStroopsPerBatch": "240088",
    "merchantBalanceBeforeStroops": "100000000000",
    "merchantBalanceAfterStroops": "100000119824",

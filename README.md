@@ -44,6 +44,17 @@ screenshots are kept in [docs/web-report.md](docs/web-report.md).*
 merchant; full record in `deployments/testnet.json`
 `currentPoolEvidence`):
 
+Two separate recorded runs on the current pool are cited in this README —
+the screenshot session above (deposit
+[`80e73203…`](https://stellar.expert/explorer/testnet/tx/80e73203ddc511fe0a2558e48d093e3b8f72c5b6057690461fb0a582ddd6be94),
+settlement batch
+[`56079510…`](https://stellar.expert/explorer/testnet/tx/560795105a50f70b65f1709384d3986a7acebbcc8bc036335ee1fa31cef96fa9))
+and the scripted batch-of-3 run below (deposit
+[`c5bb138b…`](https://stellar.expert/explorer/testnet/tx/c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0),
+settlement batch
+[`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1)).
+Both are real; they are different wallets and different batches.
+
 - Deposit of 10 tickets by a fresh wallet:
   [`c5bb138b…`](https://stellar.expert/explorer/testnet/tx/c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0)
 - Settlement batch of 3 proofs from that flow, paid from the pool to the

@@ -262,6 +262,9 @@ export default function ChainPage() {
                   <span aria-hidden="true">→</span>
                   <span>Private Health AI</span>
                   <span className="amount">
+                    {history.settleAmountStroopsPerBatch
+                      ? `${stroopsToXlm(BigInt(history.settleAmountStroopsPerBatch))} XLM · batch of ${history.settleProofsPerBatch ?? "?"} · `
+                      : ""}
                     batch payout (recorded, previous 0.01 XLM pool)
                     <br />
                     <span className="faint">{formatDateTime(history.ranAt)}</span>
