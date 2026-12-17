@@ -8,8 +8,11 @@
  * direct payments of the same amount made for contrast, NOT x402
  * facilitator transactions, and the UI labels them that way).
  *
- * Idempotent: if deployments/testnet.json already has normalTrail txs, it
- * prints them and exits. The demo keypair lives in gitignored
+ * Idempotent: if deployments/testnet.json already has normalTrail txs to
+ * the same merchant, it prints them and exits. Target merchant defaults to
+ * deployments.sdkE2e.merchant; override with NORMAL_TRAIL_TO=<G-address>
+ * (e.g. the production Render merchant) and NORMAL_TRAIL_FORCE=1 to re-run
+ * and overwrite the recorded trail. The demo keypair lives in gitignored
  * .local/normal-trail.env (mode 600), friendbot-funded, testnet only.
  */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -30,14 +33,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const deploymentsPath = join(root, "deployments/testnet.json");
 const deployments = JSON.parse(readFileSync(deploymentsPath, "utf8"));
 
-if (deployments.normalTrail?.txs?.length >= 3) {
+const merchant = process.env.NORMAL_TRAIL_TO ?? deployments.sdkE2e.merchant;
+if (
+  deployments.normalTrail?.txs?.length >= 3 &&
+  deployments.normalTrail.to === merchant &&
+  process.env.NORMAL_TRAIL_FORCE !== "1"
+) {
   console.log("normalTrail already recorded:");
   for (const t of deployments.normalTrail.txs)
     console.log(`  https://stellar.expert/explorer/testnet/tx/${t.hash}`);
   process.exit(0);
 }
 
-const merchant = deployments.sdkE2e.merchant;
 const token = deployments.pool.token; // native XLM SAC
 const amountStroops = BigInt(deployments.pool.denomination); // 0.01 XLM
 const rpcUrl = process.env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org";

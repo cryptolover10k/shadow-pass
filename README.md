@@ -2,7 +2,7 @@
 
 **Pay for any API. Leave no trail.** Anonymous pay-per-request for AI agents and APIs on Stellar testnet: prepaid zero-knowledge tickets, a custom x402 `shadow-pass` scheme, and batched on-chain settlement. I built this for Stellar Hacks: Full Orbit (team GovMind).
 
-> Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Web app built and verified locally (Phase 4). Testnet only, not audited, no real funds.
+> Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Web app built and verified locally (Phase 4); deploy prep done (Render blueprint + Vercel config, see [docs/deploy-report.md](docs/deploy-report.md)), public deploy approved by Francis 2026-12-17 and in progress. Testnet only, not audited, no real funds.
 
 ## Pool on testnet
 
@@ -53,9 +53,11 @@ live demo proves in-browser (2.2-3.0s measured in headless Chromium),
 shows what the API saw, rejects a replayed ticket, and settles a real
 `redeem_batch` from the Merchant screen. The chain screen contrasts
 three real direct payments (labelled honestly, not x402 facilitator txs)
-with the pool deposit + batch payouts. Evidence, screenshots and deploy
-topology: [docs/web-report.md](docs/web-report.md). Not deployed publicly
-yet.
+with the pool deposit + batch payouts. Evidence and screenshots:
+[docs/web-report.md](docs/web-report.md). Deploy: web on Vercel
+(`shadowpass.govmind.xyz`), merchant on Render via root `render.yaml`
+(generated seed, no pasted secret; auto-settle bounds the ephemeral-queue
+window) — steps and caveats in [docs/deploy-report.md](docs/deploy-report.md).
 
 ## Trusted setup disclosure
 
