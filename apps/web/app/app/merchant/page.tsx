@@ -16,7 +16,7 @@ import { formatCount, shortAddress, shortHash, stroopsToXlm, timeAgo } from "@/l
 import { settleNow, useMerchant } from "@/lib/merchant";
 
 export default function MerchantPage() {
-  const { stats, batches, error, refresh } = useMerchant(5000, true);
+  const { stats, batches, error, waking, refresh } = useMerchant(5000, true);
   const [settling, setSettling] = useState(false);
   const [settleError, setSettleError] = useState<string | null>(null);
   const [settleNotice, setSettleNotice] = useState<string | null>(null);
@@ -55,11 +55,19 @@ export default function MerchantPage() {
         </div>
       </div>
 
-      {error && (
-        <div className="error-box" role="alert" style={{ marginBottom: 16 }}>
-          {error} Start it with <span className="mono">npm run merchant</span> from
-          the repo root.
+      {waking && !stats ? (
+        <div className="note" role="status" style={{ marginBottom: 16 }}>
+          Waking the demo merchant… it runs on a free-tier host that sleeps
+          when idle, so the first answer can take up to a minute. This page
+          keeps retrying on its own.
         </div>
+      ) : (
+        error && (
+          <div className="error-box" role="alert" style={{ marginBottom: 16 }}>
+            {error} If you are running locally, start it with{" "}
+            <span className="mono">npm run merchant</span> from the repo root.
+          </div>
+        )
       )}
       {settleError && (
         <div className="error-box" role="alert" style={{ marginBottom: 16 }}>

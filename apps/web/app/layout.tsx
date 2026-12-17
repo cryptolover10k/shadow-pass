@@ -9,6 +9,10 @@ import "./globals.css";
 import { WalletProvider } from "@/components/WalletProvider";
 
 export const metadata: Metadata = {
+  // Absolute OG/canonical URLs in production; override per deployment.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://shadowpass.govmind.xyz",
+  ),
   title: "ShadowPass — Pay for any API. Leave no trail.",
   description:
     "Anonymous pay-per-request for AI agents and APIs on Stellar: prepaid zero-knowledge tickets, a custom x402 shadow-pass scheme, and batched on-chain settlement. Testnet demo by GovMind.",

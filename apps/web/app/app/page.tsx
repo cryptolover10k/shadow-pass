@@ -393,7 +393,7 @@ export default function WalletPage() {
           </p>
         ) : (
           <div className="table-wrap">
-            <table className="data">
+            <table className="data spends-table">
               <thead>
                 <tr>
                   <th scope="col">API</th>

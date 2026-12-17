@@ -171,6 +171,18 @@ table.data th { text-align: left; font-weight: 500; color: var(--text-3); font-s
 table.data td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.data tr:last-child td { border-bottom: none; }
 .table-wrap { overflow-x: auto; }
+/* Recent private spends: on narrow screens stack each spend as a block
+   instead of clipping the Proof column behind a horizontal scroll. */
+@media (max-width: 640px) {
+  table.spends-table { min-width: 0; }
+  table.spends-table thead { display: none; }
+  table.spends-table, table.spends-table tbody, table.spends-table tr, table.spends-table td {
+    display: block; width: 100%;
+  }
+  table.spends-table tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  table.spends-table tr:last-child { border-bottom: none; }
+  table.spends-table td { border-bottom: none; padding: 2px 0; overflow-wrap: anywhere; }
+}
 
 /* Buy card */
 .denom-row { display: flex; gap: 8px; margin: 10px 0 4px; }

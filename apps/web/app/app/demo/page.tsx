@@ -30,7 +30,7 @@ const FALLBACK_QUESTIONS = [
 
 export default function DemoPage() {
   const { unspentCount, ready, ask, lastAsk, refresh } = useWallet();
-  const { stats, error: merchantError, refresh: refreshMerchant } = useMerchant(5000);
+  const { stats, error: merchantError, waking, refresh: refreshMerchant } = useMerchant(5000);
   const [chat, setChat] = useState<ChatEntry[]>([]);
   const [input, setInput] = useState("");
   const [asking, setAsking] = useState(false);
@@ -125,11 +125,19 @@ export default function DemoPage() {
         </p>
       </div>
 
-      {merchantError && (
-        <div className="error-box" role="alert" style={{ marginBottom: 16 }}>
-          {merchantError} Start it with <span className="mono">npm run merchant</span>{" "}
-          from the repo root.
+      {waking && !stats ? (
+        <div className="note" role="status" style={{ marginBottom: 16 }}>
+          Waking the demo merchant… it runs on a free-tier host that sleeps
+          when idle, so the first answer can take up to a minute. This page
+          keeps retrying on its own.
         </div>
+      ) : (
+        merchantError && (
+          <div className="error-box" role="alert" style={{ marginBottom: 16 }}>
+            {merchantError} If you are running locally, start it with{" "}
+            <span className="mono">npm run merchant</span> from the repo root.
+          </div>
+        )
       )}
       {noTickets && !merchantError && (
         <div className="note" role="status" style={{ marginBottom: 16 }}>

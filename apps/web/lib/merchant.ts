@@ -64,13 +64,25 @@ export async function settleNow(): Promise<SettleResponse> {
   return body;
 }
 
-/** Poll merchant stats (+ optionally batches) every `intervalMs`. */
+/**
+ * Poll merchant stats (+ optionally batches) every `intervalMs`.
+ *
+ * The public demo merchant runs on a free-tier host that spins down when
+ * idle, so the first fetch after a quiet spell can take up to a minute
+ * while the instance wakes. `waking` is true while we have never yet
+ * reached the merchant and the first attempts are slow/failing — pages
+ * show an honest "waking the demo merchant…" note instead of an error,
+ * and polling keeps retrying until it answers.
+ */
 export function useMerchant(intervalMs = 5000, withBatches = false) {
   const [stats, setStats] = useState<MerchantStats | null>(null);
   const [batches, setBatches] = useState<SettlementBatch[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [waking, setWaking] = useState(false);
   const alive = useRef(true);
+  const everReached = useRef(false);
+  const startedAt = useRef(Date.now());
 
   const refresh = useCallback(async () => {
     try {
@@ -79,11 +91,14 @@ export function useMerchant(intervalMs = 5000, withBatches = false) {
         withBatches ? fetchMerchantBatches() : Promise.resolve(null),
       ]);
       if (!alive.current) return;
+      everReached.current = true;
+      setWaking(false);
       setStats(s);
       if (b) setBatches(b);
       setError(null);
     } catch (err) {
       if (!alive.current) return;
+      if (!everReached.current) setWaking(true);
       setError(
         err instanceof Error
           ? `Can't reach the demo merchant at ${MERCHANT_URL} (${err.message}). Is it running?`
@@ -96,13 +111,23 @@ export function useMerchant(intervalMs = 5000, withBatches = false) {
 
   useEffect(() => {
     alive.current = true;
+    startedAt.current = Date.now();
+    // Wake-up ping: hitting /health starts a spun-down free-tier instance
+    // booting while the stats poll retries. Fire and forget.
+    void fetch(`${MERCHANT_URL}/health`, { cache: "no-store" }).catch(() => {});
+    // If the first stats fetch is still pending after 2.5s, the merchant
+    // is almost certainly cold-starting — say so instead of spinning.
+    const wakeTimer = setTimeout(() => {
+      if (alive.current && !everReached.current) setWaking(true);
+    }, 2500);
     void refresh();
     const id = setInterval(() => void refresh(), intervalMs);
     return () => {
       alive.current = false;
+      clearTimeout(wakeTimer);
       clearInterval(id);
     };
   }, [refresh, intervalMs]);
 
-  return { stats, batches, error, loading, refresh };
+  return { stats, batches, error, loading, waking, refresh };
 }
