@@ -159,15 +159,18 @@ green on the latest commit `363bb42` (both jobs,
 `main` has no branch protection, the snapshot workflow declares
 `permissions: contents: write`, and the keep-alive workflow's manual
 `workflow_dispatch` runs bypass the Dec 26 date gate (only scheduled runs
-are gated). Neither scheduled workflow had run yet at this check, and
-dispatching them needs a signed-in GitHub session, so the bot-commit →
-Vercel-deploy path is **not yet proven end to end** — first proof is the
-scheduled snapshot run (daily 03:17 UTC) or a manual dispatch from the
-Actions tab ("Snapshot leaves" → "Run workflow"; "Keep-alive merchant" →
-"Run workflow" should print "Merchant is awake."). Until a bot commit is
-observed, the fallback is a manual daily `npm run snapshot:leaves` +
-commit; a manual refresh on 2026-12-17 verified the script against the
-live pool (471 leaves, root matched `latest_root`).
+are gated). **Proven end to end on 2026-12-17 evening** by manual
+dispatch from the Actions tab: "Keep-alive merchant"
+([run 50131838358](https://github.com/cryptolover10k/shadow-pass/actions/runs/50131838358))
+succeeded and printed "Merchant is awake."; "Snapshot leaves"
+([run 50132739778](https://github.com/cryptolover10k/shadow-pass/actions/runs/50132739778),
+after a fresh 1-ticket deposit made the snapshot change) succeeded and
+`github-actions[bot]` pushed commit `9fb8074` ("chore: daily leaf
+snapshot", 472 leaves), which Vercel deployed — the live
+`/leaves/<poolId>.json` then served `generatedAt
+2026-12-17T19:00:38Z` with 472 leaves. The daily scheduled snapshot
+(03:17 UTC) and the Dec 26 keep-alive schedule can therefore be relied
+on; the manual fallback remains `npm run snapshot:leaves` + commit.
 
 ## Verified locally (exact commands Render/Vercel will run)
 
