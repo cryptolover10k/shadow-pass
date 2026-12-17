@@ -46,6 +46,8 @@ export const REDEEM_CAP_PER_TX = 3;
 export const LEAF_SNAPSHOT_URL =
   process.env.NEXT_PUBLIC_LEAF_SNAPSHOT_URL ?? `/leaves/${POOL_ID}.json`;
 
+export const GITHUB_URL = "https://github.com/cryptolover10k/shadow-pass";
+
 export const PROVER_WASM_URL = "/circuits/ticket_spend.wasm";
 export const PROVER_ZKEY_URL = "/circuits/ticket_spend.zkey";
 

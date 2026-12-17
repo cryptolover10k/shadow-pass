@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LogoLockup, LogoMark } from "@/components/Logo";
 import { PoolCount } from "@/components/PoolCount";
-import { POOL_ID, TICKET_PRICE_LABEL, explorerContract, explorerTx } from "@/lib/config";
+import { GITHUB_URL, POOL_ID, TICKET_PRICE_LABEL, explorerContract, explorerTx } from "@/lib/config";
 import { CURRENT_POOL_EVIDENCE } from "@/lib/deployments";
 import { shortHash } from "@/lib/format";
 
@@ -17,6 +17,7 @@ export default function LandingPage() {
           <Link className="nav-link" href="/app/demo">Live demo</Link>
           <Link className="nav-link" href="/app/merchant">Merchant</Link>
           <Link className="nav-link" href="/app/chain">What the chain sees</Link>
+          <a className="nav-link" href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
       </header>
 
@@ -250,10 +251,30 @@ app.post("/ask", pay, handler);`}</pre>
         </div>
       </section>
 
+      <section className="section" aria-labelledby="try-it" style={{ textAlign: "center" }}>
+        <h2 id="try-it">Try it, then read the code</h2>
+        <p className="sub" style={{ margin: "0 auto 24px" }}>
+          The demo runs on Stellar testnet with a browser wallet — no install,
+          no real funds. Everything behind it (circuit, pool contract, SDKs,
+          merchant, this app) is open source.
+        </p>
+        <div className="hero-ctas">
+          <Link className="btn btn-primary" href="/app/demo">
+            Try the live demo
+          </Link>
+          <a className="btn" href={GITHUB_URL} target="_blank" rel="noreferrer">
+            View the code
+          </a>
+        </div>
+      </section>
+
       <footer className="footer">
         <span>
-          ShadowPass · team GovMind · I built this for Stellar Hacks: Full
-          Orbit.
+          ShadowPass · team GovMind · Built for Stellar Hacks: Full Orbit ·
+          testnet only ·{" "}
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
         </span>
         <span>
           Soroban BN254 + Poseidon · Circom/snarkjs · x402 · Next.js ·{" "}

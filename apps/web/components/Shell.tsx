@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { LogoLockup } from "./Logo";
 import { useWallet } from "./WalletProvider";
 import { shortAddress } from "@/lib/format";
+import { GITHUB_URL } from "@/lib/config";
 
 const NAV = [
   { href: "/app", label: "Wallet" },
@@ -62,6 +63,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 <div style={{ color: "var(--text-2)" }}>No wallet yet</div>
               </>
             )}
+          </div>
+          <div style={{ padding: "10px 4px 0", fontSize: 12.5 }}>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+              Source on GitHub
+            </a>
           </div>
         </div>
       </aside>

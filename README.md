@@ -4,6 +4,59 @@
 
 > Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Live demo: https://shadowpass.govmind.xyz (web on Vercel, demo merchant API on Render at https://shadowpass-merchant.onrender.com). See [docs/deploy-report.md](docs/deploy-report.md). Testnet only, not audited, no real funds.
 
+## Try it / read the code
+
+Pay for any API and leave no trail: deposit once for fixed-value tickets,
+then pay per request with a zero-knowledge proof — the API is paid, but it
+never learns who paid or whether two requests came from the same agent.
+
+**Live app:** https://shadowpass.govmind.xyz ·
+**GitHub:** https://github.com/cryptolover10k/shadow-pass
+(testnet only; the demo merchant API is at
+https://shadowpass-merchant.onrender.com)
+
+<table>
+<tr>
+<td><img src="docs/screenshots/fix2-live-demo-receipt.png" width="300" alt="Live demo: a question answered, receipt line 'Paid 0.1 XLM with a ticket, payer hidden', What-the-API-saw panel showing payer Unknown"></td>
+<td><img src="docs/screenshots/fix2-merchant-settle.png" width="300" alt="Merchant screen after Settle now: 0.1 XLM earned (settled), one settlement batch transaction listed"></td>
+<td><img src="docs/screenshots/fix2-chain-sees.png" width="300" alt="What the chain sees: normal payments naming one wallet three times vs a pool deposit, tickets mixed together, and batch payouts to the merchant"></td>
+</tr>
+<tr>
+<td>Live demo with receipt</td>
+<td>Merchant settle</td>
+<td>What the chain sees</td>
+</tr>
+</table>
+
+*Screenshots captured 2026-12-17 from the live site during one real run on
+the current 0.1 XLM pool: a fresh browser wallet bought 10 tickets
+([deposit tx `80e73203…`](https://stellar.expert/explorer/testnet/tx/80e73203ddc511fe0a2558e48d093e3b8f72c5b6057690461fb0a582ddd6be94)),
+asked one question paid with a ticket proof (receipt in shot 1, payer
+hidden), then settled that proof from the Merchant screen
+([batch tx `56079510…`](https://stellar.expert/explorer/testnet/tx/560795105a50f70b65f1709384d3986a7acebbcc8bc036335ee1fa31cef96fa9),
+0.1 XLM earned in shot 2). Shot 3 shows that same session's live batch
+alongside the recorded current-pool batch of 3 below. Older dated
+screenshots are kept in [docs/web-report.md](docs/web-report.md).*
+
+**Key proof** (current pool, recorded 2026-12-17 against the production
+merchant; full record in `deployments/testnet.json`
+`currentPoolEvidence`):
+
+- Deposit of 10 tickets by a fresh wallet:
+  [`c5bb138b…`](https://stellar.expert/explorer/testnet/tx/c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0)
+- Settlement batch of 3 proofs from that flow, paid from the pool to the
+  merchant:
+  [`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1)
+- Replay rejection: resending a spent ticket's payment is rejected with
+  HTTP 402 `nullifier_reused` — there is no transaction for a rejection,
+  that is the point; evidence is scenario #17 in the
+  [51-scenario test report](docs/test-report-50.md#the-51-scenarios)
+  (51/51 passed, rerun 2026-12-17) and the "Replay the last payment"
+  button on the live demo.
+- Pool contract:
+  [`CDP6VC5I…WUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME)
+  (0.1 XLM/ticket, Stellar testnet)
+
 ## Pool on testnet
 
 - Contract: [`CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME) — native XLM SAC, **0.1 XLM/ticket** (1,000,000 stroops), depth 20, deployed 2026-12-17 ([deploy tx](https://stellar.expert/explorer/testnet/tx/e4791720bf4c7933a15a00c2ec438e1a13b30c93ace509a1caeef26babe08d15)). USDC swap is constructor config only; Circle's testnet faucet is manual/reCAPTCHA-only, see [docs/pool-report.md](docs/pool-report.md)
@@ -94,7 +147,7 @@ merchant proof verification 31–64ms after boot warm-up (the first
 production check before warm-up took 4,994ms cold); settlement fees
 101,647 stroops (batch of 1) to 282,693 stroops (batch of 3). Timings and
 fees vary slightly per run. Existing suites, separately: `npm test` 36/36
-(including 8 leaf-snapshot unit tests), web tests 4/4, pool cargo tests
+(including 8 leaf-snapshot unit tests), web tests 7/7, pool cargo tests
 17/17. Rerun the 51 with `npm run test:50` (generates fresh wallets,
 ~5 minutes, testnet only).
 
