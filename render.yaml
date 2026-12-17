@@ -23,6 +23,9 @@ services:
       # if more origins are needed (e.g. a preview domain).
       - key: WEB_ORIGIN
         value: https://shadowpass.govmind.xyz
+      # Current pool (0.1 XLM since 2026-12-17). Note: merchant treats
+      # deployments/testnet.json as source of truth and ignores a stale
+      # value here (Blueprint env sync lagged a redeploy on 2026-12-17).
       - key: POOL_CONTRACT_ID
         value: CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME
       - key: STELLAR_RPC_URL

@@ -38,9 +38,26 @@ export function defaultMerchantConfig(merchantKeypair: Keypair): MerchantConfig 
   // hunt for hard-coded "0.01"s. TICKET_PRICE env overrides.
   const denominationStroops = BigInt(deployments.pool.denomination);
   const priceFromPool = (Number(denominationStroops) / 1e7).toString();
+  // deployments/testnet.json is the source of truth for the current pool.
+  // A POOL_CONTRACT_ID env var that disagrees is stale (observed 2026-12-17:
+  // Render redeployed new code but did not sync the Blueprint env change,
+  // leaving the merchant on the previous pool at the new price) — ignore it
+  // loudly unless POOL_CONTRACT_ID_FORCE=1 explicitly overrides.
+  const envPool = process.env.POOL_CONTRACT_ID;
+  if (envPool && envPool !== deployments.pool.contractId && process.env.POOL_CONTRACT_ID_FORCE !== "1") {
+    console.warn(
+      `[merchant] ignoring stale POOL_CONTRACT_ID=${envPool}; ` +
+        `deployments/testnet.json pool is ${deployments.pool.contractId} ` +
+        `(set POOL_CONTRACT_ID_FORCE=1 to override)`,
+    );
+  }
+  const poolId =
+    envPool && process.env.POOL_CONTRACT_ID_FORCE === "1"
+      ? envPool
+      : deployments.pool.contractId;
   return {
     merchantKeypair,
-    poolId: process.env.POOL_CONTRACT_ID ?? deployments.pool.contractId,
+    poolId,
     asset: deployments.pool.token,
     vkPath: process.env.VK_PATH ?? join(root, "circuits/artifacts/verification_key.json"),
     queueFile: process.env.MERCHANT_QUEUE_FILE ?? join(root, ".local/merchant-queue.json"),
