@@ -133,8 +133,9 @@ deployments.pool = {
 };
 delete deployments.seed;
 delete deployments.e2e;
-// sdkE2e/normalTrail describe the previous pool; keep them until replaced
-// (normal-trail is re-run after a denomination change).
+// history.sdkE2e/normalTrail/currentPoolEvidence describe the previous
+// pool after a redeploy; keep them until replaced (normal-trail and
+// evidence:current-pool are re-run after a denomination change).
 writeJson("deployments/testnet.json", deployments);
 console.log("wrote deployments/testnet.json");
 process.exit(0);

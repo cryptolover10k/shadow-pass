@@ -12,7 +12,7 @@
  *
  * Idempotent: if deployments/testnet.json already has normalTrail txs to
  * the same merchant, it prints them and exits. Target merchant defaults to
- * deployments.sdkE2e.merchant; override with NORMAL_TRAIL_TO=<G-address>
+ * deployments.production.merchantAddress; override with NORMAL_TRAIL_TO=<G-address>
  * (e.g. the production Render merchant) and NORMAL_TRAIL_FORCE=1 to re-run
  * and overwrite the recorded trail. The demo keypair lives in gitignored
  * .local/normal-trail.env (mode 600), friendbot-funded, testnet only.
@@ -35,7 +35,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const deploymentsPath = join(root, "deployments/testnet.json");
 const deployments = JSON.parse(readFileSync(deploymentsPath, "utf8"));
 
-const merchant = process.env.NORMAL_TRAIL_TO ?? deployments.sdkE2e.merchant;
+const merchant =
+  process.env.NORMAL_TRAIL_TO ?? deployments.production?.merchantAddress ?? deployments.history?.sdkE2e?.merchant;
 if (
   deployments.normalTrail?.txs?.length >= 3 &&
   deployments.normalTrail.to === merchant &&

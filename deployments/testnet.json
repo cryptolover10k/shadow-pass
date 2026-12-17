@@ -22,37 +22,6 @@
   "deployTx": "e4791720bf4c7933a15a00c2ec438e1a13b30c93ace509a1caeef26babe08d15",
   "deployedAt": "2026-12-17T17:18:25.381Z"
  },
- "sdkE2e": {
-  "merchant": "GB2BG4QTZKHDEW6IWMGCC5DY3W57XAQCKO4WACNVHIB55XNEFBLZ56GS",
-  "agent": "GBPUDIONYXXNPNKPI3ASSSTXQWGR2V7TI24XOAUU5R6CAOO7VODTXUJB",
-  "note": "Demo merchant/agent keypairs and agent tickets live only in gitignored .local/ (mode 600).",
-  "depositTickets": 10,
-  "depositTx": "80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a",
-  "depositFeeStroops": "103112",
-  "paidRequests": 6,
-  "proveMs": [
-   2900,
-   2465,
-   2637,
-   2957,
-   2345,
-   2519
-  ],
-  "lastVerifyMs": 10,
-  "replayRejected": "HTTP 402 nullifier_reused (reusedBlocked=1)",
-  "settleBatchTxs": [
-   "fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4",
-   "3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a"
-  ],
-  "settleFeeStroopsPerBatch": "240088",
-  "merchantBalanceBeforeStroops": "100000000000",
-  "merchantBalanceAfterStroops": "100000119824",
-  "poolStatsAfter": {
-   "totalDeposits": 350,
-   "totalRedeemed": 10
-  },
-  "ranAt": "2026-12-16T16:51:33Z"
- },
  "normalTrail": {
   "from": "GCEM2QLOBVEDIGCOO4FVKTKD4KD4FYKHQC3JVLFP7ABBWNYFCFCH7H5B",
   "to": "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF",
@@ -175,5 +144,99 @@
   ],
   "note": "Seed ticket secrets discarded after deposit; seed tickets are unspendable by design.",
   "seededAt": "2026-12-17T17:20:34.961Z"
+ },
+ "history": {
+  "sdkE2e": {
+   "merchant": "GB2BG4QTZKHDEW6IWMGCC5DY3W57XAQCKO4WACNVHIB55XNEFBLZ56GS",
+   "agent": "GBPUDIONYXXNPNKPI3ASSSTXQWGR2V7TI24XOAUU5R6CAOO7VODTXUJB",
+   "note": "Demo merchant/agent keypairs and agent tickets live only in gitignored .local/ (mode 600).",
+   "depositTickets": 10,
+   "depositTx": "80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a",
+   "depositFeeStroops": "103112",
+   "paidRequests": 6,
+   "proveMs": [
+    2900,
+    2465,
+    2637,
+    2957,
+    2345,
+    2519
+   ],
+   "lastVerifyMs": 10,
+   "replayRejected": "HTTP 402 nullifier_reused (reusedBlocked=1)",
+   "settleBatchTxs": [
+    "fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4",
+    "3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a"
+   ],
+   "settleFeeStroopsPerBatch": "240088",
+   "merchantBalanceBeforeStroops": "100000000000",
+   "merchantBalanceAfterStroops": "100000119824",
+   "poolStatsAfter": {
+    "totalDeposits": 350,
+    "totalRedeemed": 10
+   },
+   "ranAt": "2026-12-16T16:51:33Z"
+  }
+ },
+ "currentPoolEvidence": {
+  "pool": "CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME",
+  "denominationStroops": "1000000",
+  "merchant": "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF",
+  "merchantApi": "https://shadowpass-merchant.onrender.com",
+  "wallet": "GBC256YAMFJ6RRFCEVCGISM72F2I62OMHAY6JFTPF62Q5W2Q3F3W3HR4",
+  "note": "Real current-pool flow against the production demo merchant: a fresh generated wallet deposited tickets, asked questions paid with ZK ticket proofs, and the merchant settled a batch of 3 proofs from this flow to its own address. Wallet/ticket secrets live only in gitignored .local/. Testnet only.",
+  "depositTickets": 10,
+  "depositTx": "c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0",
+  "depositAt": "2026-12-17T18:05:29.501Z",
+  "questions": [
+   {
+    "question": "Can I take ibuprofen with my blood pressure medication?",
+    "at": "2026-12-17T18:05:39.490Z",
+    "proofHash": "7787f5c17eb069a64b09f3e9a15cfc8b32e1f1b8ed5ced54483c94d7526f7ce0",
+    "nullifierHash": "1e9117e68022234634be2caaae588c1fdc3d50fca0f22c90aaec5a6753e22681",
+    "proveMs": 2826,
+    "settlement": "pending",
+    "answerPreview": "NSAIDs like ibuprofen can raise blood pressure and reduce how well some blood-pressure medicines work, and they can stra"
+   },
+   {
+    "question": "What helps with anxiety at night?",
+    "at": "2026-12-17T18:05:49.893Z",
+    "proofHash": "ce00be72230060cd7ad7611ee488665d60afc13ee92c68f4d68e6a29892b1314",
+    "nullifierHash": "135ffe2875ba6151da58fe60d86ae18960a0f7fbe927dbbe7772cf683e1f4107",
+    "proveMs": 2267,
+    "settlement": "pending",
+    "answerPreview": "For night-time anxiety, a consistent wind-down routine helps: dim lights an hour before bed, keep the room cool and dark"
+   },
+   {
+    "question": "When should I see a doctor about chest pain?",
+    "at": "2026-12-17T18:05:59.816Z",
+    "proofHash": "9a1a629070d1b4b9b8dfd641e24b3007c4618aebb654ed10d53f8260caa79c9c",
+    "nullifierHash": "16052ea776456b567cdf2e435789b59dbde6ae9f04287350d76e44bc669ca253",
+    "proveMs": 2299,
+    "settlement": "pending",
+    "answerPreview": "Chest pain needs urgent assessment if it is crushing or squeezing, spreads to the arm, neck, or jaw, or comes with breat"
+   }
+  ],
+  "settlementTx": "d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1",
+  "settlementAt": "2026-12-17T18:06:06.205Z",
+  "settlementCount": 3,
+  "settlementAmountStroops": "3000000",
+  "settlementFeeStroops": "283000",
+  "merchantWaitingBefore": 0,
+  "batchesCaused": [
+   {
+    "txHash": "d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1",
+    "count": 3,
+    "amountStroops": "3000000",
+    "at": "2026-12-17T18:06:06.205Z",
+    "proofsFromThisFlow": 3,
+    "nullifierHashes": [
+     "1e9117e68022234634be2caaae588c1fdc3d50fca0f22c90aaec5a6753e22681",
+     "135ffe2875ba6151da58fe60d86ae18960a0f7fbe927dbbe7772cf683e1f4107",
+     "16052ea776456b567cdf2e435789b59dbde6ae9f04287350d76e44bc669ca253"
+    ]
+   }
+  ],
+  "ranAt": "2026-12-17T18:06:06.406Z"
  }
 }

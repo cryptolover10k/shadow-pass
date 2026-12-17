@@ -28,7 +28,8 @@
     "web:start": "npm run start -w @shadowpass/web",
     "normal-trail": "node scripts/normal-trail.mjs",
     "test:50": "npm run build && node scripts/test-50.mjs",
-    "snapshot:leaves": "tsc -b packages/client && node scripts/snapshot-leaves.mjs"
+    "snapshot:leaves": "tsc -b packages/client && node scripts/snapshot-leaves.mjs",
+    "evidence:current-pool": "tsc -b packages/client && node scripts/current-pool-evidence.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",
