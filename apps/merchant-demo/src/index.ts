@@ -56,7 +56,20 @@ try {
 }
 
 const config = defaultMerchantConfig(merchantKeypair);
+// Creating the app loads the proof queue, reserves restored nullifiers and
+// starts settling any restored proofs immediately. Listening (below) does
+// not wait for that settle: /health answers during it, paid /ask waits a
+// bounded time, and a failed attempt leaves proofs queued for the 60s
+// sweep with the reason logged by the SDK.
 const { app, pay } = createMerchantApp(config);
+void pay.bootSettled.then((boot) => {
+  if (boot.restored > 0)
+    console.log(
+      `boot settle: restored=${boot.restored} settled=${boot.settled} ` +
+        `dropped=${boot.dropped.length} waiting=${boot.waiting}` +
+        (boot.error ? ` error=${boot.error} (proofs kept queued for sweep)` : ""),
+    );
+});
 
 // Warm the proof verifier before accepting traffic: the first production
 // proof check measured 4,994ms cold vs ~13ms warm.

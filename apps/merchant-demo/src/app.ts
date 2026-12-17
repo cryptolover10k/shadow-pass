@@ -9,7 +9,7 @@ import { join } from "node:path";
 import express, { type Express } from "express";
 import { Keypair } from "@stellar/stellar-sdk";
 import { findRepoRoot } from "@shadowpass/client/node";
-import { shadowPass, type ShadowPassHandler } from "@shadowpass/server";
+import { shadowPass, type PoolChain, type ShadowPassHandler } from "@shadowpass/server";
 import { KeypairSigner } from "@shadowpass/client/node";
 import { DISCLAIMER, SUGGESTED_QUESTIONS, answerQuestion } from "./answers.js";
 import { parseNonNegativeInt } from "./config.js";
@@ -24,6 +24,10 @@ export interface MerchantConfig {
   price?: string;
   settleThreshold?: number;
   settleIntervalMs?: number;
+  /** Max ms a paid request waits for the boot settle (default 30s in SDK). */
+  bootSettleTimeoutMs?: number;
+  /** Injectable chain access (tests). Defaults to the real Stellar chain. */
+  chain?: PoolChain;
   /** Browser origin(s) allowed by CORS (web app). Default "*". */
   webOrigin?: string | string[];
 }
@@ -72,6 +76,7 @@ export function defaultMerchantConfig(merchantKeypair: Keypair): MerchantConfig 
     // remainder every 60s. Set either env var to 0 to disable that trigger.
     settleThreshold: parseNonNegativeInt(process.env.SETTLE_THRESHOLD, 3),
     settleIntervalMs: parseNonNegativeInt(process.env.SETTLE_INTERVAL_MS, 60_000),
+    bootSettleTimeoutMs: parseNonNegativeInt(process.env.BOOT_SETTLE_TIMEOUT_MS, 30_000),
   };
 }
 
@@ -90,6 +95,10 @@ export function createMerchantApp(config: MerchantConfig): { app: Express; pay: 
     ...(config.rpcUrl ? { rpcUrl: config.rpcUrl } : {}),
     ...(config.settleThreshold ? { settleThreshold: config.settleThreshold } : {}),
     ...(config.settleIntervalMs ? { settleIntervalMs: config.settleIntervalMs } : {}),
+    // Boot settle (SDK default on): restored proofs settle before new paid
+    // requests are served; /health below still answers during it.
+    ...(config.bootSettleTimeoutMs ? { bootSettleTimeoutMs: config.bootSettleTimeoutMs } : {}),
+    ...(config.chain ? { chain: config.chain } : {}),
     ...(config.webOrigin ? { corsOrigin: config.webOrigin } : {}),
     logger: (msg) => console.log(`[merchant] ${msg}`),
   });
@@ -140,7 +149,20 @@ export function createMerchantApp(config: MerchantConfig): { app: Express; pay: 
       disclaimer: DISCLAIMER,
     });
   });
-  app.get("/health", (_req, res) => res.json({ ok: true, payTo, pool: config.poolId }));
+  // Health answers even while the boot settle of restored proofs runs
+  // (Render health check + web wake-up ping must not wait on settlement);
+  // `settling`/`waiting` say what is happening. Only paid /ask is gated.
+  app.get("/health", (_req, res) => {
+    const s = pay.stats();
+    res.json({
+      ok: true,
+      payTo,
+      pool: config.poolId,
+      settling: s.settling,
+      bootSettling: s.bootSettling,
+      waiting: s.waiting,
+    });
+  });
   app.get("/suggested-questions", (_req, res) =>
     res.json({ questions: SUGGESTED_QUESTIONS, disclaimer: DISCLAIMER }),
   );

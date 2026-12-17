@@ -114,6 +114,15 @@ export class ProofQueue {
 
   constructor(private readonly store: ProofQueueStore) {
     this.state = store.load();
+    // Restored pending proofs were already honoured by a previous process
+    // but are not settled on-chain yet. Reserve their nullifiers up front
+    // so the same ticket cannot be served twice after a restart while the
+    // boot settle (middleware) is still in flight. Settled items need no
+    // reservation (spent on-chain; hasNullifier also covers them), and
+    // markSettled/markDropped release the reservation again.
+    for (const item of this.state.items) {
+      if (item.status === "pending") this.inFlight.add(item.nullifierHash);
+    }
   }
 
   private persist(): void {
@@ -156,6 +165,7 @@ export class ProofQueue {
     for (const item of items) {
       item.status = "settled";
       item.batchTx = batch.txHash;
+      this.inFlight.delete(item.nullifierHash);
     }
     this.state.batches.push(batch);
     this.persist();
@@ -164,6 +174,7 @@ export class ProofQueue {
   markDropped(item: QueuedProof, reason: string): void {
     item.status = "dropped";
     item.dropReason = reason;
+    this.inFlight.delete(item.nullifierHash);
     this.persist();
   }
 

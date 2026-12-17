@@ -21,7 +21,12 @@
  * and not pending locally, verify the Groth16 proof off-chain, persist it to
  * the settlement queue, then serve with a `PAYMENT-RESPONSE` header.
  * Settlement is batched (<=3 proofs/tx, the pool cap) via `settleNow()`, an
- * optional threshold, and/or an optional interval worker.
+ * optional threshold, and/or an optional interval worker. On boot, proofs
+ * restored from the queue are settled before new paid requests are served
+ * (bounded wait, then 503 + retry hint; failure keeps them queued for the
+ * sweep) and their nullifiers are reserved from the moment the queue loads,
+ * so a restart cannot serve a served-but-unsettled ticket twice — as long
+ * as the queue file itself survived the restart.
  *
  * Raw body: mount this middleware *before* any body parser on paid routes —
  * it reads the raw bytes itself (the proof binds to them) and populates
@@ -97,6 +102,21 @@ export interface ShadowPassServerOptions {
   settleThreshold?: number;
   /** Auto-settle on this interval (ms) when proofs are waiting. */
   settleIntervalMs?: number;
+  /**
+   * Settle proofs restored from the queue at construction before serving
+   * new paid requests (default true). A previous process may have honoured
+   * those proofs without settling them; settling first means their
+   * nullifiers are spent on-chain before any new ticket is accepted, so a
+   * served-but-unsettled ticket cannot be served twice after a restart.
+   * Paid requests wait for the first boot-settle attempt (bounded by
+   * `bootSettleTimeoutMs`, then 503 with a retry hint); unpaid requests
+   * still get their 402 challenge immediately. If the attempt fails the
+   * proofs stay queued for the interval sweep / manual settle — they are
+   * never silently dropped — and paid requests are served again.
+   */
+  bootSettle?: boolean;
+  /** Max ms a paid request waits for the boot settle (default 30_000). */
+  bootSettleTimeoutMs?: number;
   /** Expose POST /__shadowpass/settle (default true; protect it in production). */
   settleEndpoint?: boolean;
   /**
@@ -122,8 +142,24 @@ export interface ShadowPassStats {
   earnedSettled: string;
   batches: number;
   lastVerifyMs: number | null;
+  /** True while a settlement (boot, threshold, sweep, manual) is running. */
+  settling: boolean;
+  /** True only during the first settle attempt for restored proofs. */
+  bootSettling: boolean;
   /** Who paid? The whole point: the server cannot know. */
   payer: "unknown";
+}
+
+/** Outcome of the boot settle of restored proofs (see `bootSettle`). */
+export interface BootSettleResult {
+  /** Pending proofs found in the queue at construction. */
+  restored: number;
+  settled: number;
+  dropped: { nullifierHash: string; reason: string }[];
+  /** Proofs still pending after the attempt (kept for the sweep). */
+  waiting: number;
+  /** Set when the attempt failed; proofs remain queued, never dropped. */
+  error?: string;
 }
 
 export interface SettleResult {
@@ -142,6 +178,14 @@ export interface ShadowPassHandler extends RequestHandler {
   stats(): ShadowPassStats;
   batches(): SettlementBatch[];
   settleNow(): Promise<SettleResult>;
+  /**
+   * Resolves when the boot settle of restored proofs has finished its
+   * first attempt (immediately, with restored=0, when the queue was empty
+   * or bootSettle is off). Never rejects: failure is in `error`, and the
+   * proofs stay queued for the sweep. Listening/health need not wait for
+   * this — only paid requests are gated, and only for a bounded time.
+   */
+  bootSettled: Promise<BootSettleResult>;
   close(): void;
 }
 
@@ -266,7 +310,7 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
     res.status(402).json(body);
   }
 
-  async function settleNow(): Promise<SettleResult> {
+  async function settleQueue(): Promise<SettleResult> {
     const result: SettleResult = { batches: [], settled: 0, dropped: [], waiting: 0 };
     for (let guard = 0; guard < 100; guard++) {
       const pending = queue.pending();
@@ -316,17 +360,72 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
     return result;
   }
 
+  // Single-flight: boot settle, threshold, sweep and the manual endpoint
+  // all join the same in-flight settlement instead of racing to submit
+  // the same batch twice.
   let settling: Promise<SettleResult> | null = null;
-  function settleSoon(): void {
-    if (settling) return;
-    settling = settleNow()
-      .catch((err) => {
-        log(`auto-settle failed: ${err instanceof Error ? err.message : err}`);
-        return { batches: [], settled: 0, dropped: [], waiting: queue.pending().length };
-      })
-      .finally(() => {
+  function settleNow(): Promise<SettleResult> {
+    if (!settling) {
+      settling = settleQueue().finally(() => {
         settling = null;
       });
+    }
+    return settling;
+  }
+  function settleSoon(): void {
+    void settleNow().catch((err) => {
+      log(`auto-settle failed: ${err instanceof Error ? err.message : err}`);
+    });
+  }
+
+  // Boot settle: proofs a previous process honoured but never settled.
+  // Their nullifiers were already reserved when the queue loaded
+  // (ProofQueue constructor); settle them before serving new paid
+  // requests so they are spent on-chain first. Starts immediately —
+  // health/stats/unpaid challenges are not blocked, only paid requests
+  // wait (bounded, see handler). Failure keeps the proofs queued for
+  // the interval sweep and is logged with its reason, never dropped.
+  const restoredWaiting = queue.pending().length;
+  let bootSettling = false;
+  let bootSettled: Promise<BootSettleResult>;
+  if (opts.bootSettle !== false && restoredWaiting > 0) {
+    bootSettling = true;
+    log(
+      `boot: ${restoredWaiting} restored proof(s) pending settlement; ` +
+        `nullifiers reserved, settling before serving paid requests`,
+    );
+    bootSettled = settleNow()
+      .then((result): BootSettleResult => {
+        log(
+          `boot settle done: settled ${result.settled}, dropped ${result.dropped.length}` +
+            (result.dropped.length
+              ? ` (${result.dropped.map((d) => d.reason).join("; ")})`
+              : "") +
+            `, ${result.waiting} still waiting`,
+        );
+        return { restored: restoredWaiting, ...result };
+      })
+      .catch((err): BootSettleResult => {
+        const reason = err instanceof Error ? err.message : String(err);
+        const waiting = queue.pending().length;
+        log(
+          `boot settle FAILED: ${reason}; ${waiting} proof(s) remain queued ` +
+            `for the interval sweep / manual settle (not dropped)`,
+        );
+        return { restored: restoredWaiting, settled: 0, dropped: [], waiting, error: reason };
+      })
+      .finally(() => {
+        bootSettling = false;
+      });
+  } else {
+    if (restoredWaiting > 0)
+      log(`boot: ${restoredWaiting} restored proof(s) pending; bootSettle disabled, sweep will settle`);
+    bootSettled = Promise.resolve({
+      restored: restoredWaiting,
+      settled: 0,
+      dropped: [],
+      waiting: restoredWaiting,
+    });
   }
 
   let timer: NodeJS.Timeout | undefined;
@@ -354,6 +453,8 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
       earnedSettled: stroopsToDecimal(earned, decimals),
       batches: queue.state.batches.length,
       lastVerifyMs: queue.state.counters.lastVerifyMs,
+      settling: settling !== null,
+      bootSettling,
       payer: "unknown",
     };
   }
@@ -403,6 +504,32 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
 
       const paymentHeader = req.get("payment-signature") ?? req.get("x-payment");
       if (!paymentHeader) return send402(req, res, "payment_required");
+
+      // Paid request during the boot settle of restored proofs: wait for
+      // that first attempt (bounded) so restored nullifiers are spent
+      // on-chain before new tickets are accepted. The ticket is not
+      // reserved yet, so on timeout the client can retry the exact same
+      // proof after the hint — nothing is consumed by a 503.
+      if (bootSettling) {
+        const timeoutMs = opts.bootSettleTimeoutMs ?? 30_000;
+        const done = await Promise.race([
+          bootSettled.then(() => true),
+          new Promise<boolean>((resolve) => {
+            const t = setTimeout(() => resolve(false), timeoutMs);
+            t.unref();
+          }),
+        ]);
+        if (!done) {
+          cors(res, req, opts.corsOrigin);
+          res.setHeader("Retry-After", "5");
+          return res.status(503).json({
+            error: "settling_restored_proofs",
+            message:
+              "merchant restarted with unsettled proofs and is settling them first; retry the same proof shortly",
+            retryAfterSeconds: 5,
+          });
+        }
+      }
 
       let payload: ShadowPassPayload;
       let accepted: PaymentRequirements | undefined;
@@ -543,6 +670,7 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
   handler.stats = stats;
   handler.batches = () => queue.state.batches;
   handler.settleNow = settleNow;
+  handler.bootSettled = bootSettled;
   handler.close = () => {
     if (timer) clearInterval(timer);
   };
