@@ -262,6 +262,8 @@ pre.code .hl { color: var(--lime); }
   text-align: center; color: var(--violet); font-size: 12px; letter-spacing: 0.14em;
   text-transform: uppercase; padding: 8px 0 14px; font-weight: 600;
 }
+.history-fold { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.history-fold summary { cursor: pointer; color: var(--text-2); font-size: 13px; margin-bottom: 10px; }
 .tips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
 .tip { background: var(--umbra-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; font-size: 13.5px; color: var(--text-2); }
 .tip b { color: var(--text); }
@@ -300,7 +302,9 @@ pre.code .hl { color: var(--lime); }
   .sidebar .nav-link { padding: 10px 12px; }
   .sidebar-footer { margin: 8px 0 0; }
   .main { padding: 24px 16px 48px; }
-  .stat-grid, .split, .split-even, .grid-3, .grid-2, .tips-grid { grid-template-columns: 1fr; }
+  .stat-grid, .split, .split-even, .grid-3, .grid-2, .history-fold { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.history-fold summary { cursor: pointer; color: var(--text-2); font-size: 13px; margin-bottom: 10px; }
+.tips-grid { grid-template-columns: 1fr; }
   .stat-value { font-size: 32px; }
   .page-head h1 { font-size: 25px; }
   .bubble-user, .bubble-ai { max-width: 100%; }

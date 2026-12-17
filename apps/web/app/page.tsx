@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LogoLockup, LogoMark } from "@/components/Logo";
 import { PoolCount } from "@/components/PoolCount";
 import { POOL_ID, TICKET_PRICE_LABEL, explorerContract, explorerTx } from "@/lib/config";
-import { SDK_E2E } from "@/lib/deployments";
+import { CURRENT_POOL_EVIDENCE } from "@/lib/deployments";
 import { shortHash } from "@/lib/format";
 
 export default function LandingPage() {
@@ -165,9 +165,11 @@ app.post("/ask", pay, handler);`}</pre>
         <p className="sub">
           Every number in this app comes from the chain, the demo merchant, or
           your own browser wallet. The pool contract is live; the two
-          transactions below are the recorded first SDK end-to-end run
-          (2026-12-16, on the previous 0.01 XLM pool), labelled as history,
-          not current state:
+          transactions below are recorded from a real flow on the current
+          pool against the production demo merchant (a fresh wallet deposited
+          tickets, asked three questions paid with proofs, and the merchant
+          settled one batch), labelled recorded with their date — not a live
+          read:
         </p>
         <div className="card">
           <div className="kv">
@@ -183,23 +185,37 @@ app.post("/ask", pay, handler);`}</pre>
             <span className="v">{TICKET_PRICE_LABEL} (native SAC, testnet)</span>
           </div>
           <div className="kv">
-            <span className="k">Recorded agent deposit, 2026-12-16 (10 tickets)</span>
+            <span className="k">
+              Recorded deposit, {CURRENT_POOL_EVIDENCE?.ranAt.slice(0, 10)} (
+              {CURRENT_POOL_EVIDENCE?.depositTickets} tickets, current pool)
+            </span>
             <span className="v mono">
-              <a href={explorerTx(SDK_E2E.depositTx)} target="_blank" rel="noreferrer">
-                {shortHash(SDK_E2E.depositTx)}
-              </a>
+              {CURRENT_POOL_EVIDENCE ? (
+                <a href={explorerTx(CURRENT_POOL_EVIDENCE.depositTx)} target="_blank" rel="noreferrer">
+                  {shortHash(CURRENT_POOL_EVIDENCE.depositTx)}
+                </a>
+              ) : (
+                "not recorded yet"
+              )}
             </span>
           </div>
           <div className="kv">
-            <span className="k">Recorded settlement batch, 2026-12-16 (3 proofs)</span>
+            <span className="k">
+              Recorded settlement batch, {CURRENT_POOL_EVIDENCE?.ranAt.slice(0, 10)} (
+              {CURRENT_POOL_EVIDENCE?.settlementCount} proofs to Private Health AI)
+            </span>
             <span className="v mono">
-              <a
-                href={explorerTx(SDK_E2E.settleBatchTxs[0]!)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {shortHash(SDK_E2E.settleBatchTxs[0]!)}
-              </a>
+              {CURRENT_POOL_EVIDENCE ? (
+                <a
+                  href={explorerTx(CURRENT_POOL_EVIDENCE.settlementTx)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {shortHash(CURRENT_POOL_EVIDENCE.settlementTx)}
+                </a>
+              ) : (
+                "not recorded yet"
+              )}
             </span>
           </div>
           <div className="kv">
