@@ -81,11 +81,13 @@ with 16 freshly generated testnet wallets/merchants against the live pool —
 | Crypto & vectors (Poseidon/merchant/request hash vectors, warm-up timing, tampered proof) | 5/5 |
 | Production smoke (5 routes, circuit assets, OG/favicon, paid production flow) | 5/5 |
 
-Measured in that run: proving min 2,098ms / median 2,405ms / max 7,133ms
-(n=33, depth 20); merchant proof verification 27–78ms after boot warm-up
-(the first production check before warm-up took 4,994ms cold; fresh-process
-dummy verify measured 774ms cold vs 16ms warm); settlement fees 93,552
-stroops (batch of 1) to 256,991 stroops (batch of 3). Existing suites,
+Measured in the latest rerun (2026-12-17 17:40 Lagos, again 50/50):
+proving min 2,200ms / median 2,408ms / max 6,812ms (n=33, depth 20);
+merchant proof verification 22–89ms after boot warm-up (the first
+production check before warm-up took 4,994ms cold; fresh-process dummy
+verify measured 599ms cold vs 3ms warm in this rerun); settlement fees
+101,082 stroops (batch of 1) to 279,543 stroops (batch of 3). Timings and
+fees vary slightly per run. Existing suites,
 separately: `npm test` 28/28, web tests 4/4, pool cargo tests 17/17.
 Rerun the 50 with `npm run test:50` (generates fresh wallets, ~5 minutes,
 testnet only).
