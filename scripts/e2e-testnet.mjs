@@ -52,7 +52,7 @@ for (let i = 0; i < tickets.length; i += 32) {
 const dep = depTxs[depTxs.length - 1];
 
 // --- sync tree from recorded commitments, verify root vs contract ---
-const seedCommitments = readJson(".local/seed-commitments.json", []);
+const seedCommitments = readJson(`.local/seed-commitments-${pool}.json`, []);
 const allLeaves = [...seedCommitments, ...tickets.map((t) => t.commitment)].map(
   (h) => BigInt("0x" + h),
 );
@@ -109,7 +109,7 @@ const r1 = await invoke(merchant, pool, "redeem_batch", [
 ]);
 const balAfter1 = await nativeBalanceStroops(merchant.publicKey());
 console.log(`redeem_batch(1) tx ${r1.hash} fee ${r1.feeCharged} instructions ${r1.instructions} paid ${r1.returnValue}`);
-console.log(`merchant balance ${balBefore} -> ${balAfter1} stroops (delta ${balAfter1 - balBefore} = 100000 ticket - fee)`);
+console.log(`merchant balance ${balBefore} -> ${balAfter1} stroops (delta ${balAfter1 - balBefore} = ${deployments.pool.denomination} ticket - fee)`);
 
 // --- double-spend attempt (simulation) ---
 const dbl = await invoke(merchant, pool, "redeem_batch", [

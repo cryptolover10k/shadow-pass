@@ -12,7 +12,7 @@ import { shadowPass } from "@shadowpass/server";
 import { KeypairSigner } from "@shadowpass/client/node";
 
 const pay = shadowPass({
-  price: "0.01",                    // per request, in asset units (1 ticket)
+  price: "0.1",                    // per request, in asset units (1 ticket)
   payTo: "G...",                    // merchant address; proofs bind to it
   pool: "C...",                     // ShadowPass pool contract id
   asset: "C...",                    // token SAC id (native XLM SAC on testnet)
@@ -33,7 +33,7 @@ app.post("/ask", pay, handler);      // paid route; mount before body parsers
 - **Unpaid** -> `402` with x402 v2 `PAYMENT-REQUIRED` header (base64
   `PaymentRequired`) and the same object as JSON body:
   `accepts: [{ scheme: "shadow-pass", network: "stellar:testnet",
-  amount: "100000", asset, payTo, maxTimeoutSeconds, extra: { pool,
+  amount: "1000000", asset, payTo, maxTimeoutSeconds, extra: { pool,
   denomination, depth } }]`. (`amount` is atomic units; `maxAmountRequired`
   is also emitted for v1 readers.)
 - **Paid** (`PAYMENT-SIGNATURE`, or legacy `X-PAYMENT`): recomputes
@@ -66,5 +66,5 @@ app.post("/ask", pay, handler);      // paid route; mount before body parsers
 Until a batch settles, the same ticket could be shown to two merchants and
 only the first to settle gets paid. That is the price of answering in
 milliseconds instead of waiting for on-chain verification per request, and
-it is acceptable at 0.01-unit ticket size. This server's pending-nullifier
+it is acceptable at 0.1-unit ticket size. This server's pending-nullifier
 check still blocks reuse at the same merchant immediately.

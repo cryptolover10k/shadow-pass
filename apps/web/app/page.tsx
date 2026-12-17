@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LogoLockup, LogoMark } from "@/components/Logo";
 import { PoolCount } from "@/components/PoolCount";
-import { POOL_ID, explorerContract, explorerTx } from "@/lib/config";
+import { POOL_ID, TICKET_PRICE_LABEL, explorerContract, explorerTx } from "@/lib/config";
 import { SDK_E2E } from "@/lib/deployments";
 import { shortHash } from "@/lib/format";
 
@@ -42,7 +42,7 @@ export default function LandingPage() {
           </Link>
         </div>
         <p style={{ marginTop: 22 }}>
-          <span className="pill">Stellar testnet · 0.01 XLM per ticket</span>{" "}
+          <span className="pill">Stellar testnet · {TICKET_PRICE_LABEL} per ticket</span>{" "}
           <span className="pill pill-violet">
             <PoolCount /> unspent tickets in the pool right now
           </span>
@@ -94,7 +94,7 @@ export default function LandingPage() {
             <div className="step-num">1 · Deposit</div>
             <h3>Buy fixed-value tickets</h3>
             <p className="muted">
-              Deposit into the pool contract and get 0.01 XLM tickets. The
+              Deposit into the pool contract and get {TICKET_PRICE_LABEL} tickets. The
               contract stores only Poseidon commitments in a Merkle tree —
               never who will spend them, or where.
             </p>
@@ -148,7 +148,7 @@ const { response, receipt } = await client.fetch(
           <pre className="code" aria-label="Server SDK example">{`import { shadowPass } from "@shadowpass/server";
 
 const pay = shadowPass({
-  price: "0.01",          // one ticket per request
+  price: "0.1",           // one ticket per request
   payTo: merchantAddress, // proofs bind to it
   pool: poolContractId,
   asset: tokenSacId,
@@ -166,7 +166,8 @@ app.post("/ask", pay, handler);`}</pre>
           Every number in this app comes from the chain, the demo merchant, or
           your own browser wallet. The pool contract is live; the two
           transactions below are the recorded first SDK end-to-end run
-          (2026-12-16), labelled as history, not current state:
+          (2026-12-16, on the previous 0.01 XLM pool), labelled as history,
+          not current state:
         </p>
         <div className="card">
           <div className="kv">
@@ -179,7 +180,7 @@ app.post("/ask", pay, handler);`}</pre>
           </div>
           <div className="kv">
             <span className="k">Ticket denomination</span>
-            <span className="v">0.01 XLM (native SAC, testnet)</span>
+            <span className="v">{TICKET_PRICE_LABEL} (native SAC, testnet)</span>
           </div>
           <div className="kv">
             <span className="k">Recorded agent deposit, 2026-12-16 (10 tickets)</span>
@@ -220,8 +221,8 @@ app.post("/ask", pay, handler);`}</pre>
           {[
             ["Anonymity set", "Privacy is only as strong as the number of unspent tickets in the pool. On testnet I seeded many deposits; I say so."],
             ["Timing", "Depositing and spending a minute later can be linked by timing. The app tells you to buy ahead."],
-            ["Fixed denominations", "Every ticket is the same size (0.01 XLM here). Mixed amounts would leak which deposit a spend came from."],
-            ["Settlement race", "Until a batch settles, a ticket shown to two APIs at once pays only the first to settle. Acceptable for 0.01 XLM tickets; merchants settle often."],
+            ["Fixed denominations", "Every ticket is the same size (0.1 XLM here). Mixed amounts would leak which deposit a spend came from."],
+            ["Settlement race", "Until a batch settles, a ticket shown to two APIs at once pays only the first to settle. Acceptable for 0.1 XLM tickets; merchants settle often."],
             ["Network privacy", "ShadowPass hides who paid, not your IP address. Use Tor or a VPN for that."],
             ["Trusted setup", "Groth16 needs one. Phase 1 is the public Hermez Powers of Tau; phase 2 is one contribution by me for this hackathon. Production needs a proper ceremony."],
             ["Not audited", "Testnet only, no real funds. The demo API's answers are canned, not medical advice."],

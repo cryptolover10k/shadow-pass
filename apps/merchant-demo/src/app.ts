@@ -1,6 +1,7 @@
 /**
  * Private Health AI demo merchant: POST /ask paid with one ShadowPass ticket
- * (0.01 XLM on testnet). Free endpoints: GET /, /health, /suggested-questions,
+ * (one ticket per question; 0.1 XLM on testnet since 2026-12-17).
+ * Free endpoints: GET /, /health, /suggested-questions,
  * plus the server SDK's /__shadowpass/stats + /batches + /settle.
  */
 import { readFileSync } from "node:fs";
@@ -30,14 +31,20 @@ export interface MerchantConfig {
 export function defaultMerchantConfig(merchantKeypair: Keypair): MerchantConfig {
   const root = findRepoRoot();
   const deployments = JSON.parse(readFileSync(join(root, "deployments/testnet.json"), "utf8")) as {
-    pool: { contractId: string; token: string };
+    pool: { contractId: string; token: string; denomination: string };
   };
+  // Price follows the pool denomination recorded in deployments (stroops
+  // -> XLM string), so a denomination change is one config change, not a
+  // hunt for hard-coded "0.01"s. TICKET_PRICE env overrides.
+  const denominationStroops = BigInt(deployments.pool.denomination);
+  const priceFromPool = (Number(denominationStroops) / 1e7).toString();
   return {
     merchantKeypair,
     poolId: process.env.POOL_CONTRACT_ID ?? deployments.pool.contractId,
     asset: deployments.pool.token,
     vkPath: process.env.VK_PATH ?? join(root, "circuits/artifacts/verification_key.json"),
     queueFile: process.env.MERCHANT_QUEUE_FILE ?? join(root, ".local/merchant-queue.json"),
+    price: process.env.TICKET_PRICE ?? priceFromPool,
     ...(process.env.STELLAR_RPC_URL ? { rpcUrl: process.env.STELLAR_RPC_URL } : {}),
     ...(process.env.WEB_ORIGIN
       ? { webOrigin: process.env.WEB_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean) }
@@ -54,7 +61,7 @@ export function defaultMerchantConfig(merchantKeypair: Keypair): MerchantConfig 
 export function createMerchantApp(config: MerchantConfig): { app: Express; pay: ShadowPassHandler } {
   const payTo = config.merchantKeypair.publicKey();
   const pay = shadowPass({
-    price: config.price ?? "0.01",
+    price: config.price ?? "0.1",
     payTo,
     pool: config.poolId,
     asset: config.asset,
@@ -110,7 +117,7 @@ export function createMerchantApp(config: MerchantConfig): { app: Express; pay: 
   app.get("/", (_req, res) => {
     res.json({
       name: "Private Health AI (ShadowPass demo merchant)",
-      paidEndpoint: "POST /ask { q: string } — 0.01 XLM ticket, scheme shadow-pass",
+      paidEndpoint: `POST /ask { q: string } — ${config.price ?? "0.1"} XLM ticket, scheme shadow-pass`,
       suggestedQuestions: "/suggested-questions",
       stats: "/__shadowpass/stats",
       disclaimer: DISCLAIMER,

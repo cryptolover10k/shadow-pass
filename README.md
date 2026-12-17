@@ -6,10 +6,10 @@
 
 ## Pool on testnet
 
-- Contract: [`CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2`](https://stellar.expert/explorer/testnet/contract/CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2) — native XLM SAC, 0.01 XLM/ticket, depth 20 (USDC swap is constructor config only; Circle's testnet faucet is manual/reCAPTCHA-only, see [docs/pool-report.md](docs/pool-report.md))
-- Seeded: 240 tickets from 12 accounts (seed secrets discarded, unspendable by design)
-- Deposit 100 tickets: [`9fdb0673…`](https://stellar.expert/explorer/testnet/tx/9fdb0673a782a19eec67bab6c7d11c99963571f9e23b186b28b5fed62624a5e8) (+3 chunk txs, cap 32/tx)
-- Redeem 1 proof: [`0636d0e9…`](https://stellar.expert/explorer/testnet/tx/0636d0e9410cedc1989c2dd41980384f31c79e421ad5141b0a07e965faad494f) · redeem batch of 3: [`dd66db7e…`](https://stellar.expert/explorer/testnet/tx/dd66db7ede2e089e80525ddab3356c728c5bb519f5406f498423c28ef41d8734) · double-spend rejected by nullifier check
+- Contract: [`CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME) — native XLM SAC, **0.1 XLM/ticket** (1,000,000 stroops), depth 20, deployed 2026-12-17 ([deploy tx](https://stellar.expert/explorer/testnet/tx/e4791720bf4c7933a15a00c2ec438e1a13b30c93ace509a1caeef26babe08d15)). USDC swap is constructor config only; Circle's testnet faucet is manual/reCAPTCHA-only, see [docs/pool-report.md](docs/pool-report.md)
+- Seeded: 240 tickets from 12 accounts (seed secrets discarded, unspendable by design; first seed tx [`6371c5bf…`](https://stellar.expert/explorer/testnet/tx/6371c5bf07f94433dbc1d66f5da1db80f0e92aca28ec83a631a79a3fcc184565))
+- Previous pool (0.01 XLM/ticket, 2026-12-16 to 2026-12-17): [`CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2`](https://stellar.expert/explorer/testnet/contract/CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2) — recorded with its seed/e2e evidence in `deployments/testnet.json` `previousPools`. Tickets bought in the previous pool are **not accepted** by the current merchant; this is testnet, so buy fresh tickets in the new pool. The phase reports and 50-test report below are dated history from the previous pool.
+- Historical evidence from the previous pool: deposit 100 tickets [`9fdb0673…`](https://stellar.expert/explorer/testnet/tx/9fdb0673a782a19eec67bab6c7d11c99963571f9e23b186b28b5fed62624a5e8), redeem 1 proof [`0636d0e9…`](https://stellar.expert/explorer/testnet/tx/0636d0e9410cedc1989c2dd41980384f31c79e421ad5141b0a07e965faad494f), redeem batch of 3 [`dd66db7e…`](https://stellar.expert/explorer/testnet/tx/dd66db7ede2e089e80525ddab3356c728c5bb519f5406f498423c28ef41d8734), double-spend rejected by nullifier check
 - Full evidence, costs and reproduce steps: [docs/pool-report.md](docs/pool-report.md)
 
 ## How it works
@@ -65,6 +65,8 @@ Groth16 needs a trusted setup. Phase 1 is the public Hermez Powers of Tau (`powe
 
 ## Test report (2026-12-17)
 
+> Note: this run was against the previous 0.01 XLM pool; tickets were raised to 0.1 XLM later on 2026-12-17 (new pool above). The harness now reads the current pool/denomination from `deployments/testnet.json`.
+
 I removed all mock/sample data (audit table in the full report: recorded
 transactions are now labelled with dates, fallback values and a seeded
 screenshot are gone, empty/offline states are honest) and ran 50 scenarios
@@ -103,7 +105,7 @@ Timings and fees vary slightly per run.*
 
 I documented everything I learned building this — brief assumptions that
 were wrong, measured costs (3 proofs per settlement transaction, ~0.008 XLM
-fee per proof against a 0.01 XLM ticket), deployment traps, privacy limits
+fee per proof against the then-0.01 XLM ticket; raised to 0.1 XLM on 2026-12-17), deployment traps, privacy limits
 and what I would do differently — as 98 numbered, evidence-linked findings:
 [docs/findings.md](docs/findings.md).
 
@@ -112,7 +114,7 @@ and what I would do differently — as 98 numbered, evidence-linked findings:
 - **Anonymity set:** privacy is only as strong as the number of unspent tickets in the pool. On testnet I seed many deposits; I say so.
 - **Timing:** depositing and spending a minute later can be linked by timing. Buy ahead.
 - **Fixed denominations** are required; mixed amounts would leak.
-- **Settlement race:** a ticket shown to two merchants before settlement pays only the first to settle. Acceptable for 0.01 XLM tickets.
+- **Settlement race:** a ticket shown to two merchants before settlement pays only the first to settle. Acceptable for 0.1 XLM tickets.
 - **Network privacy:** ShadowPass hides who *paid*, not your IP address (use Tor or a VPN for that).
 - **The trusted setup** was done by me for the hackathon; production needs a proper ceremony.
 - **Not audited.** Testnet only.

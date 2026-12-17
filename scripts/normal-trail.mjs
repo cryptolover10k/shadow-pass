@@ -1,7 +1,9 @@
 /**
  * "Normal pay-per-request" contrast trail for the What-the-chain-sees screen.
  *
- * Makes 3 real direct SAC transfer payments of 0.01 XLM from one demo wallet
+ * Makes 3 real direct SAC transfer payments of one ticket's worth of XLM
+ * (amount read from deployments.pool.denomination; currently 0.1 XLM)
+ * from one demo wallet
  * to the demo merchant on Stellar testnet — the public trail a normal
  * pay-per-request payment leaves (the standard x402 `exact` scheme on
  * Stellar settles as a public transfer from the payer's wallet; these are
@@ -37,6 +39,7 @@ const merchant = process.env.NORMAL_TRAIL_TO ?? deployments.sdkE2e.merchant;
 if (
   deployments.normalTrail?.txs?.length >= 3 &&
   deployments.normalTrail.to === merchant &&
+  deployments.normalTrail.amountStroops === deployments.pool.denomination &&
   process.env.NORMAL_TRAIL_FORCE !== "1"
 ) {
   console.log("normalTrail already recorded:");
@@ -46,7 +49,8 @@ if (
 }
 
 const token = deployments.pool.token; // native XLM SAC
-const amountStroops = BigInt(deployments.pool.denomination); // 0.01 XLM
+const amountStroops = BigInt(deployments.pool.denomination);
+const amountXlm = Number(amountStroops) / 1e7;
 const rpcUrl = process.env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org";
 const server = new rpc.Server(rpcUrl);
 
@@ -124,7 +128,7 @@ deployments.normalTrail = {
   to: merchant,
   token,
   amountStroops: amountStroops.toString(),
-  amountNote: "0.01 XLM per payment, same as one ShadowPass ticket",
+  amountNote: `${amountXlm} XLM per payment, same as one ShadowPass ticket`,
   note:
     "Three real direct SAC transfer payments from one demo wallet to the demo merchant, " +
     "made for the What-the-chain-sees contrast column. The standard x402 exact scheme on " +

@@ -103,7 +103,7 @@ for (const q of questions) {
   console.log(`\nQ: ${q}`);
   console.log(`A: ${(data.answer ?? "").slice(0, 160)}...`);
   console.log(
-    `   Paid 0.01 XLM with a ticket · proof 0x${receipt.proofHash.slice(0, 12)}… · ` +
+    `   Paid 0.1 XLM with a ticket · proof 0x${receipt.proofHash.slice(0, 12)}… · ` +
       `payer hidden · settlement ${receipt.settlement} · proved in ${receipt.proveMs}ms`,
   );
 }

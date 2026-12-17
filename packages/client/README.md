@@ -15,7 +15,7 @@ signer implementing the `TransactionSigner` interface.
 import { ShadowPassClient } from "@shadowpass/client";
 import { FileTicketStore, KeypairSigner } from "@shadowpass/client/node";
 
-const poolId = "CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2";
+const poolId = "CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME";
 const client = new ShadowPassClient({
   poolId,
   store: new FileTicketStore(".local/agent-tickets.json", poolId),
@@ -26,7 +26,7 @@ const client = new ShadowPassClient({
   signer: KeypairSigner.fromSecret(process.env.AGENT_SECRET),
 });
 
-await client.buyTickets(10);              // deposit 10 x 0.01 XLM, chunked <=32/tx
+await client.buyTickets(10);              // deposit 10 x 0.1 XLM, chunked <=32/tx
 const { response, receipt } = await client.fetch("https://shadowpass-merchant.onrender.com/ask", {
   method: "POST",
   headers: { "content-type": "application/json" },

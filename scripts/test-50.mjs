@@ -35,7 +35,10 @@ import { StellarPoolChain } from "../packages/server/dist/index.js";
 import { createMerchantApp } from "../apps/merchant-demo/dist/app.js";
 
 const ROOT = process.cwd();
-const POOL = "CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2";
+const DEPLOYMENTS = JSON.parse(readFileSync(join(ROOT, "deployments/testnet.json"), "utf8"));
+const POOL = process.env.POOL_CONTRACT_ID ?? DEPLOYMENTS.pool.contractId;
+const DENOMINATION = BigInt(DEPLOYMENTS.pool.denomination);
+const TICKET_XLM = (Number(DENOMINATION) / 1e7).toString();
 const ASSET = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
 const PROD_WEB = "https://shadowpass.govmind.xyz";
 const PROD_MERCHANT = "https://shadowpass-merchant.onrender.com";
@@ -793,7 +796,7 @@ const report = `# ShadowPass — mock-data audit + 50-scenario test report
 
 **Date:** ${summary.ranAt.slice(0, 10)} · **Result: ${passed}/${results.length} scenarios passed** ·
 ${walletsGenerated.length} fresh testnet wallets/merchants generated for this run ·
-pool \`${POOL}\` (0.01 XLM/ticket) · live web ${PROD_WEB} · production
+pool \`${POOL}\` (${TICKET_XLM} XLM/ticket) · live web ${PROD_WEB} · production
 merchant ${PROD_MERCHANT}
 
 Reproduce: \`npm run test:50\` (builds, then runs \`scripts/test-50.mjs\`;

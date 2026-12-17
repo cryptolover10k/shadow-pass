@@ -14,7 +14,10 @@ export const XLM_SAC = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
 // Circle testnet USDC SAC (issuer GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5).
 // Not used yet: Circle's faucet is manual/reCAPTCHA-only, no programmatic drip for Stellar.
 export const USDC_SAC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
-export const DENOMINATION = 100_000n; // 0.01 units at 7 decimals (stroops)
+// Ticket denomination in stroops. Default is the current pool: 0.1 XLM
+// (raised from 0.01 XLM on 2026-12-17). Override for a redeploy with
+// DENOMINATION_STROOPS=<stroops>.
+export const DENOMINATION = BigInt(process.env.DENOMINATION_STROOPS || "1000000");
 
 const LOCAL = ".local";
 mkdirSync(LOCAL, { recursive: true });

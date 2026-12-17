@@ -68,7 +68,7 @@ app.listen(port, "0.0.0.0", () => {
   console.log(`Private Health AI merchant on http://0.0.0.0:${port}`);
   console.log(`  payTo (merchant): ${merchantKeypair.publicKey()}`);
   console.log(`  pool:             ${config.poolId}`);
-  console.log(`  price:            0.01 XLM per question (shadow-pass ticket)`);
+  console.log(`  price:            ${config.price ?? "0.1"} XLM per question (shadow-pass ticket)`);
   console.log(
     `  auto-settle:      threshold=${config.settleThreshold ?? 0} intervalMs=${config.settleIntervalMs ?? 0}`,
   );

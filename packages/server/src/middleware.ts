@@ -2,7 +2,7 @@
  * `@shadowpass/server` — Express middleware for the x402 `shadow-pass` scheme.
  *
  *   const pay = shadowPass({
- *     price: "0.01",                 // per request, in asset units
+ *     price: "0.1",                 // per request, in asset units
  *     payTo: "G...",                 // merchant address (proofs bind to it)
  *     pool: "C...",                  // ShadowPass pool contract id
  *     asset: "C...",                 // token SAC id (native XLM SAC on testnet)
@@ -69,7 +69,7 @@ import {
 } from "./queue.js";
 
 export interface ShadowPassServerOptions {
-  /** Price per request in asset units, e.g. "0.01". One ticket per request. */
+  /** Price per request in asset units, e.g. "0.1". One ticket per request. */
   price?: string;
   /** Ticket denomination in atomic units; overrides `price` when set. */
   denominationStroops?: bigint | string;
@@ -149,7 +149,7 @@ const MAX_BODY_BYTES = 1_000_000;
 
 function priceToStroops(price: string, decimals: number): bigint {
   const m = price.match(/^(\d+)(?:\.(\d+))?$/);
-  if (!m) throw new Error(`invalid price "${price}" (expected e.g. "0.01")`);
+  if (!m) throw new Error(`invalid price "${price}" (expected e.g. "0.1")`);
   const frac = (m[2] ?? "").padEnd(decimals, "0");
   if (frac.length > decimals && /[^0]/.test(frac.slice(decimals)))
     throw new Error(`price "${price}" has more than ${decimals} decimal places`);
@@ -210,7 +210,7 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
   const denomination =
     opts.denominationStroops !== undefined
       ? BigInt(opts.denominationStroops)
-      : priceToStroops(opts.price ?? "0.01", decimals);
+      : priceToStroops(opts.price ?? "0.1", decimals);
   const network = opts.network ?? STELLAR_TESTNET;
   const depth = opts.depth ?? 20;
   const vk: SnarkVerificationKey =

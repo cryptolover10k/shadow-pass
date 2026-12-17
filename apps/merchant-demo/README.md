@@ -1,6 +1,6 @@
 # Private Health AI — ShadowPass demo merchant
 
-`POST /ask { q }` costs one ShadowPass ticket (0.01 XLM on testnet, scheme
+`POST /ask { q }` costs one ShadowPass ticket (0.1 XLM on testnet, raised from 0.01 on 2026-12-17; scheme
 `shadow-pass`). Answers are canned and keyword-matched; every response
 carries a health disclaimer. Free endpoints: `GET /`, `/health`,
 `/suggested-questions`, plus the server SDK's `/__shadowpass/stats`,

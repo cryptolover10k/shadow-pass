@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-17 · **Author:** Christian John (team GovMind) · Living document — I will update it at the final redeploy/seed before submission.
 
-I built ShadowPass for Stellar Hacks: Full Orbit: anonymous pay-per-request for AI agents and APIs on Stellar testnet. You deposit into a pool and get fixed-value tickets (Poseidon commitments in a Merkle tree); an API's `402` is paid with a Groth16 proof that you own an unspent ticket, plus a nullifier; the API verifies off-chain in milliseconds and settles proofs in batches on-chain. Live demo: https://shadowpass.govmind.xyz · pool [`CBTZOQ3X…3EY2`](https://stellar.expert/explorer/testnet/contract/CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2) · testnet only, not audited, no real funds.
+I built ShadowPass for Stellar Hacks: Full Orbit: anonymous pay-per-request for AI agents and APIs on Stellar testnet. You deposit into a pool and get fixed-value tickets (Poseidon commitments in a Merkle tree); an API's `402` is paid with a Groth16 proof that you own an unspent ticket, plus a nullifier; the API verifies off-chain in milliseconds and settles proofs in batches on-chain. Live demo: https://shadowpass.govmind.xyz · pool [`CDP6VC5I…WUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME) (0.1 XLM/ticket since 2026-12-17; previous 0.01 XLM pool `CBTZOQ3X…3EY2` in the dated findings below) · testnet only, not audited, no real funds.
 
 This document collects **98 findings** from the build: what my brief got wrong, what the measurements actually said, where the design bent, and what I would do differently. Every number is measured and links to the phase report or transaction that backs it. Where something is unverified, it says so.
 
@@ -118,6 +118,14 @@ This document collects **98 findings** from the build: what my brief got wrong, 
 70. **Rollback has a settlement caveat.** Web rollback is a Vercel promote; merchant rollback/restart wipes the ephemeral queue, so settle first if anything is waiting. The generated seed persists across deploys, so the merchant address does not change on rollback/redeploy.
 
 ## 9. Economics
+
+> **Update 2026-12-17:** I raised tickets from 0.01 to **0.1 XLM** (new pool
+> `CDP6VC5I…WUABME`, seeded 240 tickets from 12 accounts; previous pool and
+> its evidence recorded in `deployments/testnet.json` `previousPools`).
+> Settlement fee per proof is still ~0.008–0.01 XLM, so it is now roughly
+> 8–10% of a ticket instead of nearly all of it. Tickets in the previous
+> pool are not accepted by the current merchant (testnet; buy fresh). The
+> findings below are the dated 0.01 XLM measurements that motivated this.
 
 71. **Settlement fees nearly eat a 0.01 XLM ticket.** Per-proof settlement cost is ~80k stroops (0.008 XLM) against a 100k-stroop ticket — mostly nullifier-entry rent plus BN254 pairing resource fees. Measured: batch of 1 fee 87,179–93,552 stroops; batch of 3 fee 239,591–256,991 stroops. A 3-ticket batch earns 0.03 XLM and pays ~0.024 XLM in fees ([pool report](pool-report.md), [50-test report](test-report-50.md)).
 72. **Batching barely helps per-proof.** Each proof still pays its own pairing verification and its own nullifier entry; batch-of-3 amortises only the fixed transaction costs. The 3-proof cap (finding 20) also limits how much amortisation is available.

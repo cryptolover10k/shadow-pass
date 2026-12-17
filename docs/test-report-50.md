@@ -5,6 +5,12 @@
 pool `CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2` (0.01 XLM/ticket) · live web https://shadowpass.govmind.xyz · production
 merchant https://shadowpass-merchant.onrender.com
 
+> **Note (2026-12-17 evening):** this report ran against the previous
+> 0.01 XLM pool above. Tickets were raised to 0.1 XLM later that day
+> (new pool `CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME`);
+> `scripts/test-50.mjs` now reads the current pool/denomination from
+> `deployments/testnet.json`, so a rerun tests the 0.1 XLM pool.
+
 Reproduce: `npm run test:50` (builds, then runs `scripts/test-50.mjs`;
 secrets land in gitignored `.local/test50/`, report + machine-readable
 `docs/test-50-results.json` are rewritten). Payments run against a local

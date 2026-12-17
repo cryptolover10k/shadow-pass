@@ -176,7 +176,7 @@ export default function MerchantPage() {
           <pre className="code" aria-label="Server SDK example">{`import { shadowPass } from "@shadowpass/server";
 
 const pay = shadowPass({
-  price: "0.01",
+  price: "0.1",
   payTo: "${stats ? stats.payTo : "G…"}",
   pool: "${POOL_ID}",
   network: "stellar:testnet",

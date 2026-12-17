@@ -1,6 +1,6 @@
 // Seed the pool anonymity set: many deposits from many friendbot accounts.
 // Seed ticket secrets are generated, deposited, and then DISCARDED — only
-// commitments are recorded (.local/seed-commitments.json, needed to sync
+// commitments are recorded (.local/seed-commitments-<pool>.json, needed to sync
 // the client tree). Seed tickets can never be spent; they exist so the
 // testnet anonymity set isn't tiny. Disclosed in README/docs.
 import { randomBytes } from "node:crypto";
@@ -30,7 +30,8 @@ const randomField = () => {
   return x;
 };
 
-const commitments = readJson(".local/seed-commitments.json", []);
+const commitmentsPath = `.local/seed-commitments-${pool}.json`;
+const commitments = readJson(commitmentsPath, []);
 const txHashes = [];
 for (let a = 0; a < ACCOUNTS; a++) {
   const kp = await freshFundedKeypair();
@@ -46,7 +47,7 @@ for (let a = 0; a < ACCOUNTS; a++) {
   commitments.push(...leaves);
   txHashes.push(r.hash);
   console.log(`seed ${a + 1}/${ACCOUNTS}: ${kp.publicKey()} +${PER_ACCOUNT} tickets tx ${r.hash} fee ${r.feeCharged}`);
-  writeJson(".local/seed-commitments.json", commitments);
+  writeJson(commitmentsPath, commitments);
 }
 const after = await view(deployer, pool, "stats");
 console.log(`pool stats after seed: deposits=${after.total_deposits} redeemed=${after.total_redeemed}`);

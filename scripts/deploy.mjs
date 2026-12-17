@@ -1,9 +1,10 @@
 // Deploy the ShadowPass pool to Stellar testnet.
-// Token: native XLM SAC, denomination 100_000 stroops = 0.01 XLM/ticket.
+// Token: native XLM SAC, denomination from DENOMINATION_STROOPS
+// (default 1_000_000 stroops = 0.1 XLM/ticket, raised 2026-12-17).
 // (Testnet USDC needs Circle's manual reCAPTCHA faucet — no programmatic
 // drip exists for Stellar. Swapping to USDC is constructor config only:
 // token=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA,
-// denomination=100_000 = 0.01 USDC at 7 decimals. See docs/pool-report.md.)
+// denomination in atomic units at 7 decimals. See docs/pool-report.md.)
 import { Operation, Address, xdr, rpc, TransactionBuilder, BASE_FEE } from "@stellar/stellar-sdk";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -104,13 +105,26 @@ const jsHex = be32(merchantHash(deployer.publicKey()));
 console.log(`merchant_hash contract=${onChainHex}\n                js      =${jsHex} match=${onChainHex === jsHex}`);
 if (onChainHex !== jsHex) throw new Error("merchantHash mismatch JS vs contract");
 
+// Preserve the previous pool (and its seed/e2e evidence) as dated history.
+if (deployments.pool && deployments.pool.contractId !== contractId) {
+  deployments.previousPools = [
+    ...(deployments.previousPools ?? []),
+    {
+      pool: deployments.pool,
+      ...(deployments.seed ? { seed: deployments.seed } : {}),
+      ...(deployments.e2e ? { e2e: deployments.e2e } : {}),
+      retiredAt: new Date().toISOString(),
+      note: "Previous pool; tickets in it are not accepted by the current merchant. Testnet only.",
+    },
+  ];
+}
 deployments.pool = {
   contractId,
   wasmHash,
   token: XLM_SAC,
   tokenSymbol: "XLM (native SAC, testnet)",
   denomination: DENOMINATION.toString(),
-  denominationNote: "100000 stroops = 0.01 XLM per ticket",
+  denominationNote: `${DENOMINATION} stroops = ${Number(DENOMINATION) / 1e7} XLM per ticket`,
   depth: 20,
   admin: deployer.publicKey(),
   uploadTx,
@@ -119,6 +133,8 @@ deployments.pool = {
 };
 delete deployments.seed;
 delete deployments.e2e;
+// sdkE2e/normalTrail describe the previous pool; keep them until replaced
+// (normal-trail is re-run after a denomination change).
 writeJson("deployments/testnet.json", deployments);
 console.log("wrote deployments/testnet.json");
 process.exit(0);

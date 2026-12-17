@@ -9,7 +9,7 @@ export const MERCHANT_URL = (
 
 export const POOL_ID =
   process.env.NEXT_PUBLIC_POOL_CONTRACT_ID ??
-  "CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2";
+  "CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME";
 
 export const TOKEN_ID =
   process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ID ??
@@ -26,9 +26,11 @@ export const RPC_URL =
 
 export const NETWORK_PASSPHRASE = "Test SDF Network ; September 2015";
 
-/** One ticket = 0.01 XLM = 100,000 stroops (pool denomination on testnet). */
-export const DENOMINATION_STROOPS = 100_000n;
-export const TICKET_PRICE_LABEL = "0.01 XLM";
+/** One ticket = 0.1 XLM = 1,000,000 stroops (pool denomination on testnet,
+ *  raised from 0.01 XLM on 2026-12-17; previous pool recorded in
+ *  deployments/testnet.json `previousPools`). */
+export const DENOMINATION_STROOPS = 1_000_000n;
+export const TICKET_PRICE_LABEL = "0.1 XLM";
 
 /** Pool contract caps (measured in Phase 2/3). */
 export const DEPOSIT_CAP_PER_TX = 32;

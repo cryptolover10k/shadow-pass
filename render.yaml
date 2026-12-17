@@ -24,7 +24,7 @@ services:
       - key: WEB_ORIGIN
         value: https://shadowpass.govmind.xyz
       - key: POOL_CONTRACT_ID
-        value: CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2
+        value: CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME
       - key: STELLAR_RPC_URL
         value: https://soroban-testnet.stellar.org
       # Proof queue. Render free tier filesystem is ephemeral: this file is

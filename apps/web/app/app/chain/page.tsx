@@ -108,7 +108,8 @@ export default function ChainPage() {
             <span>ShadowPass pool</span>
             <span className="amount">
               {stroopsToXlm(BigInt(SDK_E2E.depositTickets) * 100_000n)} XLM ·{" "}
-              {SDK_E2E.depositTickets} tickets (recorded SDK run)
+              {SDK_E2E.depositTickets} tickets (recorded SDK run,
+              previous 0.01 XLM pool)
               <br />
               <span className="faint">{formatDateTime(SDK_E2E.ranAt)}</span>
             </span>
