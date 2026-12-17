@@ -90,6 +90,14 @@ separately: `npm test` 28/28, web tests 4/4, pool cargo tests 17/17.
 Rerun the 50 with `npm run test:50` (generates fresh wallets, ~5 minutes,
 testnet only).
 
+## Findings
+
+I documented everything I learned building this — brief assumptions that
+were wrong, measured costs (3 proofs per settlement transaction, ~0.008 XLM
+fee per proof against a 0.01 XLM ticket), deployment traps, privacy limits
+and what I would do differently — as 98 numbered, evidence-linked findings:
+[docs/findings.md](docs/findings.md).
+
 ## Honest limits
 
 - **Anonymity set:** privacy is only as strong as the number of unspent tickets in the pool. On testnet I seed many deposits; I say so.
