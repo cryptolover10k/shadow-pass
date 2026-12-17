@@ -1,21 +1,21 @@
-# ShadowPass — mock-data audit + 50-scenario test report
+# ShadowPass — mock-data audit + 51-scenario test report
 
-**Date:** 2026-12-17 · **Result: 50/50 scenarios passed** ·
-16 fresh testnet wallets/merchants generated for this run ·
-pool `CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2` (0.01 XLM/ticket) · live web https://shadowpass.govmind.xyz · production
+**Date:** 2026-12-17 · **Result: 51/51 scenarios passed** ·
+17 fresh testnet wallets/merchants generated for this run ·
+pool `CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME` (0.1 XLM/ticket) · live web https://shadowpass.govmind.xyz · production
 merchant https://shadowpass-merchant.onrender.com
-
-> **Note (2026-12-17 evening):** this report ran against the previous
-> 0.01 XLM pool above. Tickets were raised to 0.1 XLM later that day
-> (new pool `CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME`);
-> `scripts/test-50.mjs` now reads the current pool/denomination from
-> `deployments/testnet.json`, so a rerun tests the 0.1 XLM pool.
 
 Reproduce: `npm run test:50` (builds, then runs `scripts/test-50.mjs`;
 secrets land in gitignored `.local/test50/`, report + machine-readable
 `docs/test-50-results.json` are rewritten). Payments run against a local
 demo merchant with its own generated key so production stats are only touched
-by the labelled production scenarios (#31, #32, #48, #50). Testnet only.
+by the labelled production scenarios (#31, #32, #48, #50, #51). Testnet only.
+
+> Scenario #51 (added 2026-12-17) covers leaf-snapshot tree sync: a fresh
+> wallet forced to ignore deposit events older than the published snapshot
+> (simulating RPC retention aging) buys tickets and pays the production
+> merchant. File/script names keep "50" for link stability; the counts in
+> this report are the real current counts.
 
 ## Mock-data audit (2026-12-17)
 
@@ -55,91 +55,94 @@ production paths).
 | Settlement & chain | 8/8 |
 | Crypto & vectors | 5/5 |
 | Production smoke | 5/5 |
+| Tree sync (snapshot) | 1/1 |
 
-- Proving (Groth16, depth 20, Node): n=33, min 2200ms,
-  median 2408ms, max 6812ms.
-- Off-chain verify (merchant-reported): n=3, min 22ms,
-  median 71ms, max 89ms.
-- Settlement fees observed (stroops): 279543, 279543, 279543, 279543, 279543, 279543, 190302, 101082, 190302, 101082.
-- Wallets/merchants generated: merchant-main `GCUK3N…7FW5`, merchant-auto `GDXWZA…7HOO`, merchant-empty `GA472J…QRLO`, merchant-warm `GAYGL2…WKDU`, merchant-wrong (unfunded, proof binding only) `GB2ZVK…YML3`, wallet-a `GCW6BA…OUV6`, wallet-b `GDMKLJ…3YWW`, wallet-c `GAH762…2HLK`, wallet-d `GBONAH…IKGL`, wallet-e `GCQY2Q…KQMF`, wallet-unfunded `GDTOYP…4CWO`, wallet-f `GDAOIM…5YQH`, wallet-g `GCB6PQ…O2MV`, wallet-h `GBCN5R…MSQ6`, wallet-i `GDGXN6…5D4G`, wallet-j-prod `GDCIQD…QJNP`.
+- Proving (Groth16, depth 20, Node): n=34, min 2124ms,
+  median 2340ms, max 6374ms.
+- Off-chain verify (merchant-reported): n=3, min 31ms,
+  median 58ms, max 64ms.
+- Settlement fees observed (stroops): 282693, 282693, 282693, 282693, 282693, 282692, 192160, 101647, 192160, 101647.
+- Wallets/merchants generated: merchant-main `GAA425…IWMB`, merchant-auto `GCHTHU…TJLX`, merchant-empty `GDG6MZ…GFOX`, merchant-warm `GC6G2A…VI7G`, merchant-wrong (unfunded, proof binding only) `GDUZ7U…MYZT`, wallet-a `GDYHOE…D5YE`, wallet-b `GCEUNW…TDGT`, wallet-c `GBPOEO…2JWB`, wallet-d `GCVU2N…SUTF`, wallet-e `GASI2X…PIXM`, wallet-unfunded `GDC4L2…TZXY`, wallet-f `GBSMZZ…236J`, wallet-g `GAD42F…FUYT`, wallet-h `GB55FK…RKJA`, wallet-i `GCDXYY…VLPT`, wallet-j-prod `GBLOC2…EB4V`, wallet-k-snapshot `GDBEY6…SM5I`.
 
 ## Screenshots
 
-Captured 2026-12-17 from the evening rerun (started 17:35 Lagos, again
-50/50). Timings/fees vary slightly per run; the table below is this run's
-data. Note: rerunning `npm run test:50` rewrites this report, so this
-section would need re-adding after a rerun.
+Captured 2026-12-17 from the evening 50-scenario rerun (started 17:35
+Lagos, 50/50 at the time). The harness has since grown to 51 scenarios
+(#51, leaf-snapshot sync, added later on 2026-12-17), so these captures
+still show 50 — they are dated history, not the current run. The table
+below is this run's data.
 
-![Terminal output of the test:50 rerun showing all 50 scenarios PASS](screenshots/test-50-terminal.png)
+![Terminal output of the 2026-12-17 test:50 rerun showing all 50 scenarios PASS](screenshots/test-50-terminal.png)
 
-*Real terminal output of `npm run test:50`, rendered from the captured
-log file.*
+*Real terminal output of `npm run test:50` on 2026-12-17, rendered from
+the captured log file.*
 
 ![README test-report section with category table and measured timings](screenshots/test-50-readme.png)
 
-*The README "Test report" section, rendered locally from README.md for
-capture.*
+*The README "Test report" section as of 2026-12-17, rendered locally from
+README.md for capture.*
 
 ![Test report summary and scenarios 1-20 table with pass marks and tx links](screenshots/test-50-report-table.png)
 
-*Excerpt of this report (summary + scenarios 1–20), rendered locally for
-capture; the full 50-row table is below.*
+*Excerpt of the 2026-12-17 report (summary + scenarios 1–20), rendered
+locally for capture; the full table for this run is below.*
 
-## The 50 scenarios
+## The 51 scenarios
 
 | # | Scenario | Wallet(s) | Expected | Actual | Pass | Time | Tx |
 |---|---|---|---|---|---|---|---|
-| 1 | Generated wallet A buys 1 ticket | `GCW6BA…OUV6` | 1 deposit tx, 1 unspent ticket | 1 unspent, fee 18484089 stroops | ✅ | 8.9s | [`ebab7b3b…`](https://stellar.expert/explorer/testnet/tx/ebab7b3ba7beab5e52ba079eb8b68f64c1e562c988db6c07f7c1b4803d3813be) |
-| 2 | Generated wallet B buys 10 tickets | `GDMKLJ…3YWW` | 1 deposit tx, 10 unspent | 10 unspent in 1 tx | ✅ | 11.5s | [`d945f635…`](https://stellar.expert/explorer/testnet/tx/d945f6357905482b3717f1b530234592c027ada8ea2dc9c2ea277f46a47df1ee) |
-| 3 | Generated wallet C buys 32 tickets (contract cap) | `GAH762…2HLK` | 1 deposit tx at cap | 32 tickets, 1 tx | ✅ | 10.8s | [`2bf22ee1…`](https://stellar.expert/explorer/testnet/tx/2bf22ee1ba19ce7237fca17e9354dcf0a691dcefe997b66357286fec7e4b712f) |
-| 4 | Generated wallet D buys 33 tickets (chunking) | `GBONAH…IKGL` | 2 deposit txs (32+1) | 33 tickets in 2 txs | ✅ | 18.4s | [`560bfdf7…`](https://stellar.expert/explorer/testnet/tx/560bfdf764e4e299f1ddc241757e959da86c78391f5d1f93e4dcb90e06e96666) [`8c6f4a4e…`](https://stellar.expert/explorer/testnet/tx/8c6f4a4ef4fa32bbf22faf4529a7e77f2c9dbe5db4784e2e07250605245a6159) |
-| 5 | Generated wallet E buys 100 tickets | `GCQY2Q…KQMF` | 4 deposit txs (32+32+32+4) | 100 tickets in 4 txs, fees 163714 stroops | ✅ | 30.3s | [`89b9ab51…`](https://stellar.expert/explorer/testnet/tx/89b9ab51bd2f711b1edb0036b1d14bae8cc360a2adf047bcd1ff0c68c28e41b5) [`67d4dd9c…`](https://stellar.expert/explorer/testnet/tx/67d4dd9cf6c8bbd6e0f5ac3be13231fc4c06ca80214ab3d7bb8c0f64cc32fa8b) [`b1ca6607…`](https://stellar.expert/explorer/testnet/tx/b1ca66070397473d10f1ab5ccc28ad7afd7da54fd1158095f9e7eddbf55b5770) [`ea7d6d88…`](https://stellar.expert/explorer/testnet/tx/ea7d6d883a66d8eb2dd50c7672b5a18c4f5e9bd3aecdb62237f408b795263a02) |
-| 6 | Unfunded generated wallet cannot buy | `GDTOYP…4CWO` | buyTickets rejects, no tickets activated | rejected: Account not found: GDTOYPG4XNEUF3KYIHGFL7DYXUDLLCWK6UGCEE2FGNOEY4OW7SEI4CWO | ✅ | 0.1s | — |
-| 7 | Export backup from B, import into fresh client F | `GDMKLJ…3YWW`, `GDAOIM…5YQH` | all B tickets imported | imported 10 tickets into GDAOIM…5YQH's store | ✅ | 3.2s | — |
-| 8 | Tampered backup is rejected | `GDMKLJ…3YWW` | integrity check throws | rejected: ticket backup failed integrity check (commitment/nullifier mismatch) | ✅ | 0.0s | — |
-| 9 | No-tickets wallet fetch fails with NoTicketsError | `GCB6PQ…O2MV` | typed error, nothing spent | NoTicketsError (no_tickets) | ✅ | 4.9s | — |
-| 10 | Cold tree sync root matches contract (wallet H) | `GBCN5R…MSQ6` | synced root == latest_root | 1274 leaves, root 2f4b19fd4767… matches | ✅ | 7.7s | — |
-| 11 | Sync after another wallet deposits (I buys 3, H resyncs) | `GBCN5R…MSQ6`, `GDGXN6…5D4G` | H sees +3 leaves, root matches | leaves 1274 -> 1277, root matches | ✅ | 9.6s | [`0fbf8702…`](https://stellar.expert/explorer/testnet/tx/0fbf8702ff1b7945d0fb6c0f3c759f6d84476d59123340ed18867a88effe483d) |
-| 12 | Spent ticket cannot be spent again locally (A pays, then no tickets) | `GCW6BA…OUV6` | first pay ok, second fetch NoTicketsError | paid once (proof 090d857bdfcb…), then NoTicketsError | ✅ | 3.7s | — |
-| 13 | Unpaid request returns x402 v2 402 challenge | `GCUK3N…7FW5` | 402 + PAYMENT-REQUIRED header + shadow-pass accept | 402, scheme=shadow-pass, amount=100000, resource=http://127.0.0.1:45369/ask | ✅ | 0.0s | — |
-| 14 | Wallet B pays for 1 question | `GDMKLJ…3YWW` | 200 + answer + disclaimer + receipt | 200, proof a6d65736f6c8…, prove 2344ms, verify 71ms | ✅ | 3.1s | — |
-| 15 | Wallet B pays for 3 questions in a row | `GDMKLJ…3YWW` | 3×200, distinct nullifiers | 3 paid, 3 distinct nullifiers | ✅ | 8.8s | — |
-| 16 | Wallet E pays for 5 questions | `GCQY2Q…KQMF` | 5×200 | 5 paid | ✅ | 14.9s | — |
-| 17 | Replayed payment header is rejected | `GDMKLJ…3YWW` | 402 nullifier_reused, counter +1 | 402 nullifier_reused, reusedBlocked 0 -> 1 | ✅ | 0.0s | — |
-| 18 | Same proof with tampered body is rejected | `GDMKLJ…3YWW` | 402 request_hash_mismatch | 402 request_hash_mismatch | ✅ | 0.0s | — |
-| 19 | Proof made for a different merchant is rejected | `GCQY2Q…KQMF`, `GB2ZVK…YML3` | 402 invalid_proof | 402 invalid_proof (merchant binding) | ✅ | 2.8s | — |
-| 20 | Unknown root is rejected | `GCQY2Q…KQMF` | 402 unknown_root | 402 unknown_root | ✅ | 2.8s | — |
-| 21 | Malformed payment header is rejected | `GCUK3N…7FW5` | 402 malformed_payment | 402 malformed_payment | ✅ | 0.0s | — |
-| 22 | Legacy X-PAYMENT header is accepted | `GDMKLJ…3YWW` | 200 via legacy header | 200, header X-PAYMENT | ✅ | 2.8s | — |
-| 23 | Concurrent spends from one wallet use distinct tickets | `GCQY2Q…KQMF` | 3 parallel pays, 3 distinct nullifiers | 3 parallel 200s, distinct nullifiers | ✅ | 8.0s | — |
-| 24 | Two wallets interleaved stay unlinkable to merchant | `GDMKLJ…3YWW`, `GCQY2Q…KQMF` | both pay, stats payer=unknown | both paid, payer=unknown, distinct nullifiers | ✅ | 5.8s | — |
-| 25 | Merchant stats counters move exactly with traffic | `GDMKLJ…3YWW` | requests +2, validProofs +1, waiting +1 per paid fetch | requests 42->44, valid 16->17, waiting 16->17 | ✅ | 2.9s | — |
-| 26 | CORS preflight from production origin | `GCUK3N…7FW5` | 204 + allow-origin echo + payment headers allowed | 204, origin echoed, payment-signature allowed | ✅ | 0.0s | — |
-| 27 | Payment terms mismatch is rejected | `GCQY2Q…KQMF` | 402 payment_terms_mismatch | 402 payment_terms_mismatch | ✅ | 2.8s | — |
-| 28 | Suggested questions carry the canned-answer disclaimer | `GCUK3N…7FW5` | questions + disclaimer mentioning canned/not medical advice | 6 questions, disclaimer present | ✅ | 0.0s | — |
-| 29 | Auto-settle fires at threshold 3 (merchant-auto) | `GCQY2Q…KQMF`, `GDXWZA…7HOO` | 3 pays settle without manual trigger | auto-settled, batches=1, earned=0.03 XLM | ✅ | 15.2s | [`de399994…`](https://stellar.expert/explorer/testnet/tx/de3999946d40c1999ab95555973a3ffc5d8976c26b56e650680244addb60dd71) |
-| 30 | Settle with empty queue is a no-op | `GA472J…QRLO` | settled=0, no tx | settled 0, waiting 0 | ✅ | 0.0s | — |
-| 31 | Production merchant 402 resource URL is https | `GCUJWB…CDTF` | 402 with https resource URL (trust proxy fix) | 402, resource=https://shadowpass-merchant.onrender.com/ask | ✅ | 0.3s | — |
-| 32 | Production merchant health reports production payTo + pool | `GCUJWB…CDTF` | ok=true, payTo and pool match | ok, payTo GCUJWB…CDTF, pool CBTZOQ…3EY2 | ✅ | 0.1s | — |
-| 33 | Manual settle drains queue in batches of ≤3 | `GCUK3N…7FW5` | waiting 0, every batch count ≤3, merchant paid | settled 17 proofs in 6 batches (3+3+3+3+3+2), earned 0.17 XLM | ✅ | 28.2s | [`362a10c4…`](https://stellar.expert/explorer/testnet/tx/362a10c4f59eec7a0df6dd102a679344739345e900cc405f4e4c7ae6320b2fb8) [`904805f1…`](https://stellar.expert/explorer/testnet/tx/904805f1196086853284f5acae06c22ace2cfc72797b47d2cb4169b2a1953165) [`f15fbe22…`](https://stellar.expert/explorer/testnet/tx/f15fbe2289384ebf32375b1012d848f87b85e2e8edab3a2820ac687541ba8ed0) [`337aeab6…`](https://stellar.expert/explorer/testnet/tx/337aeab66380147aaa58d30218a0100f303552458e22166282d2d101e3c350cc) [`6d85bbe5…`](https://stellar.expert/explorer/testnet/tx/6d85bbe575b6d389cf6aa13d3549dff756915d09ff99353f84b449a28d2e3287) [`6054f97f…`](https://stellar.expert/explorer/testnet/tx/6054f97f609a49fba5cf07ae41dc08f15885c0ff4f422418c9880af93c244b7b) |
-| 34 | Settle batch of exactly 1 | `GDMKLJ…3YWW`, `GCUK3N…7FW5` | 1 proof, 1 batch tx | batch of 1, fee 101082 stroops | ✅ | 5.6s | [`52d2cb48…`](https://stellar.expert/explorer/testnet/tx/52d2cb487a6d0e05c30b50e5c21f1f75b318e61af9344b8de082591a54d1438c) |
-| 35 | Settle batch of exactly 2 | `GCQY2Q…KQMF`, `GCUK3N…7FW5` | 2 proofs, 1 batch tx | batch of 2, fee 190302 stroops | ✅ | 10.0s | [`0e4a2314…`](https://stellar.expert/explorer/testnet/tx/0e4a2314faaf229d923a1a917f2309b3f312a2779b614cbd26335b2b472ccece) |
-| 36 | Double-settle same proof on-chain is rejected | `GCQY2Q…KQMF`, `GCUK3N…7FW5` | second redeem simulation fails NullifierAlreadySpent | first redeem paid, second rejected: NullifierAlreadySpent | ✅ | 4.4s | [`cb84f805…`](https://stellar.expert/explorer/testnet/tx/cb84f805b9223bf7c3fca47a89f9994c3e41feba49c7143d1e378896577da5d7) |
-| 37 | Batch with one bad proof fails atomically | `GCQY2Q…KQMF`, `GCUK3N…7FW5` | simulation fails, good nullifier stays unspent | atomic failure (InvalidProof), good ticket still unspent on-chain | ✅ | 3.2s | — |
-| 38 | is_spent true for settled, false for unspent | `GCQY2Q…KQMF` | on-chain nullifier set answers both ways | settled=true, unspent=false | ✅ | 0.4s | — |
-| 39 | is_known_root true for latest, false for random | — | recent-roots ring answers both ways | latest 06ec9161eca7… known, random unknown | ✅ | 0.5s | — |
-| 40 | Stats, latest_root and deposit events agree | — | leaves == nextLeafIndex, tree root == latest_root | 1277 deposits, 141 redeemed, 1277 event leaves, roots agree | ✅ | 2.0s | — |
+| 1 | Generated wallet A buys 1 ticket | `GDYHOE…D5YE` | 1 deposit tx, 1 unspent ticket | 1 unspent, fee 112805 stroops | ✅ | 11.4s | [`8d4c931d…`](https://stellar.expert/explorer/testnet/tx/8d4c931d3754b2082ea6b8cb4fefbd834de725a3d9be188743e29b0e600fc764) |
+| 2 | Generated wallet B buys 10 tickets | `GCEUNW…TDGT` | 1 deposit tx, 10 unspent | 10 unspent in 1 tx | ✅ | 10.7s | [`0f7f2b77…`](https://stellar.expert/explorer/testnet/tx/0f7f2b7775f4ae89ac8849b9b1907460ff0d5ec1cd87d2b7b946fb0cf10273b9) |
+| 3 | Generated wallet C buys 32 tickets (contract cap) | `GBPOEO…2JWB` | 1 deposit tx at cap | 32 tickets, 1 tx | ✅ | 12.6s | [`c17d2105…`](https://stellar.expert/explorer/testnet/tx/c17d21055ff698f3f66ad559ca6b46ae010c6dfea8586a2d1040133cf32675dc) |
+| 4 | Generated wallet D buys 33 tickets (chunking) | `GCVU2N…SUTF` | 2 deposit txs (32+1) | 33 tickets in 2 txs | ✅ | 15.2s | [`91b690df…`](https://stellar.expert/explorer/testnet/tx/91b690df4010d9a5110a1bfbf2bb87351af1c970fae4a790cbdadb98e0a7971b) [`731ae67c…`](https://stellar.expert/explorer/testnet/tx/731ae67cf97f7afd5088e7e62c998fd772b8c9aa999379e757f56cc3964483e3) |
+| 5 | Generated wallet E buys 100 tickets | `GASI2X…PIXM` | 4 deposit txs (32+32+32+4) | 100 tickets in 4 txs, fees 541706 stroops | ✅ | 27.4s | [`7f440b84…`](https://stellar.expert/explorer/testnet/tx/7f440b840d018ee8a0f419230141d6b3826110fa7b0edf331f2e468ea14c9444) [`7ba46d59…`](https://stellar.expert/explorer/testnet/tx/7ba46d59cd0d8767d7df5d06c697ac811b0534d8c7a63c4d1023bc49889ab1bd) [`2d721f73…`](https://stellar.expert/explorer/testnet/tx/2d721f73d4edb832ec0ab7fc72bf813d134d8dd7951be1315cca17cc8b8d6681) [`03b23abd…`](https://stellar.expert/explorer/testnet/tx/03b23abdcf47696790ea2e5829ade9de78ca7f3208131b1bc3c52919ad79211e) |
+| 6 | Unfunded generated wallet cannot buy | `GDC4L2…TZXY` | buyTickets rejects, no tickets activated | rejected: Account not found: GDC4L2LN7S3G2XQ74WAXGDGITTOAABITIY6FJGPMPAMCTBVZZJXATZXY | ✅ | 0.1s | — |
+| 7 | Export backup from B, import into fresh client F | `GCEUNW…TDGT`, `GBSMZZ…236J` | all B tickets imported | imported 10 tickets into GBSMZZ…236J's store | ✅ | 9.4s | — |
+| 8 | Tampered backup is rejected | `GCEUNW…TDGT` | integrity check throws | rejected: ticket backup failed integrity check (commitment/nullifier mismatch) | ✅ | 0.0s | — |
+| 9 | No-tickets wallet fetch fails with NoTicketsError | `GAD42F…FUYT` | typed error, nothing spent | NoTicketsError (no_tickets) | ✅ | 3.2s | — |
+| 10 | Cold tree sync root matches contract (wallet H) | `GB55FK…RKJA` | synced root == latest_root | 422 leaves, root 0d3f9c038f1e… matches | ✅ | 7.8s | — |
+| 11 | Sync after another wallet deposits (I buys 3, H resyncs) | `GB55FK…RKJA`, `GCDXYY…VLPT` | H sees +3 leaves, root matches | leaves 422 -> 425, root matches | ✅ | 12.5s | [`aea576fd…`](https://stellar.expert/explorer/testnet/tx/aea576fd9ddc129768aae559172b4024ef4bd5505d6ee10ec00244e1764c281d) |
+| 12 | Spent ticket cannot be spent again locally (A pays, then no tickets) | `GDYHOE…D5YE` | first pay ok, second fetch NoTicketsError | paid once (proof 0102e3924a4a…), then NoTicketsError | ✅ | 3.3s | — |
+| 13 | Unpaid request returns x402 v2 402 challenge | `GAA425…IWMB` | 402 + PAYMENT-REQUIRED header + shadow-pass accept | 402, scheme=shadow-pass, amount=1000000, resource=http://127.0.0.1:40711/ask | ✅ | 0.0s | — |
+| 14 | Wallet B pays for 1 question | `GCEUNW…TDGT` | 200 + answer + disclaimer + receipt | 200, proof b5c747add059…, prove 2305ms, verify 58ms | ✅ | 3.2s | — |
+| 15 | Wallet B pays for 3 questions in a row | `GCEUNW…TDGT` | 3×200, distinct nullifiers | 3 paid, 3 distinct nullifiers | ✅ | 8.0s | — |
+| 16 | Wallet E pays for 5 questions | `GASI2X…PIXM` | 5×200 | 5 paid | ✅ | 14.9s | — |
+| 17 | Replayed payment header is rejected | `GCEUNW…TDGT` | 402 nullifier_reused, counter +1 | 402 nullifier_reused, reusedBlocked 0 -> 1 | ✅ | 0.0s | — |
+| 18 | Same proof with tampered body is rejected | `GCEUNW…TDGT` | 402 request_hash_mismatch | 402 request_hash_mismatch | ✅ | 0.0s | — |
+| 19 | Proof made for a different merchant is rejected | `GASI2X…PIXM`, `GDUZ7U…MYZT` | 402 invalid_proof | 402 invalid_proof (merchant binding) | ✅ | 2.6s | — |
+| 20 | Unknown root is rejected | `GASI2X…PIXM` | 402 unknown_root | 402 unknown_root | ✅ | 2.5s | — |
+| 21 | Malformed payment header is rejected | `GAA425…IWMB` | 402 malformed_payment | 402 malformed_payment | ✅ | 0.0s | — |
+| 22 | Legacy X-PAYMENT header is accepted | `GCEUNW…TDGT` | 200 via legacy header | 200, header X-PAYMENT | ✅ | 2.7s | — |
+| 23 | Concurrent spends from one wallet use distinct tickets | `GASI2X…PIXM` | 3 parallel pays, 3 distinct nullifiers | 3 parallel 200s, distinct nullifiers | ✅ | 7.4s | — |
+| 24 | Two wallets interleaved stay unlinkable to merchant | `GCEUNW…TDGT`, `GASI2X…PIXM` | both pay, stats payer=unknown | both paid, payer=unknown, distinct nullifiers | ✅ | 5.3s | — |
+| 25 | Merchant stats counters move exactly with traffic | `GCEUNW…TDGT` | requests +2, validProofs +1, waiting +1 per paid fetch | requests 42->44, valid 16->17, waiting 16->17 | ✅ | 2.8s | — |
+| 26 | CORS preflight from production origin | `GAA425…IWMB` | 204 + allow-origin echo + payment headers allowed | 204, origin echoed, payment-signature allowed | ✅ | 0.0s | — |
+| 27 | Payment terms mismatch is rejected | `GASI2X…PIXM` | 402 payment_terms_mismatch | 402 payment_terms_mismatch | ✅ | 2.5s | — |
+| 28 | Suggested questions carry the canned-answer disclaimer | `GAA425…IWMB` | questions + disclaimer mentioning canned/not medical advice | 6 questions, disclaimer present | ✅ | 0.0s | — |
+| 29 | Auto-settle fires at threshold 3 (merchant-auto) | `GASI2X…PIXM`, `GCHTHU…TJLX` | 3 pays settle without manual trigger | auto-settled, batches=1, earned=0.3 XLM | ✅ | 14.2s | [`1204c7c7…`](https://stellar.expert/explorer/testnet/tx/1204c7c796fa64d90a2fc35b7634991040df02dd1dd605992c927dae4f7de101) |
+| 30 | Settle with empty queue is a no-op | `GDG6MZ…GFOX` | settled=0, no tx | settled 0, waiting 0 | ✅ | 0.0s | — |
+| 31 | Production merchant 402 resource URL is https | `GCUJWB…CDTF` | 402 with https resource URL (trust proxy fix) | 402, resource=https://shadowpass-merchant.onrender.com/ask | ✅ | 0.5s | — |
+| 32 | Production merchant health reports production payTo + pool | `GCUJWB…CDTF` | ok=true, payTo and pool match | ok, payTo GCUJWB…CDTF, pool CDP6VC…ABME | ✅ | 0.1s | — |
+| 33 | Manual settle drains queue in batches of ≤3 | `GAA425…IWMB` | waiting 0, every batch count ≤3, merchant paid | settled 17 proofs in 6 batches (3+3+3+3+3+2), earned 1.7 XLM | ✅ | 28.2s | [`95284762…`](https://stellar.expert/explorer/testnet/tx/95284762570a7b8241201e58b5e0a69320f1e45287082dca62d3db62cba27205) [`4ff69640…`](https://stellar.expert/explorer/testnet/tx/4ff6964012ca69455cf4d7f1ba6acde21643e6f6eefcf8b70d657aed49874216) [`841afa29…`](https://stellar.expert/explorer/testnet/tx/841afa2920c0077c33851897468cf03445c958aa8dcc803f8c4c573ed55c407d) [`f372d3ef…`](https://stellar.expert/explorer/testnet/tx/f372d3effb7ae86cd70d9fe78eb41f299c003a4a0af1e4edd6a85a39b1a15b25) [`a073f9bf…`](https://stellar.expert/explorer/testnet/tx/a073f9bf96e9852158a0782003d6ed0ebd22e10967915ff91ba6136ec5ad3c85) [`2c7b217d…`](https://stellar.expert/explorer/testnet/tx/2c7b217d288e06244f9cbc9034511ef12d6642d7bd142a9dcf58a0567cc1719d) |
+| 34 | Settle batch of exactly 1 | `GCEUNW…TDGT`, `GAA425…IWMB` | 1 proof, 1 batch tx | batch of 1, fee 101647 stroops | ✅ | 5.5s | [`98e0ae31…`](https://stellar.expert/explorer/testnet/tx/98e0ae31ec74cbb7fbb662bf450a17eab6000b9cb70d8ab392cbc498b5a413ff) |
+| 35 | Settle batch of exactly 2 | `GASI2X…PIXM`, `GAA425…IWMB` | 2 proofs, 1 batch tx | batch of 2, fee 192160 stroops | ✅ | 9.6s | [`99dd2010…`](https://stellar.expert/explorer/testnet/tx/99dd20107bb75c089c6814a077d3f8d22a6211df0f831a0c534afb6b78b73969) |
+| 36 | Double-settle same proof on-chain is rejected | `GASI2X…PIXM`, `GAA425…IWMB` | second redeem simulation fails NullifierAlreadySpent | first redeem paid, second rejected: NullifierAlreadySpent | ✅ | 5.1s | [`da669f71…`](https://stellar.expert/explorer/testnet/tx/da669f71c06a33732043eabfa93b6057be5ebde8b101c8db7569bba0b71d79e8) |
+| 37 | Batch with one bad proof fails atomically | `GASI2X…PIXM`, `GAA425…IWMB` | simulation fails, good nullifier stays unspent | atomic failure (InvalidProof), good ticket still unspent on-chain | ✅ | 2.8s | — |
+| 38 | is_spent true for settled, false for unspent | `GASI2X…PIXM` | on-chain nullifier set answers both ways | settled=true, unspent=false | ✅ | 0.2s | — |
+| 39 | is_known_root true for latest, false for random | — | recent-roots ring answers both ways | latest 224c09ec2b47… known, random unknown | ✅ | 0.4s | — |
+| 40 | Stats, latest_root and deposit events agree | — | leaves == nextLeafIndex, tree root == latest_root | 425 deposits, 28 redeemed, 425 event leaves, roots agree | ✅ | 1.2s | — |
 | 41 | Poseidon JS outputs match shared test vectors | — | all vectors exact (Rust/circuit side covered by cargo tests) | 4/4 Poseidon vectors exact | ✅ | 0.0s | — |
 | 42 | merchantHash matches shared vectors | — | all vectors exact | 4/4 merchantHash vectors exact | ✅ | 0.0s | — |
 | 43 | requestHash matches shared vectors | — | all vectors exact | 3/3 requestHash vectors exact | ✅ | 0.0s | — |
-| 44 | Verifier warm-up: cold vs warm verify timing | `GAH762…2HLK`, `GAYGL2…WKDU` | first paid verify after warmUp well under cold 4,994ms | fresh-process dummy verify cold=599ms warm=3ms; merchant boot warmUp=3ms; first real verify=89ms (production cold was 4,994ms before warm-up) | ✅ | 5.8s | — |
-| 45 | Tampered proof fails off-chain verification | `GCQY2Q…KQMF` | snarkjs verify returns false | valid proof verifies, tampered proof rejected | ✅ | 2.7s | — |
-| 46 | All 5 web routes return 200 | — | /, /app, /app/demo, /app/merchant, /app/chain = 200 | /=200 /app=200 /app/demo=200 /app/merchant=200 /app/chain=200 | ✅ | 2.6s | — |
-| 47 | Prover circuit assets serve from production web | — | wasm + zkey 200, >1MB each | ticket_spend.wasm 1.8MB, ticket_spend.zkey 5.2MB | ✅ | 3.3s | — |
-| 48 | Production merchant stats shape + payer unknown | `GCUJWB…CDTF` | stats fields present, payer=unknown | requests=1 valid=0 waiting=0 batches=0 payer=unknown | ✅ | 0.4s | — |
-| 49 | OG image, favicon and manifest serve | — | og.png, icon, manifest = 200 | /og.png=200 /icon.png=200 /manifest.webmanifest=200 | ✅ | 0.6s | — |
-| 50 | Production paid flow: generated wallet buys 3, pays 3, auto-settles | `GDCIQD…QJNP`, `GCUJWB…CDTF` | 3 paid on production merchant, batch settles | bought 3, paid 3 on production, batches 0 -> 1, lastVerifyMs=22 | ✅ | 25.6s | [`a105b6d5…`](https://stellar.expert/explorer/testnet/tx/a105b6d590b74bfcd154424813f60af0e62a902ffc1cf996cfdf14877af4cb14) [`2558d516…`](https://stellar.expert/explorer/testnet/tx/2558d516a04004927783daf7a109d2d1e1529686371a42805c9f5e41e0c7a182) |
+| 44 | Verifier warm-up: cold vs warm verify timing | `GBPOEO…2JWB`, `GC6G2A…VI7G` | first paid verify after warmUp well under cold 4,994ms | fresh-process dummy verify cold=527ms warm=3ms; merchant boot warmUp=3ms; first real verify=31ms (production cold was 4,994ms before warm-up) | ✅ | 4.1s | — |
+| 45 | Tampered proof fails off-chain verification | `GASI2X…PIXM` | snarkjs verify returns false | valid proof verifies, tampered proof rejected | ✅ | 2.4s | — |
+| 46 | All 5 web routes return 200 | — | /, /app, /app/demo, /app/merchant, /app/chain = 200 | /=200 /app=200 /app/demo=200 /app/merchant=200 /app/chain=200 | ✅ | 1.2s | — |
+| 47 | Prover circuit assets serve from production web | — | wasm + zkey 200, >1MB each | ticket_spend.wasm 1.8MB, ticket_spend.zkey 5.2MB | ✅ | 3.1s | — |
+| 48 | Production merchant stats shape + payer unknown | `GCUJWB…CDTF` | stats fields present, payer=unknown | requests=1 valid=0 waiting=0 batches=0 payer=unknown | ✅ | 0.5s | — |
+| 49 | OG image, favicon and manifest serve | — | og.png, icon, manifest = 200 | /og.png=200 /icon.png=200 /manifest.webmanifest=200 | ✅ | 0.3s | — |
+| 50 | Production paid flow: generated wallet buys 3, pays 3, auto-settles | `GBLOC2…EB4V`, `GCUJWB…CDTF` | 3 paid on production merchant, batch settles | bought 3, paid 3 on production, batches 0 -> 2, lastVerifyMs=64 | ✅ | 30.9s | [`23bba296…`](https://stellar.expert/explorer/testnet/tx/23bba2963b977014edaeb15baea64ad3cf2ac6df9451fa6e6344fe21dfaf7e00) [`62ffe7f7…`](https://stellar.expert/explorer/testnet/tx/62ffe7f7039e867420aeacedd80a352c651a3dc28b9628652bf622945f309ba9) |
+| 51 | Aged-out RPC window: fresh wallet syncs from leaf snapshot only, buys, pays production merchant | `GDBEY6…SM5I`, `GCUJWB…CDTF` | snapshot leaves + events from snapshot ledger only; buy 3, production ask 200 | snapshot 246 leaves to ledger 6301290 (generated 2026-12-17T17:55:08.508Z); events before that ledger ignored; bought 3, root verified, production ask 200, proof 2379166664c0…, prove 2415ms | ✅ | 12.4s | [`6783d2fa…`](https://stellar.expert/explorer/testnet/tx/6783d2fa54058e9e74dee9509cdbc759b2d8d08c833ea6389f685c77cafaebb7) |
 
-Existing suites are run separately and are not part of the 50:
+Existing suites are run separately and are not part of the 51:
 `npm test` (root unit/integration), `npm run test -w @shadowpass/web`,
 and the pool contract's cargo tests.

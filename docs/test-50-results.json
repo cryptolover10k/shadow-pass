@@ -1,97 +1,101 @@
 {
-  "ranAt": "2026-12-17T16:40:26.696Z",
-  "total": 50,
-  "passed": 50,
+  "ranAt": "2026-12-17T18:02:33.805Z",
+  "total": 51,
+  "passed": 51,
   "failed": 0,
-  "walletsGenerated": 16,
+  "walletsGenerated": 17,
   "proveMs": {
-    "n": 33,
-    "min": 2200,
-    "median": 2408,
-    "max": 6812
+    "n": 34,
+    "min": 2124,
+    "median": 2340,
+    "max": 6374
   },
   "verifyMs": {
     "n": 3,
-    "min": 22,
-    "median": 71,
-    "max": 89
+    "min": 31,
+    "median": 58,
+    "max": 64
   },
   "settleFeeStroops": [
-    279543,
-    279543,
-    279543,
-    279543,
-    279543,
-    279543,
-    190302,
-    101082,
-    190302,
-    101082
+    282693,
+    282693,
+    282693,
+    282693,
+    282693,
+    282692,
+    192160,
+    101647,
+    192160,
+    101647
   ],
   "wallets": [
     {
       "label": "merchant-main",
-      "address": "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+      "address": "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
     },
     {
       "label": "merchant-auto",
-      "address": "GDXWZAZILPUF3WUIUEAOPAHMZUK5LF6253MK33NZAQAGQESK5KTZ7HOO"
+      "address": "GCHTHUO7E2FP2RCYHDLVLRSHNS4I4DI5BYWUD3GNLGOBBYHFEZK3TJLX"
     },
     {
       "label": "merchant-empty",
-      "address": "GA472J6PZC4DLSJDBHCVKH5POGFUQSYVMC6FQC6FHOZJMZ3OFCOFQRLO"
+      "address": "GDG6MZM757OUTXVCGB3OXYVZQBK6QDYQDPR5MZHO3ALGUEDYTR2IGFOX"
     },
     {
       "label": "merchant-warm",
-      "address": "GAYGL2KACR7JB7AG64YQ7WY5C3IRBEEYTAW7TMIL4EPB2FQBM7JTWKDU"
+      "address": "GC6G2AWRUCE3QB75SYDPKQHDQ7G4ZKP6YPZJERFKXHWFYTVREY7TVI7G"
     },
     {
       "label": "merchant-wrong (unfunded, proof binding only)",
-      "address": "GB2ZVK7IXZ3RERSJITVKGD6I5QHE6MS4SVNQNPZCWZMISLDE3ZVUYML3"
+      "address": "GDUZ7UKW54IWGTSDDJ5GCSWSZRGD5FVZMIF776WSODIIDUE2PRQAMYZT"
     },
     {
       "label": "wallet-a",
-      "address": "GCW6BA37JI5R3SSECFBQ7CHNFJVN4DIPODVUCBY4XDUFD4MWM2A4OUV6"
+      "address": "GDYHOEOMKPCYWPXX5U7OHYKID35CU5WAMWWNU5MQSPB57TFAQF3ZD5YE"
     },
     {
       "label": "wallet-b",
-      "address": "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+      "address": "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
     },
     {
       "label": "wallet-c",
-      "address": "GAH762EMYFI4MHDHOXGJ25NDVISUEM7NDCPAFEW6R25IOAL34SS72HLK"
+      "address": "GBPOEOBQGMDRND2ZHGD6XAHKRZIPITOQ2OXXZUTSZ7CXBOYVEEFR2JWB"
     },
     {
       "label": "wallet-d",
-      "address": "GBONAHLIATTC5C3T22YDYDNQEUI2NC3WF4GIFPWWZNVKWOER2WJOIKGL"
+      "address": "GCVU2N4GXAZBJODGLOXJ3KQ3UFKEVOEVSKZWEZOFNOFNEXAAU6FXSUTF"
     },
     {
       "label": "wallet-e",
-      "address": "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+      "address": "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
     },
     {
       "label": "wallet-unfunded",
-      "address": "GDTOYPG4XNEUF3KYIHGFL7DYXUDLLCWK6UGCEE2FGNOEY4OW7SEI4CWO"
+      "address": "GDC4L2LN7S3G2XQ74WAXGDGITTOAABITIY6FJGPMPAMCTBVZZJXATZXY"
     },
     {
       "label": "wallet-f",
-      "address": "GDAOIM3VWJVM3M6WPCAXRDGUX46LSEN5JQUOO45PXURB7U6XZF2T5YQH"
+      "address": "GBSMZZA7FP4AKV6OKY2O5FEUHZKZDZDQGCG6QUOUARSZUJNU3CY3236J"
     },
     {
       "label": "wallet-g",
-      "address": "GCB6PQEOP5KQDZA4GXDV35KIZFOK7ENEUFVJTKLOL4FJ2FT4KF4WO2MV"
+      "address": "GAD42FI2QKJSFJJNX33GT27JTPX5MDHKYEADYDFKF3C7BR7OIRB5FUYT"
     },
     {
       "label": "wallet-h",
-      "address": "GBCN5RI5MU6XLNW236CA62SZZNIITUFRSZONRAY2MW3FY5WEAGTLMSQ6"
+      "address": "GB55FKTXSHRXQL56ZS5MT6LM433VO6OFX3YWGLRSBDSJKM3QPCWFRKJA"
     },
     {
       "label": "wallet-i",
-      "address": "GDGXN6JKW3MOZD7X24DXVRAEIRK7ZFSBWQ2YOT5U3X5FTNMIURKS5D4G"
+      "address": "GCDXYYJMXUZQIUIDL2OIXTQOSRZHGQFPZT654GJ2KGGZ6TLL6NQKVLPT"
     },
     {
       "label": "wallet-j-prod",
-      "address": "GDCIQDTB7YIO7JIPPO2GUNQEDQ7U5HCCUQJRB3QTR4JTYXYYDTVRQJNP"
+      "address": "GBLOC2I2DC367XPYC467U3MZQQ2Z4NOFIPQ6L4NX6FXYXFN2UKQFEB4V"
+    },
+    {
+      "label": "wallet-k-snapshot",
+      "address": "GDBEY6NFB3HGB75QF6MSL7HREZETO7ENOXJVH4LP6PFKCNDGRK52SM5I"
     }
   ],
   "results": [
@@ -100,14 +104,14 @@
       "category": "Wallet & tickets",
       "name": "Generated wallet A buys 1 ticket",
       "wallets": [
-        "GCW6BA37JI5R3SSECFBQ7CHNFJVN4DIPODVUCBY4XDUFD4MWM2A4OUV6"
+        "GDYHOEOMKPCYWPXX5U7OHYKID35CU5WAMWWNU5MQSPB57TFAQF3ZD5YE"
       ],
       "expected": "1 deposit tx, 1 unspent ticket",
-      "actual": "1 unspent, fee 18484089 stroops",
+      "actual": "1 unspent, fee 112805 stroops",
       "pass": true,
-      "durationMs": 8931,
+      "durationMs": 11411,
       "txs": [
-        "ebab7b3ba7beab5e52ba079eb8b68f64c1e562c988db6c07f7c1b4803d3813be"
+        "8d4c931d3754b2082ea6b8cb4fefbd834de725a3d9be188743e29b0e600fc764"
       ]
     },
     {
@@ -115,14 +119,14 @@
       "category": "Wallet & tickets",
       "name": "Generated wallet B buys 10 tickets",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "1 deposit tx, 10 unspent",
       "actual": "10 unspent in 1 tx",
       "pass": true,
-      "durationMs": 11494,
+      "durationMs": 10679,
       "txs": [
-        "d945f6357905482b3717f1b530234592c027ada8ea2dc9c2ea277f46a47df1ee"
+        "0f7f2b7775f4ae89ac8849b9b1907460ff0d5ec1cd87d2b7b946fb0cf10273b9"
       ]
     },
     {
@@ -130,14 +134,14 @@
       "category": "Wallet & tickets",
       "name": "Generated wallet C buys 32 tickets (contract cap)",
       "wallets": [
-        "GAH762EMYFI4MHDHOXGJ25NDVISUEM7NDCPAFEW6R25IOAL34SS72HLK"
+        "GBPOEOBQGMDRND2ZHGD6XAHKRZIPITOQ2OXXZUTSZ7CXBOYVEEFR2JWB"
       ],
       "expected": "1 deposit tx at cap",
       "actual": "32 tickets, 1 tx",
       "pass": true,
-      "durationMs": 10796,
+      "durationMs": 12639,
       "txs": [
-        "2bf22ee1ba19ce7237fca17e9354dcf0a691dcefe997b66357286fec7e4b712f"
+        "c17d21055ff698f3f66ad559ca6b46ae010c6dfea8586a2d1040133cf32675dc"
       ]
     },
     {
@@ -145,15 +149,15 @@
       "category": "Wallet & tickets",
       "name": "Generated wallet D buys 33 tickets (chunking)",
       "wallets": [
-        "GBONAHLIATTC5C3T22YDYDNQEUI2NC3WF4GIFPWWZNVKWOER2WJOIKGL"
+        "GCVU2N4GXAZBJODGLOXJ3KQ3UFKEVOEVSKZWEZOFNOFNEXAAU6FXSUTF"
       ],
       "expected": "2 deposit txs (32+1)",
       "actual": "33 tickets in 2 txs",
       "pass": true,
-      "durationMs": 18405,
+      "durationMs": 15186,
       "txs": [
-        "560bfdf764e4e299f1ddc241757e959da86c78391f5d1f93e4dcb90e06e96666",
-        "8c6f4a4ef4fa32bbf22faf4529a7e77f2c9dbe5db4784e2e07250605245a6159"
+        "91b690df4010d9a5110a1bfbf2bb87351af1c970fae4a790cbdadb98e0a7971b",
+        "731ae67cf97f7afd5088e7e62c998fd772b8c9aa999379e757f56cc3964483e3"
       ]
     },
     {
@@ -161,17 +165,17 @@
       "category": "Wallet & tickets",
       "name": "Generated wallet E buys 100 tickets",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "4 deposit txs (32+32+32+4)",
-      "actual": "100 tickets in 4 txs, fees 163714 stroops",
+      "actual": "100 tickets in 4 txs, fees 541706 stroops",
       "pass": true,
-      "durationMs": 30250,
+      "durationMs": 27449,
       "txs": [
-        "89b9ab51bd2f711b1edb0036b1d14bae8cc360a2adf047bcd1ff0c68c28e41b5",
-        "67d4dd9cf6c8bbd6e0f5ac3be13231fc4c06ca80214ab3d7bb8c0f64cc32fa8b",
-        "b1ca66070397473d10f1ab5ccc28ad7afd7da54fd1158095f9e7eddbf55b5770",
-        "ea7d6d883a66d8eb2dd50c7672b5a18c4f5e9bd3aecdb62237f408b795263a02"
+        "7f440b840d018ee8a0f419230141d6b3826110fa7b0edf331f2e468ea14c9444",
+        "7ba46d59cd0d8767d7df5d06c697ac811b0534d8c7a63c4d1023bc49889ab1bd",
+        "2d721f73d4edb832ec0ab7fc72bf813d134d8dd7951be1315cca17cc8b8d6681",
+        "03b23abdcf47696790ea2e5829ade9de78ca7f3208131b1bc3c52919ad79211e"
       ]
     },
     {
@@ -179,12 +183,12 @@
       "category": "Wallet & tickets",
       "name": "Unfunded generated wallet cannot buy",
       "wallets": [
-        "GDTOYPG4XNEUF3KYIHGFL7DYXUDLLCWK6UGCEE2FGNOEY4OW7SEI4CWO"
+        "GDC4L2LN7S3G2XQ74WAXGDGITTOAABITIY6FJGPMPAMCTBVZZJXATZXY"
       ],
       "expected": "buyTickets rejects, no tickets activated",
-      "actual": "rejected: Account not found: GDTOYPG4XNEUF3KYIHGFL7DYXUDLLCWK6UGCEE2FGNOEY4OW7SEI4CWO",
+      "actual": "rejected: Account not found: GDC4L2LN7S3G2XQ74WAXGDGITTOAABITIY6FJGPMPAMCTBVZZJXATZXY",
       "pass": true,
-      "durationMs": 86,
+      "durationMs": 137,
       "txs": []
     },
     {
@@ -192,13 +196,13 @@
       "category": "Wallet & tickets",
       "name": "Export backup from B, import into fresh client F",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW",
-        "GDAOIM3VWJVM3M6WPCAXRDGUX46LSEN5JQUOO45PXURB7U6XZF2T5YQH"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT",
+        "GBSMZZA7FP4AKV6OKY2O5FEUHZKZDZDQGCG6QUOUARSZUJNU3CY3236J"
       ],
       "expected": "all B tickets imported",
-      "actual": "imported 10 tickets into GDAOIM…5YQH's store",
+      "actual": "imported 10 tickets into GBSMZZ…236J's store",
       "pass": true,
-      "durationMs": 3221,
+      "durationMs": 9441,
       "txs": []
     },
     {
@@ -206,7 +210,7 @@
       "category": "Wallet & tickets",
       "name": "Tampered backup is rejected",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "integrity check throws",
       "actual": "rejected: ticket backup failed integrity check (commitment/nullifier mismatch)",
@@ -219,12 +223,12 @@
       "category": "Wallet & tickets",
       "name": "No-tickets wallet fetch fails with NoTicketsError",
       "wallets": [
-        "GCB6PQEOP5KQDZA4GXDV35KIZFOK7ENEUFVJTKLOL4FJ2FT4KF4WO2MV"
+        "GAD42FI2QKJSFJJNX33GT27JTPX5MDHKYEADYDFKF3C7BR7OIRB5FUYT"
       ],
       "expected": "typed error, nothing spent",
       "actual": "NoTicketsError (no_tickets)",
       "pass": true,
-      "durationMs": 4945,
+      "durationMs": 3157,
       "txs": []
     },
     {
@@ -232,12 +236,12 @@
       "category": "Wallet & tickets",
       "name": "Cold tree sync root matches contract (wallet H)",
       "wallets": [
-        "GBCN5RI5MU6XLNW236CA62SZZNIITUFRSZONRAY2MW3FY5WEAGTLMSQ6"
+        "GB55FKTXSHRXQL56ZS5MT6LM433VO6OFX3YWGLRSBDSJKM3QPCWFRKJA"
       ],
       "expected": "synced root == latest_root",
-      "actual": "1274 leaves, root 2f4b19fd4767… matches",
+      "actual": "422 leaves, root 0d3f9c038f1e… matches",
       "pass": true,
-      "durationMs": 7691,
+      "durationMs": 7780,
       "txs": []
     },
     {
@@ -245,15 +249,15 @@
       "category": "Wallet & tickets",
       "name": "Sync after another wallet deposits (I buys 3, H resyncs)",
       "wallets": [
-        "GBCN5RI5MU6XLNW236CA62SZZNIITUFRSZONRAY2MW3FY5WEAGTLMSQ6",
-        "GDGXN6JKW3MOZD7X24DXVRAEIRK7ZFSBWQ2YOT5U3X5FTNMIURKS5D4G"
+        "GB55FKTXSHRXQL56ZS5MT6LM433VO6OFX3YWGLRSBDSJKM3QPCWFRKJA",
+        "GCDXYYJMXUZQIUIDL2OIXTQOSRZHGQFPZT654GJ2KGGZ6TLL6NQKVLPT"
       ],
       "expected": "H sees +3 leaves, root matches",
-      "actual": "leaves 1274 -> 1277, root matches",
+      "actual": "leaves 422 -> 425, root matches",
       "pass": true,
-      "durationMs": 9569,
+      "durationMs": 12474,
       "txs": [
-        "0fbf8702ff1b7945d0fb6c0f3c759f6d84476d59123340ed18867a88effe483d"
+        "aea576fd9ddc129768aae559172b4024ef4bd5505d6ee10ec00244e1764c281d"
       ]
     },
     {
@@ -261,12 +265,12 @@
       "category": "Wallet & tickets",
       "name": "Spent ticket cannot be spent again locally (A pays, then no tickets)",
       "wallets": [
-        "GCW6BA37JI5R3SSECFBQ7CHNFJVN4DIPODVUCBY4XDUFD4MWM2A4OUV6"
+        "GDYHOEOMKPCYWPXX5U7OHYKID35CU5WAMWWNU5MQSPB57TFAQF3ZD5YE"
       ],
       "expected": "first pay ok, second fetch NoTicketsError",
-      "actual": "paid once (proof 090d857bdfcb…), then NoTicketsError",
+      "actual": "paid once (proof 0102e3924a4a…), then NoTicketsError",
       "pass": true,
-      "durationMs": 3715,
+      "durationMs": 3319,
       "txs": []
     },
     {
@@ -274,12 +278,12 @@
       "category": "Payments",
       "name": "Unpaid request returns x402 v2 402 challenge",
       "wallets": [
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "402 + PAYMENT-REQUIRED header + shadow-pass accept",
-      "actual": "402, scheme=shadow-pass, amount=100000, resource=http://127.0.0.1:45369/ask",
+      "actual": "402, scheme=shadow-pass, amount=1000000, resource=http://127.0.0.1:40711/ask",
       "pass": true,
-      "durationMs": 5,
+      "durationMs": 2,
       "txs": []
     },
     {
@@ -287,12 +291,12 @@
       "category": "Payments",
       "name": "Wallet B pays for 1 question",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "200 + answer + disclaimer + receipt",
-      "actual": "200, proof a6d65736f6c8…, prove 2344ms, verify 71ms",
+      "actual": "200, proof b5c747add059…, prove 2305ms, verify 58ms",
       "pass": true,
-      "durationMs": 3054,
+      "durationMs": 3162,
       "txs": []
     },
     {
@@ -300,12 +304,12 @@
       "category": "Payments",
       "name": "Wallet B pays for 3 questions in a row",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "3×200, distinct nullifiers",
       "actual": "3 paid, 3 distinct nullifiers",
       "pass": true,
-      "durationMs": 8800,
+      "durationMs": 8043,
       "txs": []
     },
     {
@@ -313,12 +317,12 @@
       "category": "Payments",
       "name": "Wallet E pays for 5 questions",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "5×200",
       "actual": "5 paid",
       "pass": true,
-      "durationMs": 14922,
+      "durationMs": 14936,
       "txs": []
     },
     {
@@ -326,7 +330,7 @@
       "category": "Payments",
       "name": "Replayed payment header is rejected",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "402 nullifier_reused, counter +1",
       "actual": "402 nullifier_reused, reusedBlocked 0 -> 1",
@@ -339,7 +343,7 @@
       "category": "Payments",
       "name": "Same proof with tampered body is rejected",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "402 request_hash_mismatch",
       "actual": "402 request_hash_mismatch",
@@ -352,13 +356,13 @@
       "category": "Payments",
       "name": "Proof made for a different merchant is rejected",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF",
-        "GB2ZVK7IXZ3RERSJITVKGD6I5QHE6MS4SVNQNPZCWZMISLDE3ZVUYML3"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM",
+        "GDUZ7UKW54IWGTSDDJ5GCSWSZRGD5FVZMIF776WSODIIDUE2PRQAMYZT"
       ],
       "expected": "402 invalid_proof",
       "actual": "402 invalid_proof (merchant binding)",
       "pass": true,
-      "durationMs": 2776,
+      "durationMs": 2634,
       "txs": []
     },
     {
@@ -366,12 +370,12 @@
       "category": "Payments",
       "name": "Unknown root is rejected",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "402 unknown_root",
       "actual": "402 unknown_root",
       "pass": true,
-      "durationMs": 2824,
+      "durationMs": 2500,
       "txs": []
     },
     {
@@ -379,7 +383,7 @@
       "category": "Payments",
       "name": "Malformed payment header is rejected",
       "wallets": [
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "402 malformed_payment",
       "actual": "402 malformed_payment",
@@ -392,12 +396,12 @@
       "category": "Payments",
       "name": "Legacy X-PAYMENT header is accepted",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "200 via legacy header",
       "actual": "200, header X-PAYMENT",
       "pass": true,
-      "durationMs": 2847,
+      "durationMs": 2695,
       "txs": []
     },
     {
@@ -405,12 +409,12 @@
       "category": "Payments",
       "name": "Concurrent spends from one wallet use distinct tickets",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "3 parallel pays, 3 distinct nullifiers",
       "actual": "3 parallel 200s, distinct nullifiers",
       "pass": true,
-      "durationMs": 8019,
+      "durationMs": 7442,
       "txs": []
     },
     {
@@ -418,13 +422,13 @@
       "category": "Payments",
       "name": "Two wallets interleaved stay unlinkable to merchant",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW",
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT",
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "both pay, stats payer=unknown",
       "actual": "both paid, payer=unknown, distinct nullifiers",
       "pass": true,
-      "durationMs": 5765,
+      "durationMs": 5345,
       "txs": []
     },
     {
@@ -432,12 +436,12 @@
       "category": "Payments",
       "name": "Merchant stats counters move exactly with traffic",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT"
       ],
       "expected": "requests +2, validProofs +1, waiting +1 per paid fetch",
       "actual": "requests 42->44, valid 16->17, waiting 16->17",
       "pass": true,
-      "durationMs": 2947,
+      "durationMs": 2752,
       "txs": []
     },
     {
@@ -445,7 +449,7 @@
       "category": "Payments",
       "name": "CORS preflight from production origin",
       "wallets": [
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "204 + allow-origin echo + payment headers allowed",
       "actual": "204, origin echoed, payment-signature allowed",
@@ -458,12 +462,12 @@
       "category": "Payments",
       "name": "Payment terms mismatch is rejected",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "402 payment_terms_mismatch",
       "actual": "402 payment_terms_mismatch",
       "pass": true,
-      "durationMs": 2795,
+      "durationMs": 2478,
       "txs": []
     },
     {
@@ -471,7 +475,7 @@
       "category": "Payments",
       "name": "Suggested questions carry the canned-answer disclaimer",
       "wallets": [
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "questions + disclaimer mentioning canned/not medical advice",
       "actual": "6 questions, disclaimer present",
@@ -484,15 +488,15 @@
       "category": "Payments",
       "name": "Auto-settle fires at threshold 3 (merchant-auto)",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF",
-        "GDXWZAZILPUF3WUIUEAOPAHMZUK5LF6253MK33NZAQAGQESK5KTZ7HOO"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM",
+        "GCHTHUO7E2FP2RCYHDLVLRSHNS4I4DI5BYWUD3GNLGOBBYHFEZK3TJLX"
       ],
       "expected": "3 pays settle without manual trigger",
-      "actual": "auto-settled, batches=1, earned=0.03 XLM",
+      "actual": "auto-settled, batches=1, earned=0.3 XLM",
       "pass": true,
-      "durationMs": 15236,
+      "durationMs": 14186,
       "txs": [
-        "de3999946d40c1999ab95555973a3ffc5d8976c26b56e650680244addb60dd71"
+        "1204c7c796fa64d90a2fc35b7634991040df02dd1dd605992c927dae4f7de101"
       ]
     },
     {
@@ -500,12 +504,12 @@
       "category": "Payments",
       "name": "Settle with empty queue is a no-op",
       "wallets": [
-        "GA472J6PZC4DLSJDBHCVKH5POGFUQSYVMC6FQC6FHOZJMZ3OFCOFQRLO"
+        "GDG6MZM757OUTXVCGB3OXYVZQBK6QDYQDPR5MZHO3ALGUEDYTR2IGFOX"
       ],
       "expected": "settled=0, no tx",
       "actual": "settled 0, waiting 0",
       "pass": true,
-      "durationMs": 1,
+      "durationMs": 0,
       "txs": []
     },
     {
@@ -518,7 +522,7 @@
       "expected": "402 with https resource URL (trust proxy fix)",
       "actual": "402, resource=https://shadowpass-merchant.onrender.com/ask",
       "pass": true,
-      "durationMs": 281,
+      "durationMs": 450,
       "txs": []
     },
     {
@@ -529,9 +533,9 @@
         "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF"
       ],
       "expected": "ok=true, payTo and pool match",
-      "actual": "ok, payTo GCUJWB…CDTF, pool CBTZOQ…3EY2",
+      "actual": "ok, payTo GCUJWB…CDTF, pool CDP6VC…ABME",
       "pass": true,
-      "durationMs": 99,
+      "durationMs": 106,
       "txs": []
     },
     {
@@ -539,19 +543,19 @@
       "category": "Settlement & chain",
       "name": "Manual settle drains queue in batches of ≤3",
       "wallets": [
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "waiting 0, every batch count ≤3, merchant paid",
-      "actual": "settled 17 proofs in 6 batches (3+3+3+3+3+2), earned 0.17 XLM",
+      "actual": "settled 17 proofs in 6 batches (3+3+3+3+3+2), earned 1.7 XLM",
       "pass": true,
-      "durationMs": 28213,
+      "durationMs": 28183,
       "txs": [
-        "362a10c4f59eec7a0df6dd102a679344739345e900cc405f4e4c7ae6320b2fb8",
-        "904805f1196086853284f5acae06c22ace2cfc72797b47d2cb4169b2a1953165",
-        "f15fbe2289384ebf32375b1012d848f87b85e2e8edab3a2820ac687541ba8ed0",
-        "337aeab66380147aaa58d30218a0100f303552458e22166282d2d101e3c350cc",
-        "6d85bbe575b6d389cf6aa13d3549dff756915d09ff99353f84b449a28d2e3287",
-        "6054f97f609a49fba5cf07ae41dc08f15885c0ff4f422418c9880af93c244b7b"
+        "95284762570a7b8241201e58b5e0a69320f1e45287082dca62d3db62cba27205",
+        "4ff6964012ca69455cf4d7f1ba6acde21643e6f6eefcf8b70d657aed49874216",
+        "841afa2920c0077c33851897468cf03445c958aa8dcc803f8c4c573ed55c407d",
+        "f372d3effb7ae86cd70d9fe78eb41f299c003a4a0af1e4edd6a85a39b1a15b25",
+        "a073f9bf96e9852158a0782003d6ed0ebd22e10967915ff91ba6136ec5ad3c85",
+        "2c7b217d288e06244f9cbc9034511ef12d6642d7bd142a9dcf58a0567cc1719d"
       ]
     },
     {
@@ -559,15 +563,15 @@
       "category": "Settlement & chain",
       "name": "Settle batch of exactly 1",
       "wallets": [
-        "GDMKLJ6QVFTHJYMDW2PZ2JAI2UI2QF77ZRRW7RF5JOAN5KOUUF7Z3YWW",
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GCEUNW2QG7R5DVPWB7IKCAKWG6AJKJQG7SB2ABYVIG74CO2CO4SETDGT",
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "1 proof, 1 batch tx",
-      "actual": "batch of 1, fee 101082 stroops",
+      "actual": "batch of 1, fee 101647 stroops",
       "pass": true,
-      "durationMs": 5584,
+      "durationMs": 5464,
       "txs": [
-        "52d2cb487a6d0e05c30b50e5c21f1f75b318e61af9344b8de082591a54d1438c"
+        "98e0ae31ec74cbb7fbb662bf450a17eab6000b9cb70d8ab392cbc498b5a413ff"
       ]
     },
     {
@@ -575,15 +579,15 @@
       "category": "Settlement & chain",
       "name": "Settle batch of exactly 2",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF",
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM",
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "2 proofs, 1 batch tx",
-      "actual": "batch of 2, fee 190302 stroops",
+      "actual": "batch of 2, fee 192160 stroops",
       "pass": true,
-      "durationMs": 10013,
+      "durationMs": 9582,
       "txs": [
-        "0e4a2314faaf229d923a1a917f2309b3f312a2779b614cbd26335b2b472ccece"
+        "99dd20107bb75c089c6814a077d3f8d22a6211df0f831a0c534afb6b78b73969"
       ]
     },
     {
@@ -591,15 +595,15 @@
       "category": "Settlement & chain",
       "name": "Double-settle same proof on-chain is rejected",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF",
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM",
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "second redeem simulation fails NullifierAlreadySpent",
       "actual": "first redeem paid, second rejected: NullifierAlreadySpent",
       "pass": true,
-      "durationMs": 4370,
+      "durationMs": 5132,
       "txs": [
-        "cb84f805b9223bf7c3fca47a89f9994c3e41feba49c7143d1e378896577da5d7"
+        "da669f71c06a33732043eabfa93b6057be5ebde8b101c8db7569bba0b71d79e8"
       ]
     },
     {
@@ -607,13 +611,13 @@
       "category": "Settlement & chain",
       "name": "Batch with one bad proof fails atomically",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF",
-        "GCUK3NM6VZXTZ6WUJH43TQV56F3YHYJW4KUFOYJEFC6242NHGGIF7FW5"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM",
+        "GAA425ECWKEF7EG7LWAENTC5SRHMIC4Y4OHKGQXW3IVE6MFNITOMIWMB"
       ],
       "expected": "simulation fails, good nullifier stays unspent",
       "actual": "atomic failure (InvalidProof), good ticket still unspent on-chain",
       "pass": true,
-      "durationMs": 3176,
+      "durationMs": 2784,
       "txs": []
     },
     {
@@ -621,12 +625,12 @@
       "category": "Settlement & chain",
       "name": "is_spent true for settled, false for unspent",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "on-chain nullifier set answers both ways",
       "actual": "settled=true, unspent=false",
       "pass": true,
-      "durationMs": 369,
+      "durationMs": 247,
       "txs": []
     },
     {
@@ -635,9 +639,9 @@
       "name": "is_known_root true for latest, false for random",
       "wallets": [],
       "expected": "recent-roots ring answers both ways",
-      "actual": "latest 06ec9161eca7… known, random unknown",
+      "actual": "latest 224c09ec2b47… known, random unknown",
       "pass": true,
-      "durationMs": 501,
+      "durationMs": 391,
       "txs": []
     },
     {
@@ -646,9 +650,9 @@
       "name": "Stats, latest_root and deposit events agree",
       "wallets": [],
       "expected": "leaves == nextLeafIndex, tree root == latest_root",
-      "actual": "1277 deposits, 141 redeemed, 1277 event leaves, roots agree",
+      "actual": "425 deposits, 28 redeemed, 425 event leaves, roots agree",
       "pass": true,
-      "durationMs": 1973,
+      "durationMs": 1247,
       "txs": []
     },
     {
@@ -659,7 +663,7 @@
       "expected": "all vectors exact (Rust/circuit side covered by cargo tests)",
       "actual": "4/4 Poseidon vectors exact",
       "pass": true,
-      "durationMs": 18,
+      "durationMs": 1,
       "txs": []
     },
     {
@@ -670,7 +674,7 @@
       "expected": "all vectors exact",
       "actual": "4/4 merchantHash vectors exact",
       "pass": true,
-      "durationMs": 3,
+      "durationMs": 1,
       "txs": []
     },
     {
@@ -689,13 +693,13 @@
       "category": "Crypto & vectors",
       "name": "Verifier warm-up: cold vs warm verify timing",
       "wallets": [
-        "GAH762EMYFI4MHDHOXGJ25NDVISUEM7NDCPAFEW6R25IOAL34SS72HLK",
-        "GAYGL2KACR7JB7AG64YQ7WY5C3IRBEEYTAW7TMIL4EPB2FQBM7JTWKDU"
+        "GBPOEOBQGMDRND2ZHGD6XAHKRZIPITOQ2OXXZUTSZ7CXBOYVEEFR2JWB",
+        "GC6G2AWRUCE3QB75SYDPKQHDQ7G4ZKP6YPZJERFKXHWFYTVREY7TVI7G"
       ],
       "expected": "first paid verify after warmUp well under cold 4,994ms",
-      "actual": "fresh-process dummy verify cold=599ms warm=3ms; merchant boot warmUp=3ms; first real verify=89ms (production cold was 4,994ms before warm-up)",
+      "actual": "fresh-process dummy verify cold=527ms warm=3ms; merchant boot warmUp=3ms; first real verify=31ms (production cold was 4,994ms before warm-up)",
       "pass": true,
-      "durationMs": 5825,
+      "durationMs": 4124,
       "txs": []
     },
     {
@@ -703,12 +707,12 @@
       "category": "Crypto & vectors",
       "name": "Tampered proof fails off-chain verification",
       "wallets": [
-        "GCQY2QOSBQRJSL52TTNGS3LRHO2UDW5R4VUWPVO73LREGNPHIKWFKQMF"
+        "GASI2XTZO7KMGISNPZHENEUCY7TOQ67255ON6E7BPCCWE57STABTPIXM"
       ],
       "expected": "snarkjs verify returns false",
       "actual": "valid proof verifies, tampered proof rejected",
       "pass": true,
-      "durationMs": 2722,
+      "durationMs": 2376,
       "txs": []
     },
     {
@@ -719,7 +723,7 @@
       "expected": "/, /app, /app/demo, /app/merchant, /app/chain = 200",
       "actual": "/=200 /app=200 /app/demo=200 /app/merchant=200 /app/chain=200",
       "pass": true,
-      "durationMs": 2570,
+      "durationMs": 1195,
       "txs": []
     },
     {
@@ -730,7 +734,7 @@
       "expected": "wasm + zkey 200, >1MB each",
       "actual": "ticket_spend.wasm 1.8MB, ticket_spend.zkey 5.2MB",
       "pass": true,
-      "durationMs": 3253,
+      "durationMs": 3068,
       "txs": []
     },
     {
@@ -743,7 +747,7 @@
       "expected": "stats fields present, payer=unknown",
       "actual": "requests=1 valid=0 waiting=0 batches=0 payer=unknown",
       "pass": true,
-      "durationMs": 437,
+      "durationMs": 491,
       "txs": []
     },
     {
@@ -754,7 +758,7 @@
       "expected": "og.png, icon, manifest = 200",
       "actual": "/og.png=200 /icon.png=200 /manifest.webmanifest=200",
       "pass": true,
-      "durationMs": 576,
+      "durationMs": 307,
       "txs": []
     },
     {
@@ -762,16 +766,32 @@
       "category": "Production smoke",
       "name": "Production paid flow: generated wallet buys 3, pays 3, auto-settles",
       "wallets": [
-        "GDCIQDTB7YIO7JIPPO2GUNQEDQ7U5HCCUQJRB3QTR4JTYXYYDTVRQJNP",
+        "GBLOC2I2DC367XPYC467U3MZQQ2Z4NOFIPQ6L4NX6FXYXFN2UKQFEB4V",
         "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF"
       ],
       "expected": "3 paid on production merchant, batch settles",
-      "actual": "bought 3, paid 3 on production, batches 0 -> 1, lastVerifyMs=22",
+      "actual": "bought 3, paid 3 on production, batches 0 -> 2, lastVerifyMs=64",
       "pass": true,
-      "durationMs": 25603,
+      "durationMs": 30856,
       "txs": [
-        "a105b6d590b74bfcd154424813f60af0e62a902ffc1cf996cfdf14877af4cb14",
-        "2558d516a04004927783daf7a109d2d1e1529686371a42805c9f5e41e0c7a182"
+        "23bba2963b977014edaeb15baea64ad3cf2ac6df9451fa6e6344fe21dfaf7e00",
+        "62ffe7f7039e867420aeacedd80a352c651a3dc28b9628652bf622945f309ba9"
+      ]
+    },
+    {
+      "n": 51,
+      "category": "Tree sync (snapshot)",
+      "name": "Aged-out RPC window: fresh wallet syncs from leaf snapshot only, buys, pays production merchant",
+      "wallets": [
+        "GDBEY6NFB3HGB75QF6MSL7HREZETO7ENOXJVH4LP6PFKCNDGRK52SM5I",
+        "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF"
+      ],
+      "expected": "snapshot leaves + events from snapshot ledger only; buy 3, production ask 200",
+      "actual": "snapshot 246 leaves to ledger 6301290 (generated 2026-12-17T17:55:08.508Z); events before that ledger ignored; bought 3, root verified, production ask 200, proof 2379166664c0…, prove 2415ms",
+      "pass": true,
+      "durationMs": 12370,
+      "txs": [
+        "6783d2fa54058e9e74dee9509cdbc759b2d8d08c833ea6389f685c77cafaebb7"
       ]
     }
   ]

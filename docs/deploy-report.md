@@ -92,6 +92,15 @@ records do not belong in the evidence set.)
 | `NEXT_PUBLIC_TOKEN_CONTRACT_ID` | native SAC (default in code) | Override only on token change |
 | `NEXT_PUBLIC_MERCHANT_ADDRESS` | production merchant address | Read-only simulation source; update after Render deploy (see below) |
 | `NEXT_PUBLIC_STELLAR_RPC_URL` | testnet RPC (default in code) | Soroban RPC |
+| `NEXT_PUBLIC_LEAF_SNAPSHOT_URL` | `/leaves/<poolId>.json` (default in code) | Published leaf snapshot for cold tree sync after RPC event retention (~7 days) ages out early deposits |
+
+Leaf snapshot refresh (added 2026-12-17): `.github/workflows/snapshot-leaves.yml`
+runs `npm run snapshot:leaves` daily (03:17 UTC) and on manual dispatch,
+committing `apps/web/public/leaves/<poolId>.json` only when leaves changed.
+Vercel's git integration deploys on push regardless of author, so the site
+picks up each snapshot; if that integration were disconnected, the repo
+snapshot still stays current and the next deploy picks it up (the client
+only needs events from the snapshot ledger onward, root-verified).
 
 ## Verified locally (exact commands Render/Vercel will run)
 

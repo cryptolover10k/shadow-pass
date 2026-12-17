@@ -8,7 +8,7 @@
 
 - Contract: [`CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME) — native XLM SAC, **0.1 XLM/ticket** (1,000,000 stroops), depth 20, deployed 2026-12-17 ([deploy tx](https://stellar.expert/explorer/testnet/tx/e4791720bf4c7933a15a00c2ec438e1a13b30c93ace509a1caeef26babe08d15)). USDC swap is constructor config only; Circle's testnet faucet is manual/reCAPTCHA-only, see [docs/pool-report.md](docs/pool-report.md)
 - Seeded: 240 tickets from 12 accounts (seed secrets discarded, unspendable by design; first seed tx [`6371c5bf…`](https://stellar.expert/explorer/testnet/tx/6371c5bf07f94433dbc1d66f5da1db80f0e92aca28ec83a631a79a3fcc184565))
-- Previous pool (0.01 XLM/ticket, 2026-12-16 to 2026-12-17): [`CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2`](https://stellar.expert/explorer/testnet/contract/CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2) — recorded with its seed/e2e evidence in `deployments/testnet.json` `previousPools`. Tickets bought in the previous pool are **not accepted** by the current merchant; this is testnet, so buy fresh tickets in the new pool. The phase reports and 50-test report below are dated history from the previous pool.
+- Previous pool (0.01 XLM/ticket, 2026-12-16 to 2026-12-17): [`CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2`](https://stellar.expert/explorer/testnet/contract/CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2) — recorded with its seed/e2e evidence in `deployments/testnet.json` `previousPools`. Tickets bought in the previous pool are **not accepted** by the current merchant; this is testnet, so buy fresh tickets in the new pool. The phase reports below are dated history from the previous pool; the test report was rerun against the current pool (see below).
 - Historical evidence from the previous pool: deposit 100 tickets [`9fdb0673…`](https://stellar.expert/explorer/testnet/tx/9fdb0673a782a19eec67bab6c7d11c99963571f9e23b186b28b5fed62624a5e8), redeem 1 proof [`0636d0e9…`](https://stellar.expert/explorer/testnet/tx/0636d0e9410cedc1989c2dd41980384f31c79e421ad5141b0a07e965faad494f), redeem batch of 3 [`dd66db7e…`](https://stellar.expert/explorer/testnet/tx/dd66db7ede2e089e80525ddab3356c728c5bb519f5406f498423c28ef41d8734), double-spend rejected by nullifier check
 - Leaf snapshot: deposit leaves are published at [`/leaves/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME.json`](https://shadowpass.govmind.xyz/leaves/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME.json) and refreshed daily by a GitHub Action (`npm run snapshot:leaves`). Soroban RPC only retains ~7 days of deposit events, so without this a fresh wallet could no longer rebuild the Merkle tree once the pool's early deposits age out (~2026-12-24); the client loads the snapshot, fetches only newer events, and verifies the rebuilt root against the contract before trusting it.
 - Full evidence, costs and reproduce steps: [docs/pool-report.md](docs/pool-report.md)
@@ -66,15 +66,18 @@ Groth16 needs a trusted setup. Phase 1 is the public Hermez Powers of Tau (`powe
 
 ## Test report (2026-12-17)
 
-> Note: this run was against the previous 0.01 XLM pool; tickets were raised to 0.1 XLM later on 2026-12-17 (new pool above). The harness now reads the current pool/denomination from `deployments/testnet.json`.
-
 I removed all mock/sample data (audit table in the full report: recorded
 transactions are now labelled with dates, fallback values and a seeded
-screenshot are gone, empty/offline states are honest) and ran 50 scenarios
-with 16 freshly generated testnet wallets/merchants against the live pool —
-**50/50 passed**. Full detail with wallet addresses and tx links:
+screenshot are gone, empty/offline states are honest) and ran 51 scenarios
+with 17 freshly generated testnet wallets/merchants against the live
+0.1 XLM pool — **51/51 passed** (latest rerun 2026-12-17 19:02 Lagos).
+Scenario #51 is the leaf-snapshot check: a fresh wallet forced to ignore
+deposit events older than the published snapshot (simulating RPC
+retention aging) buys tickets and pays the production merchant. Full
+detail with wallet addresses and tx links:
 [docs/test-report-50.md](docs/test-report-50.md)
-(machine-readable: [docs/test-50-results.json](docs/test-50-results.json)).
+(machine-readable: [docs/test-50-results.json](docs/test-50-results.json);
+file/script names keep "50" for link stability).
 
 | Category | Passed |
 |---|---|
@@ -83,31 +86,32 @@ with 16 freshly generated testnet wallets/merchants against the live pool —
 | Settlement & chain (batches of 1/2/3, double-settle, atomic bad batch, root/nullifier reads) | 8/8 |
 | Crypto & vectors (Poseidon/merchant/request hash vectors, warm-up timing, tampered proof) | 5/5 |
 | Production smoke (5 routes, circuit assets, OG/favicon, paid production flow) | 5/5 |
+| Tree sync (snapshot) (aged-out RPC window simulated, production ask) | 1/1 |
 
-Measured in the latest rerun (2026-12-17 17:40 Lagos, again 50/50):
-proving min 2,200ms / median 2,408ms / max 6,812ms (n=33, depth 20);
-merchant proof verification 22–89ms after boot warm-up (the first
-production check before warm-up took 4,994ms cold; fresh-process dummy
-verify measured 599ms cold vs 3ms warm in this rerun); settlement fees
-101,082 stroops (batch of 1) to 279,543 stroops (batch of 3). Timings and
-fees vary slightly per run. Existing suites,
-separately: `npm test` 28/28, web tests 4/4, pool cargo tests 17/17.
-Rerun the 50 with `npm run test:50` (generates fresh wallets, ~5 minutes,
-testnet only).
+Measured in the latest rerun (2026-12-17 19:02 Lagos, 51/51):
+proving min 2,124ms / median 2,340ms / max 6,374ms (n=34, depth 20);
+merchant proof verification 31–64ms after boot warm-up (the first
+production check before warm-up took 4,994ms cold); settlement fees
+101,647 stroops (batch of 1) to 282,693 stroops (batch of 3). Timings and
+fees vary slightly per run. Existing suites, separately: `npm test` 36/36
+(including 8 leaf-snapshot unit tests), web tests 4/4, pool cargo tests
+17/17. Rerun the 51 with `npm run test:50` (generates fresh wallets,
+~5 minutes, testnet only).
 
 ![Terminal output of the 2026-12-17 evening test:50 rerun: all 50 scenarios PASS, ending 50/50 passed](docs/screenshots/test-50-terminal.png)
 
 *Screenshot captured 2026-12-17 from the real `npm run test:50` terminal
-output (rerun started 17:35 Lagos; rendered from the captured log).
-More captures in the [full report](docs/test-report-50.md#screenshots).
-Timings and fees vary slightly per run.*
+output of the earlier 50-scenario rerun (rendered from the captured log).
+The harness has since grown to 51 scenarios, so this capture still shows
+50 — dated history, not the latest run. More captures in the
+[full report](docs/test-report-50.md#screenshots).*
 
 ## Findings
 
 I documented everything I learned building this — brief assumptions that
 were wrong, measured costs (3 proofs per settlement transaction, ~0.008 XLM
 fee per proof against the then-0.01 XLM ticket; raised to 0.1 XLM on 2026-12-17), deployment traps, privacy limits
-and what I would do differently — as 98 numbered, evidence-linked findings:
+and what I would do differently — as 99 numbered, evidence-linked findings:
 [docs/findings.md](docs/findings.md).
 
 ## Honest limits

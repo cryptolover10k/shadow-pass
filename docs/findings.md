@@ -4,7 +4,7 @@
 
 I built ShadowPass for Stellar Hacks: Full Orbit: anonymous pay-per-request for AI agents and APIs on Stellar testnet. You deposit into a pool and get fixed-value tickets (Poseidon commitments in a Merkle tree); an API's `402` is paid with a Groth16 proof that you own an unspent ticket, plus a nullifier; the API verifies off-chain in milliseconds and settles proofs in batches on-chain. Live demo: https://shadowpass.govmind.xyz · pool [`CDP6VC5I…WUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME) (0.1 XLM/ticket since 2026-12-17; previous 0.01 XLM pool `CBTZOQ3X…3EY2` in the dated findings below) · testnet only, not audited, no real funds.
 
-This document collects **98 findings** from the build: what my brief got wrong, what the measurements actually said, where the design bent, and what I would do differently. Every number is measured and links to the phase report or transaction that backs it. Where something is unverified, it says so.
+This document collects **99 findings** from the build: what my brief got wrong, what the measurements actually said, where the design bent, and what I would do differently. Every number is measured and links to the phase report or transaction that backs it. Where something is unverified, it says so.
 
 ## Contents
 
@@ -164,6 +164,7 @@ This document collects **98 findings** from the build: what my brief got wrong, 
 96. **Consider MPP payment channels for merchant payout.** Batch settlement to a channel could cut per-batch on-chain cost further; it is a stretch item after the core submission path is safe.
 97. **Time the final redeploy against RPC retention.** Deposit events age out after ~7 days (finding 42), so a fresh pool deploy + seed shortly before judging (planned 2026-12-28) resets the sync window and gives judges a fresh anonymity set. Redeploying changes pool ID, merchant config, normal trail, screenshots and README numbers — all of which must move together.
 98. **Get an audit and verify Freighter before claiming either.** The contract and circuit are unaudited, and the Freighter path is implemented-not-verified (finding 53). Both claims wait for evidence.
+99. **A published leaf snapshot removes the retention deadline.** Findings 42/43/97 assumed a fresh pool deploy before judging because deposit events age out of RPC after ~7 days — the Dec 17 pool would have stopped syncing for new wallets around Dec 24, mid-judging. Instead, deposit leaves (public commitments) are now published at `/leaves/<poolId>.json`, refreshed daily by a GitHub Action (`npm run snapshot:leaves`, merging with the previous snapshot and gap-checking against contract stats), and the client root-verifies the snapshot against `latest_root`/`is_known_root` before trusting it, so a wrong snapshot can break sync but never fake a proof. Proven by scenario #51 (fresh wallet, events older than the snapshot ignored, production ask accepted) in the 51/51 rerun on 2026-12-17; the harness/report filenames keep "50" for link stability, counts inside are current.
 
 ## Timeline
 
@@ -176,6 +177,7 @@ This document collects **98 findings** from the build: what my brief got wrong, 
 | 2026-12-17 | Public deploy: GitHub repo, merchant on Render, web on Vercel at shadowpass.govmind.xyz; logged-out judge flow verified |
 | 2026-12-17 | Mock-data audit + 50-scenario test run (50/50, 16 generated wallets); verifier warm-up and other fixes pushed |
 | 2026-12-17 | This findings document |
+| 2026-12-17 | Leaf snapshot + daily refresh Action; harness grown to 51 scenarios, rerun 51/51 on the 0.1 XLM pool (scenario #51 = aged-out-window snapshot sync) |
 | Planned 2026-12-28 | Final fresh redeploy + seed, README/video finalisation |
 | 2026-12-29 21:00 Lagos | Stellar Hacks: Full Orbit deadline (internal submit-by 18:00 Lagos) |
 
@@ -186,6 +188,6 @@ This document collects **98 findings** from the build: what my brief got wrong, 
 - [SDK report](sdk-report.md) — x402 v2 deviations, tree sync/retention, crash-safety, testnet e2e
 - [Web report](web-report.md) — screens, wallet model, browser proving, design deviations, screenshots
 - [Deploy report](deploy-report.md) — Render/Vercel topology, seed handling, ephemeral caveats, rollback
-- [50-scenario test report](test-report-50.md) + [machine-readable results](test-50-results.json) — mock-data audit and all 50 scenarios
+- [51-scenario test report](test-report-50.md) + [machine-readable results](test-50-results.json) — mock-data audit and all 51 scenarios (filenames keep "50" for link stability)
 - [`deployments/testnet.json`](../deployments/testnet.json) — contract IDs, seed/e2e/normal-trail/production records
 - README — status, honest limits, test-report summary

@@ -1,5 +1,8 @@
 /**
- * ShadowPass 50-scenario test run (2026-12-17 request).
+ * ShadowPass scenario test run (2026-12-17 request; 51 scenarios since
+ * 2026-12-17 evening — scenario #51 covers leaf-snapshot tree sync. The
+ * file/script/report names keep "50" for link stability; counts inside are
+ * the real current counts).
  *
  * Generates fresh Stellar testnet wallets, buys real tickets from the live
  * pool, pays a LOCAL demo merchant (own generated merchant key, so production
@@ -13,7 +16,7 @@
  * Run: npm run test:50   (builds first)
  */
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Keypair } from "@stellar/stellar-sdk";
 import * as snarkjs from "snarkjs";
@@ -30,7 +33,7 @@ import {
   poseidon2,
   requestHash,
 } from "../packages/client/dist/index.js";
-import { FileTicketStore, KeypairSigner } from "../packages/client/dist/node.js";
+import { FileTicketStore, KeypairSigner, fileSnapshotLoader } from "../packages/client/dist/node.js";
 import { StellarPoolChain } from "../packages/server/dist/index.js";
 import { createMerchantApp } from "../apps/merchant-demo/dist/app.js";
 
@@ -95,7 +98,7 @@ async function friendbot(address) {
   throw new Error(`friendbot failed for ${short(address)}`);
 }
 
-async function makeWallet(label, { fund = true } = {}) {
+async function makeWallet(label, { fund = true, clientOpts = {} } = {}) {
   const keypair = Keypair.random();
   secretBook[label] = keypair.secret();
   walletsGenerated.push({ label, address: keypair.publicKey() });
@@ -109,6 +112,7 @@ async function makeWallet(label, { fund = true } = {}) {
     store: new FileTicketStore(join(LOCAL, `${label}-tickets.json`), POOL),
     prover: { wasm: WASM, zkey: ZKEY },
     signer,
+    ...clientOpts,
   });
   await client.init();
   return { label, keypair, signer, client, address: keypair.publicKey() };
@@ -753,6 +757,45 @@ await scenario(50, "Production smoke", "Production paid flow: generated wallet b
 });
 results[49].wallets = [W.J?.address, PROD_PAYTO].filter(Boolean);
 
+// --------------------------------------- F. leaf snapshot / aged-out RPC
+await scenario(51, "Tree sync (snapshot)", "Aged-out RPC window: fresh wallet syncs from leaf snapshot only, buys, pays production merchant", [], "snapshot leaves + events from snapshot ledger only; buy 3, production ask 200", async () => {
+  const snapPath = join(ROOT, "apps/web/public/leaves", `${POOL}.json`);
+  assert(existsSync(snapPath), "leaf snapshot missing — run npm run snapshot:leaves");
+  const snap = JSON.parse(readFileSync(snapPath, "utf8"));
+  assert(
+    snap.poolId === POOL && snap.leafCount === snap.leaves.length && snap.leafCount >= 240,
+    `snapshot shape wrong: pool=${snap.poolId} leafCount=${snap.leafCount}`,
+  );
+  // eventFloorLedger = snapshot ledger: the client refuses to fetch any
+  // deposit event older than the snapshot, simulating those events having
+  // aged out of RPC retention. Leaves before the snapshot can only come
+  // from the snapshot file; the root is still verified against the chain.
+  W.K = await makeWallet("wallet-k-snapshot", {
+    clientOpts: {
+      snapshotLoader: fileSnapshotLoader(snapPath, POOL),
+      eventFloorLedger: snap.ledger,
+    },
+  });
+  const buy = await W.K.client.buyTickets(3);
+  const tree = await W.K.client.syncTree();
+  const stats = await pool.stats();
+  const root = tree.root().toString(16).padStart(64, "0");
+  assert(
+    root === stats.latestRoot || (await pool.isKnownRoot(root)),
+    "snapshot-synced root is not the contract latest/known root",
+  );
+  const r = await ask(W.K, PROD_MERCHANT, "Snapshot sync check: what helps with anxiety at night?");
+  assert(r.response.status === 200 && r.receipt, `production ask status ${r.response.status}`);
+  return {
+    actual:
+      `snapshot ${snap.leafCount} leaves to ledger ${snap.ledger} (generated ${snap.generatedAt}); ` +
+      `events before that ledger ignored; bought 3, root verified, production ask 200, ` +
+      `proof ${r.receipt.proofHash.slice(0, 12)}…, prove ${r.receipt.proveMs}ms`,
+    txs: buy.depositTxs,
+  };
+});
+results[50].wallets = [W.K?.address, PROD_PAYTO].filter(Boolean);
+
 // ---------------------------------------------------------------- report
 for (const m of [M1, M2, M3, M4]) {
   m.pay.close();
@@ -792,7 +835,7 @@ const rows = results.map((r) => {
   return `| ${r.n} | ${r.name} | ${wal} | ${r.expected} | ${r.actual} | ${r.pass ? "✅" : "❌"} | ${(r.durationMs / 1000).toFixed(1)}s | ${tx} |`;
 });
 
-const report = `# ShadowPass — mock-data audit + 50-scenario test report
+const report = `# ShadowPass — mock-data audit + 51-scenario test report
 
 **Date:** ${summary.ranAt.slice(0, 10)} · **Result: ${passed}/${results.length} scenarios passed** ·
 ${walletsGenerated.length} fresh testnet wallets/merchants generated for this run ·
@@ -803,7 +846,13 @@ Reproduce: \`npm run test:50\` (builds, then runs \`scripts/test-50.mjs\`;
 secrets land in gitignored \`.local/test50/\`, report + machine-readable
 \`docs/test-50-results.json\` are rewritten). Payments run against a local
 demo merchant with its own generated key so production stats are only touched
-by the labelled production scenarios (#31, #32, #48, #50). Testnet only.
+by the labelled production scenarios (#31, #32, #48, #50, #51). Testnet only.
+
+> Scenario #51 (added 2026-12-17) covers leaf-snapshot tree sync: a fresh
+> wallet forced to ignore deposit events older than the published snapshot
+> (simulating RPC retention aging) buys tickets and pays the production
+> merchant. File/script names keep "50" for link stability; the counts in
+> this report are the real current counts.
 
 ## Mock-data audit (2026-12-17)
 
@@ -847,13 +896,36 @@ ${catRows.join("\n")}
 - Settlement fees observed (stroops): ${settleFees.join(", ") || "none recorded"}.
 - Wallets/merchants generated: ${walletsGenerated.map((w) => `${w.label} \`${short(w.address)}\``).join(", ")}.
 
-## The 50 scenarios
+## Screenshots
+
+Captured 2026-12-17 from the evening 50-scenario rerun (started 17:35
+Lagos, 50/50 at the time). The harness has since grown to 51 scenarios
+(#51, leaf-snapshot sync, added later on 2026-12-17), so these captures
+still show 50 — they are dated history, not the current run. The table
+below is this run's data.
+
+![Terminal output of the 2026-12-17 test:50 rerun showing all 50 scenarios PASS](screenshots/test-50-terminal.png)
+
+*Real terminal output of \`npm run test:50\` on 2026-12-17, rendered from
+the captured log file.*
+
+![README test-report section with category table and measured timings](screenshots/test-50-readme.png)
+
+*The README "Test report" section as of 2026-12-17, rendered locally from
+README.md for capture.*
+
+![Test report summary and scenarios 1-20 table with pass marks and tx links](screenshots/test-50-report-table.png)
+
+*Excerpt of the 2026-12-17 report (summary + scenarios 1–20), rendered
+locally for capture; the full table for this run is below.*
+
+## The 51 scenarios
 
 | # | Scenario | Wallet(s) | Expected | Actual | Pass | Time | Tx |
 |---|---|---|---|---|---|---|---|
 ${rows.join("\n")}
 
-Existing suites are run separately and are not part of the 50:
+Existing suites are run separately and are not part of the 51:
 \`npm test\` (root unit/integration), \`npm run test -w @shadowpass/web\`,
 and the pool contract's cargo tests.
 `;
