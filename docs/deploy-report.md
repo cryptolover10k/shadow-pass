@@ -312,10 +312,48 @@ Implications and exact fixes:
   testnet-only, rate limits possible under load; boot retries, UI surfaces
   failures.
 - **RPC event retention** (~7 days): fresh browsers sync the Merkle tree
-  from deposit events; if judging happens >7 days after the last seed,
-  tree sync can fail loudly. Fresh redeploy+seed before judging (already
-  planned Dec 28) resets the window.
+  from the published leaf snapshot (refreshed daily, root-verified
+  client-side) plus newer deposit events, so sync survives the early
+  deposits ageing out of RPC. If the daily snapshot job stopped for over
+  a week, new wallets could not sync until it resumed.
 - **Freighter** still implemented-not-verified against the real extension;
   Francis click-through needed before claiming it.
-- Denomination remains 0.01 XLM; USDC/0.1 XLM decision still open for
-  the final redeploy.
+- Denomination is 0.1 XLM since 2026-12-17 (pool `CDP6VC5I…WUABME`);
+  the previous 0.01 XLM pool is recorded under `previousPools`.
+
+## TTL extension + Dec 28 housekeeping (FIX 6)
+
+**TTL extension — done early, 2026-12-17.** Measured via Soroban RPC
+`getLedgerEntries` at ledger 6,301,610 (2026-12-17 18:21 UTC): current
+pool instance/wasm and previous pool instance expired ~2027-01-16
+(~30 days); the spike contract instance/wasm expired ~2026-12-23
+(~5.9 days) — before the submission deadline, which would have broken
+the linked spike evidence. All five entries (current pool instance,
+previous pool instance, spike instance, pool wasm `8547977a…`, spike
+wasm `3559c49b…`) were extended by 1,555,200 ledgers (~90 days) and now
+live until ledger ~7,856,815–7,856,819, expiry ~2027-03-17 at
+5 s/ledger — comfortably past judging. The stellar CLI (30.1.0, at
+`~/.local/bin/stellar`) could not connect through this machine's egress
+proxy (`client error (Connect)`, the known quirk in findings #69), so
+the identical `ExtendFootprintTTL` operation was submitted via
+`@stellar/stellar-sdk`, signed by the pool deployer account; the five
+transaction hashes are recorded in `deployments/testnet.json`
+(`ttlExtensions`). Re-check TTLs if judging slips past February 2027.
+
+**Dec 28 checklist (not done yet — do on 2026-12-28):**
+
+- [ ] Leaf snapshot fresh: confirm the daily snapshot Action ran and
+      `/leaves/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME.json`
+      covers a recent ledger; run `npm run snapshot:leaves` manually if stale.
+- [ ] Cold incognito visit (logged out, no Freighter): create demo
+      wallet → buy tickets → ask a question → settle; confirm the
+      merchant answers without a cold-start stall (keep-alive runs from
+      2026-12-26) and the pool count renders server-side.
+- [ ] Final scenario rerun against production: `npm run test:50`
+      (51 scenarios; filenames keep "50" for link stability), then
+      update README numbers and the dated screenshots from the new run.
+- [ ] Demo video recorded and linked from the README top section
+      (script: docs/demo-video-script.md).
+- [ ] DoraHacks submission under team name **GovMind** (consistent with
+      README, site footer and govmind.xyz), submitted by 18:00 Lagos on
+      2026-12-29 (deadline 20:00 UTC).

@@ -238,5 +238,19 @@
    }
   ],
   "ranAt": "2026-12-17T18:06:06.406Z"
+ },
+ "ttlExtensions": {
+  "note": "ExtendFootprintTTL (+1,555,200 ledgers, ~90 days) for the current pool, previous pool and spike contract instances plus both wasm code entries, run 2026-12-17 ahead of judging (FIX 6, done early). Before: pools expired ~2027-01-16, spike ~2026-12-23. After: all live until ledger ~7,856,815-7,856,819, expiry ~2027-03-17 at 5s/ledger. The stellar CLI (30.1.0) could not connect through this machine's egress proxy, so the identical ExtendFootprintTTL operation was submitted via @stellar/stellar-sdk signed by the pool deployer account. Testnet only.",
+  "extendedAt": "2026-12-17T18:22Z",
+  "extendToLedgers": 1555200,
+  "txs": {
+   "currentPoolInstance": "a62010a85c8ca6906c45e3e9276ded0883d546c6598629c7b46c212b74920d14",
+   "previousPoolInstance": "450bb62ce58e0a7ab6fdd29f2350599fb2d2003779bae1aae4d8dff39416c299",
+   "spikeInstance": "9aaede40ab997e850957fd616d5cc2d947d20f4e6ae3235106bb3d0391b91f0a",
+   "poolWasm8547977a": "7859ff8d83e6479e005158172158fa3d8258eb564f76083fdf33f3b4853f3149",
+   "spikeWasm3559c49b": "b52fed888e70c96c765bf64b4cd8f9e3079f9e26bd704b33a0f0040ede0f6382"
+  },
+  "liveUntilLedgerSeq": "~7856815-7856819",
+  "expiryApprox": "2027-03-17"
  }
 }
