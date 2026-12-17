@@ -14,6 +14,7 @@ import {
 } from "@/lib/config";
 import { formatCount, shortAddress, shortHash, stroopsToXlm, timeAgo } from "@/lib/format";
 import { settleNow, useMerchant } from "@/lib/merchant";
+import { SETTLEMENT_FEE_MEASURED } from "@/lib/deployments";
 
 export default function MerchantPage() {
   const { stats, batches, error, waking, refresh } = useMerchant(5000, true);
@@ -153,6 +154,21 @@ export default function MerchantPage() {
                 </tbody>
               </table>
             </div>
+          )}
+          {SETTLEMENT_FEE_MEASURED && (
+            <p className="faint" style={{ fontSize: 13 }}>
+              Settlement economics, measured: network fee ≈
+              {(SETTLEMENT_FEE_MEASURED.perProofStroops / 10_000_000).toFixed(4)} XLM
+              per proof in a batch of {SETTLEMENT_FEE_MEASURED.batchCount} (≈
+              {SETTLEMENT_FEE_MEASURED.pctOfTicket.toFixed(1)}% of a{" "}
+              {stroopsToXlm(SETTLEMENT_FEE_MEASURED.denominationStroops)} XLM
+              ticket; batch fee {stroopsToXlm(SETTLEMENT_FEE_MEASURED.batchFeeStroops)}{" "}
+              XLM, measured {SETTLEMENT_FEE_MEASURED.at.slice(0, 10)} in{" "}
+              <a href={explorerTx(SETTLEMENT_FEE_MEASURED.tx)} target="_blank" rel="noreferrer">
+                this settlement transaction
+              </a>
+              ). The merchant pays the fee and keeps the ticket value minus it.
+            </p>
           )}
           {stats && (
             <p className="faint" style={{ fontSize: 13, marginBottom: 0 }}>

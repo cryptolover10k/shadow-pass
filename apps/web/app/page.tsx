@@ -4,8 +4,15 @@ import { PoolCount } from "@/components/PoolCount";
 import { GITHUB_URL, POOL_ID, TICKET_PRICE_LABEL, explorerContract, explorerTx } from "@/lib/config";
 import { CURRENT_POOL_EVIDENCE } from "@/lib/deployments";
 import { shortHash } from "@/lib/format";
+import { fetchUnspentTicketsServer } from "@/lib/server-pool";
 
-export default function LandingPage() {
+// ISR: the pool count is rendered server-side from contract stats and
+// revalidated at most every 60s, so it is in the HTML (never blank,
+// works with JavaScript off); the client then refreshes it live.
+export const revalidate = 60;
+
+export default async function LandingPage() {
+  const initialPoolCount = await fetchUnspentTicketsServer();
   return (
     <div className="landing">
       <header className="landing-nav">
@@ -45,7 +52,7 @@ export default function LandingPage() {
         <p style={{ marginTop: 22 }}>
           <span className="pill">Stellar testnet · {TICKET_PRICE_LABEL} per ticket</span>{" "}
           <span className="pill pill-violet">
-            <PoolCount /> unspent tickets in the pool right now
+            <PoolCount initial={initialPoolCount} /> unspent tickets in the pool right now
           </span>
         </p>
       </section>
@@ -222,7 +229,7 @@ app.post("/ask", pay, handler);`}</pre>
           <div className="kv">
             <span className="k">Unspent tickets in pool</span>
             <span className="v">
-              <PoolCount /> (live from contract stats)
+              <PoolCount initial={initialPoolCount} /> (contract stats, refreshed live in your browser)
             </span>
           </div>
         </div>
@@ -241,6 +248,7 @@ app.post("/ask", pay, handler);`}</pre>
             ["Fixed denominations", "Every ticket is the same size (0.1 XLM here). Mixed amounts would leak which deposit a spend came from."],
             ["Settlement race", "Until a batch settles, a ticket shown to two APIs at once pays only the first to settle. Acceptable for 0.1 XLM tickets; merchants settle often."],
             ["Network privacy", "ShadowPass hides who paid, not your IP address. Use Tor or a VPN for that."],
+            ["Root history", "The pool remembers the last 64 Merkle roots. A proof queued through 64 more deposit transactions after it was made can no longer settle (UnknownRoot) — merchants settle in seconds, so this only bites under extreme deposit load. Production would keep a larger history (256–1024) or settle faster under load."],
             ["Trusted setup", "Groth16 needs one. Phase 1 is the public Hermez Powers of Tau; phase 2 is one contribution by me for this hackathon. Production needs a proper ceremony."],
             ["Not audited", "Testnet only, no real funds. The demo API's answers are canned, not medical advice."],
           ].map(([title, body]) => (

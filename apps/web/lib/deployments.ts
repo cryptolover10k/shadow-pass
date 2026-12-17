@@ -28,6 +28,7 @@ export interface CurrentPoolEvidence {
   settlementAt: string;
   settlementCount: number;
   settlementAmountStroops: string;
+  settlementFeeStroops?: string;
   ranAt: string;
 }
 
@@ -62,3 +63,28 @@ export const CURRENT_POOL_EVIDENCE = d.currentPoolEvidence ?? null;
 /** Previous (0.01 XLM) pool's recorded SDK run — history only. */
 export const HISTORY_SDK_E2E = d.history?.sdkE2e ?? d.sdkE2e ?? null;
 export const NORMAL_TRAIL = d.normalTrail ?? null;
+
+/**
+ * Measured settlement economics, derived from the recorded current-pool
+ * evidence batch above (real fee paid on testnet, dated) — shown on the
+ * Merchant screen so the per-proof network fee is a measured number
+ * with a source, not a claim. Null if the evidence has no fee recorded.
+ */
+export const SETTLEMENT_FEE_MEASURED =
+  CURRENT_POOL_EVIDENCE?.settlementFeeStroops && CURRENT_POOL_EVIDENCE.settlementCount > 0
+    ? {
+        batchCount: CURRENT_POOL_EVIDENCE.settlementCount,
+        batchFeeStroops: BigInt(CURRENT_POOL_EVIDENCE.settlementFeeStroops),
+        perProofStroops:
+          Number(CURRENT_POOL_EVIDENCE.settlementFeeStroops) /
+          CURRENT_POOL_EVIDENCE.settlementCount,
+        pctOfTicket:
+          (Number(CURRENT_POOL_EVIDENCE.settlementFeeStroops) /
+            CURRENT_POOL_EVIDENCE.settlementCount /
+            Number(CURRENT_POOL_EVIDENCE.denominationStroops)) *
+          100,
+        denominationStroops: BigInt(CURRENT_POOL_EVIDENCE.denominationStroops),
+        tx: CURRENT_POOL_EVIDENCE.settlementTx,
+        at: CURRENT_POOL_EVIDENCE.settlementAt,
+      }
+    : null;

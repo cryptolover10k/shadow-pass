@@ -167,7 +167,7 @@ The harness has since grown to 51 scenarios, so this capture still shows
 I documented everything I learned building this — brief assumptions that
 were wrong, measured costs (3 proofs per settlement transaction, ~0.008 XLM
 fee per proof against the then-0.01 XLM ticket; raised to 0.1 XLM on 2026-12-17), deployment traps, privacy limits
-and what I would do differently — as 99 numbered, evidence-linked findings:
+and what I would do differently — as 100 numbered, evidence-linked findings:
 [docs/findings.md](docs/findings.md).
 
 ## Honest limits
@@ -177,6 +177,7 @@ and what I would do differently — as 99 numbered, evidence-linked findings:
 - **Fixed denominations** are required; mixed amounts would leak.
 - **Settlement race:** a ticket shown to two merchants before settlement pays only the first to settle. Acceptable for 0.1 XLM tickets.
 - **Demo merchant restart window:** the merchant settles at 3 waiting proofs or every 60s, reserves restored nullifiers on boot and settles restored proofs before serving new paid requests. But on Render's free tier its queue file is in ephemeral `/tmp` and is wiped on restart/redeploy, so proofs served in the ~60s before a wipe can be lost (merchant unpaid; that ticket could in principle be served twice, paid once). A keep-alive ping keeps it awake from 2026-12-26 through judging; a paid Render plan + disk would remove the window — documented in [docs/deploy-report.md](docs/deploy-report.md), not hidden.
+- **Root history:** the pool remembers only the last 64 Merkle roots (`ROOTS_HISTORY = 64`, one root pushed per deposit transaction). A proof whose root has been pushed out by 64 later deposit transactions can no longer settle (`UnknownRoot`) — the merchant served the request and never gets paid for that ticket. On testnet merchants settle within seconds, so this needs extreme deposit load to bite; production would keep a larger history (256–1024 roots) and/or settle faster under load. Documented, not changed, for this submission.
 - **Network privacy:** ShadowPass hides who *paid*, not your IP address (use Tor or a VPN for that).
 - **The trusted setup** was done by me for the hackathon; production needs a proper ceremony.
 - **RPC event retention:** deposit events age out of Soroban RPC after ~7 days; cold tree sync then depends on the published leaf snapshot (refreshed daily, root-verified client-side). If the daily snapshot job stopped for over a week, new wallets could not sync until it resumed — existing wallets with a leaf cache would be unaffected.
