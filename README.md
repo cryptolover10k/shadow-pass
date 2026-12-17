@@ -63,6 +63,33 @@ window) — steps and caveats in [docs/deploy-report.md](docs/deploy-report.md).
 
 Groth16 needs a trusted setup. Phase 1 is the public Hermez Powers of Tau (`powersOfTau28_hez_final_14.ptau`, 54 contributions + beacon; blake2b verified against the snarkjs README and `powersoftau verify` passed). Phase 2 is one contribution by me for this hackathon, disclosed in `circuits/artifacts/setup.json`; production would need a proper multi-party ceremony. (The Phase 1 spike used a locally generated setup, since replaced.)
 
+## Test report (2026-12-17)
+
+I removed all mock/sample data (audit table in the full report: recorded
+transactions are now labelled with dates, fallback values and a seeded
+screenshot are gone, empty/offline states are honest) and ran 50 scenarios
+with 16 freshly generated testnet wallets/merchants against the live pool —
+**50/50 passed**. Full detail with wallet addresses and tx links:
+[docs/test-report-50.md](docs/test-report-50.md)
+(machine-readable: [docs/test-50-results.json](docs/test-50-results.json)).
+
+| Category | Passed |
+|---|---|
+| Wallet & tickets (buy 1/10/32/33/100, backup, sync, insufficient funds) | 12/12 |
+| Payments (402 shape, replay/tamper/wrong-merchant/unknown-root rejection, legacy header, concurrency, CORS, auto-settle) | 20/20 |
+| Settlement & chain (batches of 1/2/3, double-settle, atomic bad batch, root/nullifier reads) | 8/8 |
+| Crypto & vectors (Poseidon/merchant/request hash vectors, warm-up timing, tampered proof) | 5/5 |
+| Production smoke (5 routes, circuit assets, OG/favicon, paid production flow) | 5/5 |
+
+Measured in that run: proving min 2,098ms / median 2,405ms / max 7,133ms
+(n=33, depth 20); merchant proof verification 27–78ms after boot warm-up
+(the first production check before warm-up took 4,994ms cold; fresh-process
+dummy verify measured 774ms cold vs 16ms warm); settlement fees 93,552
+stroops (batch of 1) to 256,991 stroops (batch of 3). Existing suites,
+separately: `npm test` 28/28, web tests 4/4, pool cargo tests 17/17.
+Rerun the 50 with `npm run test:50` (generates fresh wallets, ~5 minutes,
+testnet only).
+
 ## Honest limits
 
 - **Anonymity set:** privacy is only as strong as the number of unspent tickets in the pool. On testnet I seed many deposits; I say so.

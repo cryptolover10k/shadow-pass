@@ -26,7 +26,8 @@
     "web:dev": "tsc -b packages/client --force && npm run dev -w @shadowpass/web",
     "web:build": "tsc -b packages/client --force && npm run build -w @shadowpass/web",
     "web:start": "npm run start -w @shadowpass/web",
-    "normal-trail": "node scripts/normal-trail.mjs"
+    "normal-trail": "node scripts/normal-trail.mjs",
+    "test:50": "npm run build && node scripts/test-50.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",
