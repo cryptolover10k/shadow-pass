@@ -1,132 +1,139 @@
 {
- "network": "testnet",
- "protocolVersion": 30,
- "spikeVerify": {
-  "contractId": "CD4WSWDDCZUT63236YOALTAJDPF22GVECVZCI6K6OQ3DB6VYPI5WXDRR",
-  "wasmHash": "3559c49bdc9e7f7c48a326cad45129c9a6ce6801e933aed589390e15c50a8342",
-  "deployer": "GAMU3RKRYQIKXCX5OPGI3FZ7FISG3APCIPFX4BO6AJQJODES4TWN3YNW",
-  "uploadTx": "c282cba44a271762b16b3ec1aca0af70d274f7752aa62d046094125cc244fa6c",
-  "deployTx": "f4406ca552caf612bd4516237560ba2860926100e48828ec38b1156cbe35cad2",
-  "verifyTx": "0be1422583c550b81002083da8b5ed7ff4b2d79682e374396088c603abb31348"
- },
- "pool": {
-  "contractId": "CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2",
-  "wasmHash": "8547977a6980ea2fdd5c6f1049593a9e1e2a5fc6b968d8075ef56e357780c86f",
-  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-  "tokenSymbol": "XLM (native SAC, testnet)",
-  "denomination": "100000",
-  "denominationNote": "100000 stroops = 0.01 XLM per ticket",
-  "depth": 20,
-  "admin": "GATWTPJ56CUHVA2WLBY2PN5GUQWZ3AVBYRC5NXZ3FFGWCFQ7JX4ODDU6",
-  "uploadTx": "3415088f0947a4e0b3ef028f814e37f4541827d65d263da8dbe52bfb9d624aec",
-  "deployTx": "198d31175dfd0d5011d81ed8adb42afc05f97fe995cb8a0aa011a485fc0f378d",
-  "deployedAt": "2026-12-16T16:34:15.109Z"
- },
- "seed": {
-  "accounts": 12,
-  "ticketsPerAccount": 20,
-  "tickets": 240,
-  "txHashes": [
-   "1834e133f25246897053187f3ad942b11813bea2bbe2bb295fc17a194756eedf",
-   "e802046b45fcc15a0812b7a0a4db066e782648ef0b2561ce7de2b042cdb2ab02",
-   "f896cb5ee038ccee4c2a6775fc06e92164f922c4d6665ffad3aaf7d836ab49ff",
-   "d230b9de9e720350e60ae7905181c4110b10ddfefc9e18314fbd2d70c87c2421",
-   "3eb583df705163b8024a46ddb5b589e3a3eec48c8be0d2cf79cb5ddf60fb7a0c",
-   "1675f46724b4f0beeb6f8a79f03fdc370dca91caa6b6e96ee77364f2c8dfb613",
-   "a8bd77a00dd65d2690cd6baeee2f4efb69fd1e4726f9fc0233be33435a8af30f",
-   "d4dad5346ca037f69e482043f4c0832062cc071229f99fa1fb4499f74a4b8c1b",
-   "e9bc41e53a8a75cdbd593c96339e6707ae2992d4b7310578e59f6cdd020aa1e4",
-   "29c52d08d54e181dbd7d58436e717d72e430113d678acc39469a1b26977205ea",
-   "dd557071e365e84be31052ec4fa94e05c5e6e737fac30e871eefc3d4bf690c4b",
-   "d21be5523ae92934168e1ed853bf83803a8f60341e65a2fcc85da308d2799a42"
-  ],
-  "note": "Seed ticket secrets discarded after deposit; seed tickets are unspendable by design.",
-  "seededAt": "2026-12-16T16:36:24.784Z"
- },
- "e2e": {
-  "user": "GCZCUQUWJWMCWAHEGQPVNPB423TM26QF4AOBVGAPKCMTD677MII36X6N",
-  "merchant": "GDWRTZPUOYQDVAFPN2UB4HAXFSKN6CIOF6GX4OBA2RG5JYE64CKXOW4O",
-  "depositTickets": 100,
-  "depositTxs": [
-   "9fdb0673a782a19eec67bab6c7d11c99963571f9e23b186b28b5fed62624a5e8",
-   "0becc95268ff9c51b2c145f6960af03f5441f41c6c335e3eb5594f6b80014b1c",
-   "95afa02e302092e7a959194c74502d4629179b86af4624508f5feb0c2c17651d",
-   "88cfcd9663829ca2cfb9d94a41baf8fb8ef4dce0e56ae3d6f18dc881fc3290de"
-  ],
-  "depositFeeStroopsTotal": "469591",
-  "depositInstructionsMax": 63881434,
-  "redeem1Tx": "0636d0e9410cedc1989c2dd41980384f31c79e421ad5141b0a07e965faad494f",
-  "redeem1FeeStroops": "87179",
-  "redeem1Instructions": 36962580,
-  "redeem1ProveMs": 2782,
-  "doubleSpendSimulationError": "HostError: Error(Contract, #12)",
-  "redeem3Tx": "dd66db7ede2e089e80525ddab3356c728c5bb519f5406f498423c28ef41d8734",
-  "redeem3FeeStroops": "239591",
-  "redeem3Instructions": 101651118,
-  "merchantBalanceBeforeStroops": "99999268462",
-  "merchantBalanceAfterRedeem1Stroops": "99999281283",
-  "merchantBalanceAfterRedeem3Stroops": "99999341692",
-  "statsAfter": {
-   "totalDeposits": 340,
-   "totalRedeemed": 4
+  "network": "testnet",
+  "protocolVersion": 30,
+  "spikeVerify": {
+    "contractId": "CD4WSWDDCZUT63236YOALTAJDPF22GVECVZCI6K6OQ3DB6VYPI5WXDRR",
+    "wasmHash": "3559c49bdc9e7f7c48a326cad45129c9a6ce6801e933aed589390e15c50a8342",
+    "deployer": "GAMU3RKRYQIKXCX5OPGI3FZ7FISG3APCIPFX4BO6AJQJODES4TWN3YNW",
+    "uploadTx": "c282cba44a271762b16b3ec1aca0af70d274f7752aa62d046094125cc244fa6c",
+    "deployTx": "f4406ca552caf612bd4516237560ba2860926100e48828ec38b1156cbe35cad2",
+    "verifyTx": "0be1422583c550b81002083da8b5ed7ff4b2d79682e374396088c603abb31348"
   },
-  "ranAt": "2026-12-16T16:37:15.603Z"
- },
- "sdkE2e": {
-  "merchant": "GB2BG4QTZKHDEW6IWMGCC5DY3W57XAQCKO4WACNVHIB55XNEFBLZ56GS",
-  "agent": "GBPUDIONYXXNPNKPI3ASSSTXQWGR2V7TI24XOAUU5R6CAOO7VODTXUJB",
-  "note": "Demo merchant/agent keypairs and agent tickets live only in gitignored .local/ (mode 600).",
-  "depositTickets": 10,
-  "depositTx": "80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a",
-  "depositFeeStroops": "103112",
-  "paidRequests": 6,
-  "proveMs": [
-   2900,
-   2465,
-   2637,
-   2957,
-   2345,
-   2519
-  ],
-  "lastVerifyMs": 10,
-  "replayRejected": "HTTP 402 nullifier_reused (reusedBlocked=1)",
-  "settleBatchTxs": [
-   "fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4",
-   "3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a"
-  ],
-  "settleFeeStroopsPerBatch": "240088",
-  "merchantBalanceBeforeStroops": "100000000000",
-  "merchantBalanceAfterStroops": "100000119824",
-  "poolStatsAfter": {
-   "totalDeposits": 350,
-   "totalRedeemed": 10
+  "pool": {
+    "contractId": "CBTZOQ3XMT7UDDPYFWVE6KVT2M2RQPSCY5TA5677UPPA5ON3HVAS3EY2",
+    "wasmHash": "8547977a6980ea2fdd5c6f1049593a9e1e2a5fc6b968d8075ef56e357780c86f",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "tokenSymbol": "XLM (native SAC, testnet)",
+    "denomination": "100000",
+    "denominationNote": "100000 stroops = 0.01 XLM per ticket",
+    "depth": 20,
+    "admin": "GATWTPJ56CUHVA2WLBY2PN5GUQWZ3AVBYRC5NXZ3FFGWCFQ7JX4ODDU6",
+    "uploadTx": "3415088f0947a4e0b3ef028f814e37f4541827d65d263da8dbe52bfb9d624aec",
+    "deployTx": "198d31175dfd0d5011d81ed8adb42afc05f97fe995cb8a0aa011a485fc0f378d",
+    "deployedAt": "2026-12-16T16:34:15.109Z"
   },
-  "ranAt": "2026-12-16T16:51:33Z"
- },
- "normalTrail": {
-  "from": "GCEM2QLOBVEDIGCOO4FVKTKD4KD4FYKHQC3JVLFP7ABBWNYFCFCH7H5B",
-  "to": "GB2BG4QTZKHDEW6IWMGCC5DY3W57XAQCKO4WACNVHIB55XNEFBLZ56GS",
-  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
-  "amountStroops": "100000",
-  "amountNote": "0.01 XLM per payment, same as one ShadowPass ticket",
-  "note": "Three real direct SAC transfer payments from one demo wallet to the demo merchant, made for the What-the-chain-sees contrast column. The standard x402 exact scheme on Stellar settles as a public transfer from the payer wallet; these are direct payments of the same amount, not x402 facilitator transactions, and the UI says so.",
-  "txs": [
-   {
-    "hash": "0a6e367d9dd4ad56dec71182ed286fbd8db54a182dea9aba595262b9952d7bf6",
-    "ledger": 6284727,
-    "at": "2026-12-16T18:54:48.897Z"
-   },
-   {
-    "hash": "db2e2153d4a6a81a556c641e7203dbabbb1a4f7fd7f7f99307fb068f20677aed",
-    "ledger": 6284728,
-    "at": "2026-12-16T18:54:54.476Z"
-   },
-   {
-    "hash": "d0e6e82044d8af7eaf6804a18e0b28f0be0ce38f8618a51db616b841bf788a84",
-    "ledger": 6284729,
-    "at": "2026-12-16T18:54:58.992Z"
-   }
-  ],
-  "ranAt": "2026-12-16T18:54:58.992Z"
- }
+  "seed": {
+    "accounts": 12,
+    "ticketsPerAccount": 20,
+    "tickets": 240,
+    "txHashes": [
+      "1834e133f25246897053187f3ad942b11813bea2bbe2bb295fc17a194756eedf",
+      "e802046b45fcc15a0812b7a0a4db066e782648ef0b2561ce7de2b042cdb2ab02",
+      "f896cb5ee038ccee4c2a6775fc06e92164f922c4d6665ffad3aaf7d836ab49ff",
+      "d230b9de9e720350e60ae7905181c4110b10ddfefc9e18314fbd2d70c87c2421",
+      "3eb583df705163b8024a46ddb5b589e3a3eec48c8be0d2cf79cb5ddf60fb7a0c",
+      "1675f46724b4f0beeb6f8a79f03fdc370dca91caa6b6e96ee77364f2c8dfb613",
+      "a8bd77a00dd65d2690cd6baeee2f4efb69fd1e4726f9fc0233be33435a8af30f",
+      "d4dad5346ca037f69e482043f4c0832062cc071229f99fa1fb4499f74a4b8c1b",
+      "e9bc41e53a8a75cdbd593c96339e6707ae2992d4b7310578e59f6cdd020aa1e4",
+      "29c52d08d54e181dbd7d58436e717d72e430113d678acc39469a1b26977205ea",
+      "dd557071e365e84be31052ec4fa94e05c5e6e737fac30e871eefc3d4bf690c4b",
+      "d21be5523ae92934168e1ed853bf83803a8f60341e65a2fcc85da308d2799a42"
+    ],
+    "note": "Seed ticket secrets discarded after deposit; seed tickets are unspendable by design.",
+    "seededAt": "2026-12-16T16:36:24.784Z"
+  },
+  "e2e": {
+    "user": "GCZCUQUWJWMCWAHEGQPVNPB423TM26QF4AOBVGAPKCMTD677MII36X6N",
+    "merchant": "GDWRTZPUOYQDVAFPN2UB4HAXFSKN6CIOF6GX4OBA2RG5JYE64CKXOW4O",
+    "depositTickets": 100,
+    "depositTxs": [
+      "9fdb0673a782a19eec67bab6c7d11c99963571f9e23b186b28b5fed62624a5e8",
+      "0becc95268ff9c51b2c145f6960af03f5441f41c6c335e3eb5594f6b80014b1c",
+      "95afa02e302092e7a959194c74502d4629179b86af4624508f5feb0c2c17651d",
+      "88cfcd9663829ca2cfb9d94a41baf8fb8ef4dce0e56ae3d6f18dc881fc3290de"
+    ],
+    "depositFeeStroopsTotal": "469591",
+    "depositInstructionsMax": 63881434,
+    "redeem1Tx": "0636d0e9410cedc1989c2dd41980384f31c79e421ad5141b0a07e965faad494f",
+    "redeem1FeeStroops": "87179",
+    "redeem1Instructions": 36962580,
+    "redeem1ProveMs": 2782,
+    "doubleSpendSimulationError": "HostError: Error(Contract, #12)",
+    "redeem3Tx": "dd66db7ede2e089e80525ddab3356c728c5bb519f5406f498423c28ef41d8734",
+    "redeem3FeeStroops": "239591",
+    "redeem3Instructions": 101651118,
+    "merchantBalanceBeforeStroops": "99999268462",
+    "merchantBalanceAfterRedeem1Stroops": "99999281283",
+    "merchantBalanceAfterRedeem3Stroops": "99999341692",
+    "statsAfter": {
+      "totalDeposits": 340,
+      "totalRedeemed": 4
+    },
+    "ranAt": "2026-12-16T16:37:15.603Z"
+  },
+  "sdkE2e": {
+    "merchant": "GB2BG4QTZKHDEW6IWMGCC5DY3W57XAQCKO4WACNVHIB55XNEFBLZ56GS",
+    "agent": "GBPUDIONYXXNPNKPI3ASSSTXQWGR2V7TI24XOAUU5R6CAOO7VODTXUJB",
+    "note": "Demo merchant/agent keypairs and agent tickets live only in gitignored .local/ (mode 600).",
+    "depositTickets": 10,
+    "depositTx": "80e1e93e32e230d58099583e14b921d2f5e644a11aaed7fb42ef500a41be277a",
+    "depositFeeStroops": "103112",
+    "paidRequests": 6,
+    "proveMs": [
+      2900,
+      2465,
+      2637,
+      2957,
+      2345,
+      2519
+    ],
+    "lastVerifyMs": 10,
+    "replayRejected": "HTTP 402 nullifier_reused (reusedBlocked=1)",
+    "settleBatchTxs": [
+      "fb0fda079e93cac45418e029bdfd3d79fb600b0aa074c72ee1b895f8754508e4",
+      "3087a018a801a24377fa14e41b612e618da69b1d7328685dc0917882eb425b1a"
+    ],
+    "settleFeeStroopsPerBatch": "240088",
+    "merchantBalanceBeforeStroops": "100000000000",
+    "merchantBalanceAfterStroops": "100000119824",
+    "poolStatsAfter": {
+      "totalDeposits": 350,
+      "totalRedeemed": 10
+    },
+    "ranAt": "2026-12-16T16:51:33Z"
+  },
+  "normalTrail": {
+    "from": "GCEM2QLOBVEDIGCOO4FVKTKD4KD4FYKHQC3JVLFP7ABBWNYFCFCH7H5B",
+    "to": "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "amountStroops": "100000",
+    "amountNote": "0.01 XLM per payment, same as one ShadowPass ticket",
+    "note": "Three real direct SAC transfer payments from one demo wallet to the demo merchant, made for the What-the-chain-sees contrast column. The standard x402 exact scheme on Stellar settles as a public transfer from the payer wallet; these are direct payments of the same amount, not x402 facilitator transactions, and the UI says so.",
+    "txs": [
+      {
+        "hash": "f9a1781d851e090eaa0c7573ae95d1ed2eb2348a35196de323786773ef216073",
+        "ledger": 6293478,
+        "at": "2026-12-17T07:04:04.091Z"
+      },
+      {
+        "hash": "e09ad373089f78ab2c5d0be2efa8128c8a2fa59a22c0f449ae141d6d2f21257a",
+        "ledger": 6293479,
+        "at": "2026-12-17T07:04:09.582Z"
+      },
+      {
+        "hash": "ae21cdb6c7e10441594b4b47b257f1c505dbea4bc46ead879135412daec1bb92",
+        "ledger": 6293480,
+        "at": "2026-12-17T07:04:14.019Z"
+      }
+    ],
+    "ranAt": "2026-12-17T07:04:14.019Z"
+  },
+  "production": {
+    "web": "https://shadowpass.govmind.xyz",
+    "merchantApi": "https://shadowpass-merchant.onrender.com",
+    "merchantAddress": "GCUJWB2B5SO63STGZ4LSF62VBTHAYVFL3PLNG2MT3OUZJDKEXYJPCDTF",
+    "github": "https://github.com/cryptolover10k/shadow-pass",
+    "deployedAt": "2026-12-17"
+  }
 }

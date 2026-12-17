@@ -2,7 +2,7 @@
 
 **Pay for any API. Leave no trail.** Anonymous pay-per-request for AI agents and APIs on Stellar testnet: prepaid zero-knowledge tickets, a custom x402 `shadow-pass` scheme, and batched on-chain settlement. I built this for Stellar Hacks: Full Orbit (team GovMind).
 
-> Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Web app built and verified locally (Phase 4); deploy prep done (Render blueprint + Vercel config, see [docs/deploy-report.md](docs/deploy-report.md)), public deploy approved by Francis 2026-12-17 and in progress. Testnet only, not audited, no real funds.
+> Status: pool contract live on Stellar testnet with seeded anonymity set; client/server SDKs, demo merchant and CLI agent built and proven end to end on testnet (deposit → 3 paid questions → replay rejected → batch settlement). Live demo: https://shadowpass.govmind.xyz (web on Vercel, demo merchant API on Render at https://shadowpass-merchant.onrender.com). See [docs/deploy-report.md](docs/deploy-report.md). Testnet only, not audited, no real funds.
 
 ## Pool on testnet
 
