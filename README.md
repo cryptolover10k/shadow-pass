@@ -164,7 +164,7 @@ linked reports. Timings and fees vary slightly per run.
 | Deposit | up to **32 tickets/tx** (Poseidon insert cost); clients chunk larger buys automatically |
 | Scenario harness | **51/51 passed**, 17 freshly generated wallets/merchants, latest rerun 2026-12-17 ([report](docs/test-report-50.md)) |
 | Test suites | **41/41** root (`npm test`), **8/8** web, **17/17** pool contract (`cargo test`, in CI) |
-| Evidence re-check | [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
+| Evidence re-check | **25 passed, 0 failed** (2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
 | Leaf snapshot | 482 leaves, root-verified, refreshed daily by GitHub Action (bot commit → Vercel deploy proven 2026-12-17) |
 
 ### Check it yourself in 90 seconds
