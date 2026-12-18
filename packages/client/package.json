@@ -5,13 +5,22 @@
   "type": "module",
   "description": "ShadowPass client SDK: ZK tickets, Merkle sync, proving, x402 shadow-pass fetch wrapper",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
   },
-  "scripts": { "build": "tsc -b ." },
+  "scripts": {
+    "build": "tsc -b ."
+  },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",
     "circomlibjs": "0.1.7",
     "snarkjs": "0.8.0"
-  }
+  },
+  "license": "MIT"
 }

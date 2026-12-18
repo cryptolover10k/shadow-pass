@@ -5,11 +5,15 @@
   "type": "module",
   "description": "Private Health AI demo merchant paid with ShadowPass tickets",
   "main": "dist/index.js",
-  "scripts": { "build": "tsc -b .", "start": "node dist/index.js" },
+  "scripts": {
+    "build": "tsc -b .",
+    "start": "node dist/index.js"
+  },
   "dependencies": {
     "@shadowpass/client": "*",
     "@shadowpass/server": "*",
     "@stellar/stellar-sdk": "^17.5.0",
     "express": "^4.21.2"
-  }
+  },
+  "license": "MIT"
 }

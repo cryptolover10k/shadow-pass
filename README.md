@@ -402,3 +402,7 @@ test-vectors/          cross-language encoding/Poseidon vectors
 Built with Soroban (BN254 + Poseidon host functions, CAP-0074/0075),
 Circom/snarkjs (Groth16 over BN254), x402, Next.js. Team GovMind;
 I built this alone for Stellar Hacks: Full Orbit.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
