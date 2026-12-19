@@ -1,10 +1,10 @@
 # ShadowPass demo video — script and shot list
 
-> **Status: NOT yet recorded.** This is the recording plan. There is no
-> demo video yet, so the README and the DoraHacks submission must not link
-> one until I record it and paste the real URL in. Target length:
-> **2–3 minutes**, one continuous screen recording of the live site, my
-> voice over it (first person, solo — I built this alone).
+> **Status: recorded and uploaded.** Demo v2 (1:32) is the submission
+> video, chosen 2026-12-19: https://youtu.be/1-tAz6vrnDQ — screen
+> recording of the live site with synthetic narration, disclosed in the
+> video description. This file is the script and shot list it was made
+> from.
 
 Live app: https://shadowpass.govmind.xyz
 Merchant API: https://shadowpass-merchant.onrender.com
@@ -146,7 +146,7 @@ Total ≈ 2:30. Timings are targets, not a metronome.
   section and the DoraHacks submission. Until then, no placeholder links
   anywhere.
 
-## YouTube title and description (draft)
+## YouTube title and description (uploaded 2026-12-19: https://youtu.be/1-tAz6vrnDQ)
 
 **Title:** ShadowPass — pay for any API, leave no trail (Stellar testnet demo)
 

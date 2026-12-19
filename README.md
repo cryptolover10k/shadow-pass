@@ -36,6 +36,7 @@ hiding each other** when I re-checked on 2026-12-18 with
 [`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1).
 
 **[Live app](https://shadowpass.govmind.xyz)** ·
+**[Demo video (1:32)](https://youtu.be/1-tAz6vrnDQ)** ·
 **[GitHub](https://github.com/cryptolover10k/shadow-pass)** ·
 [Demo merchant API](https://shadowpass-merchant.onrender.com) ·
 [Pool contract](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME) ·

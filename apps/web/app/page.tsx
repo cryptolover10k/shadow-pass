@@ -45,6 +45,14 @@ export default async function LandingPage() {
           <Link className="btn btn-primary" href="/app/demo">
             Try the live demo
           </Link>
+          <a
+            className="btn"
+            href="https://youtu.be/1-tAz6vrnDQ"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Watch the demo (1:32)
+          </a>
           <Link className="btn" href="/app/chain">
             See what the chain sees
           </Link>
