@@ -215,6 +215,9 @@ test("validateRequest rejects before payment; oversized body is 413 JSON (#47/#4
   assert.match(big.headers.get("content-type") ?? "", /application\/json/);
   assert.equal((await big.json()).error, "request_body_too_large");
 
+  const afterBig = await post(JSON.stringify({ q: "hi again" }));
+  assert.equal(afterBig.status, 402, "keep-alive socket survives a 413 (#49)");
+
   const s = pay.stats();
   assert.equal(s.validProofs, 0, "nothing queued");
   assert.equal(s.waiting, 0);

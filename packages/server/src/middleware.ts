@@ -266,12 +266,26 @@ async function readRawBody(req: Request): Promise<Buffer> {
   }
   const chunks: Buffer[] = [];
   let total = 0;
+  let tooLarge = false;
   for await (const chunk of req) {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string);
     total += buf.length;
-    if (total > MAX_BODY_BYTES) throw new BodyTooLargeError();
+    if (total > MAX_BODY_BYTES) {
+      // Drain (discarding) instead of throwing mid-stream: abandoning an
+      // unread body poisons the keep-alive socket and the client's next
+      // request dies with "fetch failed" (scenario #49 after #48).
+      // Bound the drain so an endless body cannot pin the connection.
+      tooLarge = true;
+      chunks.length = 0;
+      if (total > MAX_BODY_BYTES * 5) {
+        req.destroy();
+        break;
+      }
+      continue;
+    }
     chunks.push(buf);
   }
+  if (tooLarge) throw new BodyTooLargeError();
   return Buffer.concat(chunks);
 }
 

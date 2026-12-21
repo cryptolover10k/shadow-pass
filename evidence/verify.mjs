@@ -214,7 +214,7 @@ if (!merchantHealth) {
   const { res, body } = await fetchJson(`${MERCHANT}/ask`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ question: "evidence check — unpaid on purpose" }),
+    body: JSON.stringify({ q: "evidence check — unpaid on purpose" }),
   });
   const accept = body?.accepts?.[0];
   check(
