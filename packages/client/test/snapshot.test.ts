@@ -210,3 +210,18 @@ test("syncTree: stale snapshot with an aged-out gap fails, naming the gap", asyn
   });
   await assert.rejects(client.syncTree(), /missing deposit leaf indices 2/);
 });
+
+test("syncTree: corrupt snapshot falls back to event-only sync (#19)", async () => {
+  await initPoseidon();
+  const leaves = [leaf(0), leaf(1), leaf(2)];
+  const corrupt = [...leaves];
+  corrupt[1] = leaf(99); // one flipped leaf
+  const client = await makeClient({
+    snapshot: snapshotOf(corrupt),
+    eventLeaves: new Map(leaves.map((l, i) => [i, l])),
+    nextLeafIndex: 3,
+    latestRoot: rootOf(leaves),
+  });
+  const tree = await client.syncTree();
+  assert.equal(tree.root().toString(16).padStart(64, "0"), rootOf(leaves));
+});

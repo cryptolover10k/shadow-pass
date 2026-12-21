@@ -148,6 +148,10 @@ export class ShadowPassClient {
   /** Tickets with a proof/payment in flight in this process, so concurrent
    *  fetch() calls never pick the same ticket twice. */
   private readonly reservedTickets = new Set<string>();
+  /** Serialises buyTickets: parallel buys from one wallet race on the
+   *  account sequence number and one deposit dies NOT_FOUND, stranding
+   *  pending tickets (100-scenario finding #20, 2026-12-21). */
+  private buyQueue: Promise<unknown> = Promise.resolve();
 
   constructor(opts: ShadowPassClientOptions) {
     this.pool = new PoolClient({
@@ -267,6 +271,39 @@ export class ShadowPassClient {
   private async syncTreeInner(
     opts: { startLedger?: number; knownLeaves?: string[] },
   ): Promise<MerkleTree> {
+    try {
+      return await this.syncTreeAttempt(opts, false);
+    } catch (err) {
+      if (!this.snapshotLoader) throw err;
+      // A corrupt/stale snapshot must degrade to event-only sync, not a
+      // dead wallet (100-scenario finding #19, 2026-12-21). The fallback
+      // is still root-verified against the contract, so it can never
+      // make the client trust bad leaves — it only works while the
+      // needed events are inside the RPC retention window.
+      const first = err instanceof Error ? err.message : String(err);
+      console.warn(
+        `leaf snapshot sync failed (${first}); retrying from deposit events only`,
+      );
+      this.emitSyncStatus(
+        "syncing",
+        "Leaf snapshot did not verify; retrying from deposit events…",
+      );
+      try {
+        return await this.syncTreeAttempt(opts, true);
+      } catch (err2) {
+        const second = err2 instanceof Error ? err2.message : String(err2);
+        throw new TreeSyncError(
+          `tree sync failed with snapshot (${first}) and event-only ` +
+            `fallback also failed (${second})`,
+        );
+      }
+    }
+  }
+
+  private async syncTreeAttempt(
+    opts: { startLedger?: number; knownLeaves?: string[] },
+    eventOnly: boolean,
+  ): Promise<MerkleTree> {
     const state = await this.ensureState();
     if (opts.knownLeaves && opts.knownLeaves.length > state.leaves.length)
       state.leaves = [...opts.knownLeaves];
@@ -295,7 +332,7 @@ export class ShadowPassClient {
     let snapshotNote = "";
     let snapshotError: string | null = null;
     let usedSnapshot = false;
-    if (this.snapshotLoader && baseLeaves.length < stats.nextLeafIndex) {
+    if (!eventOnly && this.snapshotLoader && baseLeaves.length < stats.nextLeafIndex) {
       try {
         const snap: LeafSnapshot | null = await this.snapshotLoader();
         if (snap === null) {
@@ -427,6 +464,14 @@ export class ShadowPassClient {
    * deposit confirms, then sync the tree to assign exact leaf indices.
    */
   async buyTickets(n: number, signer?: TransactionSigner): Promise<BuyResult> {
+    const run = this.buyQueue.then(() => this.buyTicketsInner(n, signer));
+    // Keep the queue alive across failures; each caller still gets its
+    // own result/rejection from `run`.
+    this.buyQueue = run.catch(() => {});
+    return run;
+  }
+
+  private async buyTicketsInner(n: number, signer?: TransactionSigner): Promise<BuyResult> {
     const state = await this.ensureState();
     const who = signer ?? this.signer;
     if (!who) throw new Error("buyTickets needs a signer (constructor option or argument)");
