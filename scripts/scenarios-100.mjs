@@ -1608,9 +1608,9 @@ production merchant ${PROD_MERCHANT}
 I ran this on 2026-12-21, after submitting ShadowPass to Stellar Hacks:
 Full Orbit (DoraHacks build 55506, under review, deadline 2026-12-29), to
 stress the submitted system harder than my 51-scenario run of 2026-12-17
-([docs/test-report-50.md](test-report-50.md)) before judging ends. This is
-feedback, not a fix pass: I changed no production code or config for this
-run, and every failure below is reported as found, with evidence.
+([docs/test-report-50.md](test-report-50.md)) before judging ends. Every failure is reported as found, with evidence;
+the first run (2026-12-21, 94/100) was feedback only, and the fixes it
+led to are recorded at the end of this doc.
 
 Reproduce: \`npm run scenarios:100\` (builds, then runs
 \`scripts/scenarios-100.mjs\`; secrets land in gitignored

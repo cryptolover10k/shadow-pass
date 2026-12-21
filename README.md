@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/cryptolover10k/shadow-pass/actions/workflows/ci.yml/badge.svg)](https://github.com/cryptolover10k/shadow-pass/actions/workflows/ci.yml)
 ![scenarios](https://img.shields.io/badge/scenarios-51%2F51-brightgreen)
-![tests](https://img.shields.io/badge/tests-66%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-69%20passing-brightgreen)
 ![live](https://img.shields.io/badge/live-Stellar%20testnet-7C5CFF)
 ![Soroban](https://img.shields.io/badge/Soroban-BN254%20%2B%20Poseidon-D4FF3A)
 
@@ -161,12 +161,12 @@ linked reports. Timings and fees vary slightly per run.
 | Pool right now (re-checked 2026-12-18) | **482 deposited, 42 redeemed, 440 unspent** tickets hiding each other; denomination 0.1 XLM, depth 20 |
 | Proving a ticket spend (depth 20, 5,388 constraints) | **median 2,340ms** in Node (min 2,124 / max 6,374, n=34, 2026-12-17); 2.2–3.0s in the browser |
 | Merchant proof verification (off-chain) | **31–64ms** after boot warm-up (first cold production check was 4,994ms; warm-up fixed it) |
-| Settlement batch | up to **3 proofs/tx** (~101.7M simulated instructions at 3, against the 100M cap — measured, so the cap is 3); fees 101,647 stroops (batch of 1) to 282,693 (batch of 3), ≈0.0094 XLM per proof ≈ 9.4% of a 0.1 XLM ticket |
+| Settlement batch | up to **3 proofs/tx** (~101.7M simulated instructions at 3, against the 100M cap — measured, so the cap is 3); fees 101,647 stroops (batch of 1) to 282,693 (batch of 3) on 2026-12-17, and 144,545 to 409,930 on 2026-12-21 — ≈0.0094–0.0137 XLM per proof, ≈9.4–13.7% of a 0.1 XLM ticket (network fees move; both measurements dated) |
 | Deposit | up to **32 tickets/tx** (Poseidon insert cost); clients chunk larger buys automatically |
 | Scenario harness | **51/51 passed**, 17 freshly generated wallets/merchants, latest rerun 2026-12-17 ([report](docs/test-report-50.md)) |
-| Test suites | **41/41** root (`npm test`), **8/8** web, **17/17** pool contract (`cargo test`, in CI) |
-| Evidence re-check | **25 passed, 0 failed** (2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
-| Leaf snapshot | 482 leaves, root-verified, refreshed daily by GitHub Action (bot commit → Vercel deploy proven 2026-12-17) |
+| Test suites | **44/44** root (`npm test`), **8/8** web, **17/17** pool contract (`cargo test`, in CI) |
+| Evidence re-check | **25 passed, 0 failed** (2026-12-21; first run 2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
+| Leaf snapshot | 1,610 leaves at last refresh (2026-12-21), root-verified, refreshed daily by GitHub Action — `generatedAt` advances daily even with no new deposits, so freshness proves the Action is alive (bot commit → Vercel deploy proven 2026-12-17) |
 
 ### Check it yourself in 90 seconds
 
@@ -282,7 +282,8 @@ this does not hide is in [Honest limits](#honest-limits): timing,
 network metadata, and a small anonymity set are real.
 
 **Economics.** Settlement costs ≈0.0094 XLM per proof in a batch of
-3 (measured 2026-12-17), about 9.4% of a 0.1 XLM ticket. At the
+3 (measured 2026-12-17; 0.0137 XLM/proof on 2026-12-21 as network fees
+moved), about 9.4–13.7% of a 0.1 XLM ticket. At the
 original 0.01 XLM denomination the same fee ate ~90% of the ticket,
 which is why I raised the denomination on 2026-12-17. On a 1¢ USDC
 ticket the XLM-denominated fee would be a fraction of a cent at
@@ -312,7 +313,9 @@ tx links: [docs/test-report-50.md](docs/test-report-50.md)
 (machine-readable: [docs/test-50-results.json](docs/test-50-results.json);
 file/script names keep "50" for link stability).
 Follow-up 2026-12-21: I ran 100 harder scenarios against the submitted
-system — 94/100 passed, findings reported as found in
+system — 94/100 passed, six findings reported as found; I fixed all six
+the same day, redeployed, and the rerun is **100/100** (51-scenario
+harness also reran 51/51). Detail and per-finding fixes:
 [docs/FEEDBACK-100-SCENARIOS.md](docs/FEEDBACK-100-SCENARIOS.md)
 (rerun with `npm run scenarios:100`).
 
@@ -330,7 +333,7 @@ proving min 2,124ms / median 2,340ms / max 6,374ms (n=34, depth 20);
 merchant proof verification 31–64ms after boot warm-up (the first
 production check before warm-up took 4,994ms cold); settlement fees
 101,647 stroops (batch of 1) to 282,693 stroops (batch of 3).
-Existing suites, separately: `npm test` 41/41, web tests 8/8, pool
+Existing suites, separately (2026-12-21): `npm test` 44/44, web tests 8/8, pool
 cargo tests 17/17. Rerun the 51 with `npm run test:50` (generates
 fresh wallets, ~5 minutes, testnet only), or re-check the headline
 numbers with `npm run verify:evidence`.
