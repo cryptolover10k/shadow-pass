@@ -163,3 +163,59 @@ test("402 challenge, paid request with real proof, replay blocked, settle", asyn
   const vk = JSON.parse(readFileSync(join(root, "circuits/artifacts/verification_key.json"), "utf8"));
   assert.equal(vk.nPublic, 4);
 });
+
+test("validateRequest rejects before payment; oversized body is 413 JSON (#47/#48)", async (t) => {
+  await initPoseidon();
+  const merchant = Keypair.random();
+  const chain: PoolChain = {
+    isKnownRoot: async () => false,
+    isSpent: async () => false,
+    redeemBatch: async () => ({ hash: "ee".repeat(32) }),
+    simulateRedeem: async () => null,
+  };
+  const pay = shadowPass({
+    price: "0.1",
+    payTo: merchant.publicKey(),
+    pool: POOL,
+    asset: ASSET,
+    vk: join(root, "circuits/artifacts/verification_key.json"),
+    settler: new KeypairSigner(merchant),
+    chain,
+    validateRequest: (req) => {
+      const q = (req.body as { q?: unknown } | undefined)?.q;
+      return typeof q === "string" && q.trim() !== ""
+        ? null
+        : { status: 400, error: "expected JSON body { q: string }" };
+    },
+  });
+  const app = express();
+  app.post("/ask", pay, (_req, res) => res.json({ answer: "ok" }));
+  const server = app.listen(0);
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const post = (body: string) =>
+    fetch(`${base}/ask`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+    });
+
+  const empty = await post(JSON.stringify({ q: "   " }));
+  assert.equal(empty.status, 400, "empty question rejected before 402/payment");
+  assert.match(empty.headers.get("content-type") ?? "", /application\/json/);
+
+  const valid = await post(JSON.stringify({ q: "hi" }));
+  assert.equal(valid.status, 402, "valid unpaid request still gets the challenge");
+
+  const big = await post(JSON.stringify({ q: "x".repeat(1_100_000) }));
+  assert.equal(big.status, 413);
+  assert.match(big.headers.get("content-type") ?? "", /application\/json/);
+  assert.equal((await big.json()).error, "request_body_too_large");
+
+  const s = pay.stats();
+  assert.equal(s.validProofs, 0, "nothing queued");
+  assert.equal(s.waiting, 0);
+});

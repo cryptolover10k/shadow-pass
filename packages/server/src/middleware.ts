@@ -126,6 +126,24 @@ export interface ShadowPassServerOptions {
    */
   corsOrigin?: string | string[];
   logger?: (msg: string) => void;
+  /**
+   * Validate the request (parsed body on `req.body`, raw bytes on
+   * `req.rawBody`) BEFORE any payment is accepted. Return null/undefined
+   * to accept, or an error string / {status, error} to reject. Rejection
+   * happens before the 402 challenge and before any proof is verified,
+   * reserved or queued, so a malformed request can never burn a ticket
+   * (100-scenario finding #47, 2026-12-21: an empty question queued a
+   * proof, then the handler 400'd). Put every handler input check that
+   * does not depend on payment here.
+   */
+  validateRequest?: (
+    req: Request,
+  ) =>
+    | string
+    | { status?: number; error: string; message?: string }
+    | null
+    | undefined
+    | Promise<string | { status?: number; error: string; message?: string } | null | undefined>;
 }
 
 export interface ShadowPassStats {
@@ -191,6 +209,13 @@ export interface ShadowPassHandler extends RequestHandler {
 
 const MAX_BODY_BYTES = 1_000_000;
 
+class BodyTooLargeError extends Error {
+  constructor() {
+    super("request body too large");
+    this.name = "BodyTooLargeError";
+  }
+}
+
 function priceToStroops(price: string, decimals: number): bigint {
   const m = price.match(/^(\d+)(?:\.(\d+))?$/);
   if (!m) throw new Error(`invalid price "${price}" (expected e.g. "0.1")`);
@@ -231,8 +256,11 @@ function cors(res: Response, req?: Request, allowed: string | string[] = "*"): v
 async function readRawBody(req: Request): Promise<Buffer> {
   const withRaw = req as Request & { rawBody?: Buffer };
   if (withRaw.rawBody) return withRaw.rawBody;
-  if ((req as { readableEnded?: boolean }).readableEnded || req.complete) {
+  if ((req as { readableEnded?: boolean }).readableEnded) {
     // A body parser already consumed the stream. Re-serialise as a fallback.
+    // (Not req.complete: a small body can be fully received/buffered —
+    // complete=true — before we read it, and the stream still yields it;
+    // treating that as consumed silently replaced the body with {}.)
     if (req.body === undefined || req.body === null) return Buffer.alloc(0);
     return Buffer.from(typeof req.body === "string" ? req.body : JSON.stringify(req.body), "utf8");
   }
@@ -241,7 +269,7 @@ async function readRawBody(req: Request): Promise<Buffer> {
   for await (const chunk of req) {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as string);
     total += buf.length;
-    if (total > MAX_BODY_BYTES) throw new Error("request body too large");
+    if (total > MAX_BODY_BYTES) throw new BodyTooLargeError();
     chunks.push(buf);
   }
   return Buffer.concat(chunks);
@@ -494,11 +522,30 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
       queue.countRequest();
       const rawBody = await readRawBody(req);
       (req as Request & { rawBody?: Buffer }).rawBody = rawBody;
-      if (rawBody.length > 0 && (req.body === undefined || req.body === null)) {
+      // Express/router layers may leave req.body = {} when no parser ran;
+      // treat an empty object as unparsed too, else validateRequest and
+      // handlers see no body at all.
+      const bodyUnparsed =
+        req.body === undefined ||
+        req.body === null ||
+        (typeof req.body === "object" && Object.keys(req.body).length === 0);
+      if (rawBody.length > 0 && bodyUnparsed) {
         try {
           req.body = JSON.parse(rawBody.toString("utf8"));
         } catch {
           req.body = undefined;
+        }
+      }
+
+      if (opts.validateRequest) {
+        const invalid = await opts.validateRequest(req);
+        if (invalid) {
+          const v = typeof invalid === "string" ? { error: invalid } : invalid;
+          cors(res, req, opts.corsOrigin);
+          return res.status(v.status ?? 400).json({
+            error: v.error,
+            ...(v.message ? { message: v.message } : {}),
+          });
         }
       }
 
@@ -645,7 +692,17 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
         throw err;
       }
     } catch (err) {
-      return next(err);
+      // JSON, never Express's HTML error page (finding #48: oversized
+      // body returned 500 text/html). No ticket is consumed on either
+      // path: the body is read before any proof is reserved/queued.
+      cors(res, req, opts.corsOrigin);
+      if (err instanceof BodyTooLargeError)
+        return res.status(413).json({
+          error: "request_body_too_large",
+          maxBytes: MAX_BODY_BYTES,
+        });
+      log(`paid-route error: ${err instanceof Error ? err.message : String(err)}`);
+      return res.status(500).json({ error: "internal_error" });
     }
   }) as unknown as ShadowPassHandler;
 

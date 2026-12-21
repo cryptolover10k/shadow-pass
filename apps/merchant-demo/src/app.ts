@@ -101,6 +101,14 @@ export function createMerchantApp(config: MerchantConfig): { app: Express; pay: 
     ...(config.chain ? { chain: config.chain } : {}),
     ...(config.webOrigin ? { corsOrigin: config.webOrigin } : {}),
     logger: (msg) => console.log(`[merchant] ${msg}`),
+    // Reject empty/missing questions before any payment is accepted, so
+    // a malformed request never burns a ticket (finding #47).
+    validateRequest: (req) => {
+      const q = (req.body as { q?: unknown } | undefined)?.q;
+      return typeof q === "string" && q.trim() !== ""
+        ? null
+        : { status: 400, error: "expected JSON body { q: string }" };
+    },
   });
 
   const app = express();
@@ -172,6 +180,8 @@ export function createMerchantApp(config: MerchantConfig): { app: Express; pay: 
   // (the proof binds to those exact bytes) and populates req.body.
   app.post("/ask", pay, (req, res) => {
     const q = (req.body as { q?: unknown } | undefined)?.q;
+    // validateRequest already rejected this before payment; kept as
+    // defence in depth.
     if (typeof q !== "string" || q.trim() === "") {
       res.status(400).json({ error: "expected JSON body { q: string }", disclaimer: DISCLAIMER });
       return;
