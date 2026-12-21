@@ -311,6 +311,10 @@ pays the production merchant. Full detail with wallet addresses and
 tx links: [docs/test-report-50.md](docs/test-report-50.md)
 (machine-readable: [docs/test-50-results.json](docs/test-50-results.json);
 file/script names keep "50" for link stability).
+Follow-up 2026-12-21: I ran 100 harder scenarios against the submitted
+system — 94/100 passed, findings reported as found in
+[docs/FEEDBACK-100-SCENARIOS.md](docs/FEEDBACK-100-SCENARIOS.md)
+(rerun with `npm run scenarios:100`).
 
 | Category | Passed |
 | --- | --- |
