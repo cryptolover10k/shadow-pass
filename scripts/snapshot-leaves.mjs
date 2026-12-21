@@ -129,19 +129,21 @@ console.log(
     (root === stats.latestRoot ? "== latest_root" : "is a known root"),
 );
 
+// Always rewrite, even when the leaf list is unchanged: generatedAt and
+// the covered ledger must advance daily so (a) freshness checks
+// (verify:evidence, scenario #88) measure the Action's liveness, not the
+// last deposit, and (b) the covered ledger never drifts toward the RPC
+// retention edge during quiet periods. Found 2026-12-21: the Action ran
+// green daily Dec 19-21 but committed nothing because no deposits had
+// landed, leaving generatedAt frozen at Dec 18 and verify:evidence red.
 if (
   existing &&
   existing.leafCount === leaves.length &&
   existing.leaves.every((h, i) => h === leaves[i])
-) {
-  // No new deposits since the last snapshot: keep the existing file (and
-  // its generatedAt/ledger) so the daily Action only commits real changes.
-  // Safe because identical leaves mean no deposit exists that the snapshot
-  // misses; the client clamps its event fetch into the RPC window and
-  // root-verifies either way.
-  console.log(`unchanged: ${OUT} already covers all ${leaves.length} leaves`);
-  process.exit(0);
-}
+)
+  console.log(
+    `leaves unchanged (${leaves.length}); refreshing generatedAt/ledger anyway`,
+  );
 
 const snapshot = {
   poolId: POOL,
