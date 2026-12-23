@@ -192,6 +192,28 @@ Expected: server README covers validateRequest + settle-endpoint protection; cli
 | 47 | Production smoke | verify:evidence re-checks headline claims | PASS | verify:evidence 25 passed, 0 failed against public sources |
 | 48 | Production smoke | Pool state + anonymity set after stress | PASS | pool 1796 -> 2034 leaves, redeemed 245 -> 330, nominal unspent set 1704 (includes 240 seed + stress tickets whose secrets were discarded — effective anonymity for a real spender is smaller than the headline count) |
 
+## Documentation freshness (claims audit)
+
+The core claims tested above held, but a read-only audit of the
+README/package READMEs found stale numbers a judge could trip on
+(flagged, not rewritten, in this run):
+
+- Headline pool count "482 deposited, 42 redeemed, 440 unspent"
+  (re-checked 2026-12-18) sits above a 1,610-leaf snapshot line
+  (2026-12-21); live pool was 2,034 leaves after this stress run.
+  Dated, but "Pool right now" wording overclaims.
+- Run-it-yourself comment says `npm test` is 41 tests; measured
+  table says 44/44 root. Scenario badge foregrounds 51/51 while
+  100/100 (2026-12-21) is further down.
+- Client README usage snippet omits `snapshotUrl` (prose explains
+  it) — a fresh cold client copy-pasting the snippet is the most
+  likely fresh-user sync failure now that early deposits age out
+  of RPC retention. Server README never gives the native-XLM SAC
+  id a fresh integrator needs for `asset`.
+- Headline copy ("Leave no trail", "unlinkable") is stronger than
+  the qualified honest-limits body; the qualifications are present
+  and were verified in case #19, but the headline alone overstates.
+
 ## What was not tested
 
 Mainnet or real funds; a security audit of the circuit/contract;
