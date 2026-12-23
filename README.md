@@ -318,6 +318,12 @@ the same day, redeployed, and the rerun is **100/100** (51-scenario
 harness also reran 51/51). Detail and per-finding fixes:
 [docs/FEEDBACK-100-SCENARIOS.md](docs/FEEDBACK-100-SCENARIOS.md)
 (rerun with `npm run scenarios:100`).
+Stress follow-up 2026-12-23: 48 load/concurrency/privacy/adversarial
+cases against the submitted system — **46/48**, two small findings
+(dead-RPC merchant returns 500 not 502/503; server README omits
+`validateRequest`), documented limits reproduced under load:
+[docs/FEEDBACK-STRESS-TEST.md](docs/FEEDBACK-STRESS-TEST.md)
+(rerun with `npm run stress:shadowpass`).
 
 | Category | Passed |
 | --- | --- |
