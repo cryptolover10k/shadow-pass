@@ -44,7 +44,9 @@ import express, {
 } from "express";
 import * as snarkjs from "snarkjs";
 import {
+  RpcUnavailableError,
   STELLAR_TESTNET,
+  isRpcTransportError,
   base64DecodeJson,
   base64EncodeJson,
   be32,
@@ -521,6 +523,8 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
         const result = await settleNow();
         res.json({ ...result, stats: stats() });
       } catch (err) {
+        if (err instanceof RpcUnavailableError || isRpcTransportError(err))
+          res.setHeader("Retry-After", "5");
         res.status(502).json({
           error: "settlement_failed",
           message: err instanceof Error ? err.message : String(err),
@@ -715,6 +719,21 @@ export function shadowPass(opts: ShadowPassServerOptions): ShadowPassHandler {
           error: "request_body_too_large",
           maxBytes: MAX_BODY_BYTES,
         });
+      if (err instanceof RpcUnavailableError || isRpcTransportError(err)) {
+        // Upstream RPC failure (stress #32): retryable, and the ticket
+        // is NOT burned — the nullifier reservation was released above
+        // and nothing was queued, so the client can retry the exact
+        // same proof once RPC recovers.
+        log(`paid-route RPC unavailable: ${err instanceof Error ? err.message : String(err)}`);
+        res.setHeader("Retry-After", "5");
+        return res.status(503).json({
+          error: "rpc_unavailable",
+          message:
+            "merchant cannot reach Stellar RPC to check the proof right now; " +
+            "your ticket was not consumed — retry the same payment shortly",
+          retryAfterSeconds: 5,
+        });
+      }
       log(`paid-route error: ${err instanceof Error ? err.message : String(err)}`);
       return res.status(500).json({ error: "internal_error" });
     }

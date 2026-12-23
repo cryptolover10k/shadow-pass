@@ -12,6 +12,7 @@ import {
   BASE_FEE,
   Contract,
   Networks,
+  StrKey,
   TransactionBuilder,
   nativeToScVal,
   rpc,
@@ -19,7 +20,18 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { bytesToHex, hexToBytes, type EncodedProof } from "./encoding.js";
-import { ShadowPassError, TreeSyncError } from "./errors.js";
+import {
+  AccountNotFoundError,
+  InsufficientBalanceError,
+  RpcUnavailableError,
+  ShadowPassError,
+  TreeSyncError,
+  isRpcTransportError,
+} from "./errors.js";
+
+/** Native XLM SAC on Stellar testnet (the current pool's token). */
+export const NATIVE_XLM_SAC_TESTNET =
+  "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
 
 export interface TransactionSigner {
   publicKey(): string;
@@ -143,8 +155,49 @@ export class PoolClient {
     this.simulationSource = address;
   }
 
+  /** Run an RPC call, mapping transport failures to RpcUnavailableError. */
+  private async rpcCall<T>(what: string, fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (err) {
+      if (isRpcTransportError(err))
+        throw new RpcUnavailableError(
+          this.rpcUrl,
+          `${what} failed (${err instanceof Error ? err.message : String(err)})`,
+        );
+      throw err;
+    }
+  }
+
   private async buildTx(source: string, method: string, args: xdr.ScVal[]) {
-    const account = await this.server.getAccount(source);
+    let account;
+    try {
+      account = await this.server.getAccount(source);
+    } catch (err) {
+      // The SDK's getAccount reports BOTH a genuinely missing account
+      // and a dead RPC endpoint as "Account not found" (stress #31).
+      // Probe RPC health to tell them apart before naming the problem.
+      if (err instanceof Error && /^Account not found/.test(err.message)) {
+        try {
+          await this.server.getHealth();
+        } catch (probeErr) {
+          if (isRpcTransportError(probeErr))
+            throw new RpcUnavailableError(
+              this.rpcUrl,
+              `getAccount(${source}) failed and the RPC health probe also failed ` +
+                `(${probeErr instanceof Error ? probeErr.message : String(probeErr)})`,
+            );
+          throw probeErr;
+        }
+        throw new AccountNotFoundError(source);
+      }
+      if (isRpcTransportError(err))
+        throw new RpcUnavailableError(
+          this.rpcUrl,
+          `getAccount(${source}) failed (${err instanceof Error ? err.message : String(err)})`,
+        );
+      throw err;
+    }
     const contract = new Contract(this.poolId);
     return new TransactionBuilder(account, {
       fee: BASE_FEE,
@@ -164,7 +217,7 @@ export class PoolClient {
         "pool view needs a simulation source account (set simulationSource or pass a signer)",
       );
     const tx = await this.buildTx(src, method, args);
-    const sim = await this.server.simulateTransaction(tx);
+    const sim = await this.rpcCall(`simulate ${method}`, () => this.server.simulateTransaction(tx));
     if (rpc.Api.isSimulationError(sim)) throw new PoolCallError(method, sim.error);
     return (sim.result?.retval ? scValToNative(sim.result.retval) : null) as T;
   }
@@ -177,7 +230,7 @@ export class PoolClient {
   ): Promise<TxResult> {
     const source = signer.publicKey();
     const tx = await this.buildTx(source, method, args);
-    const sim = await this.server.simulateTransaction(tx);
+    const sim = await this.rpcCall(`simulate ${method}`, () => this.server.simulateTransaction(tx));
     if (rpc.Api.isSimulationError(sim)) throw new PoolCallError(method, sim.error);
     const instructions = sim.transactionData
       ? Number(sim.transactionData.build().toXdrObject().resources.instructions)
@@ -188,13 +241,13 @@ export class PoolClient {
       address: source,
     });
     const signed = TransactionBuilder.fromXDR(signedXdr, this.networkPassphrase);
-    const sent = await this.server.sendTransaction(signed);
+    const sent = await this.rpcCall(`send ${method}`, () => this.server.sendTransaction(signed));
     if (sent.status === "ERROR")
       throw new ShadowPassError("tx_send_failed", `send ${method} failed: ${JSON.stringify(sent.errorResult?.toXDR("base64") ?? sent)}`);
-    let got = await this.server.getTransaction(sent.hash);
+    let got = await this.rpcCall(`getTransaction ${method}`, () => this.server.getTransaction(sent.hash));
     for (let i = 0; i < 60 && got.status === "NOT_FOUND"; i++) {
       await new Promise((r) => setTimeout(r, 1000));
-      got = await this.server.getTransaction(sent.hash);
+      got = await this.rpcCall(`getTransaction ${method}`, () => this.server.getTransaction(sent.hash));
     }
     if (got.status !== "SUCCESS")
       throw new ShadowPassError(
@@ -246,6 +299,26 @@ export class PoolClient {
     return this.view<boolean>("is_spent", [scBytes(nullifierHashHex)], source);
   }
 
+  /**
+   * Native XLM balance in stroops, or null when the account does not
+   * exist on-chain. Transport failures throw RpcUnavailableError, so
+   * "unfunded" and "RPC down" are never confused.
+   */
+  async nativeBalance(address: string): Promise<bigint | null> {
+    const key = xdr.LedgerKey.account(
+      new xdr.LedgerKeyAccount({
+        accountId: xdr.PublicKey.publicKeyTypeEd25519(StrKey.decodeEd25519PublicKey(address)),
+      }),
+    );
+    const res = await this.rpcCall(`getLedgerEntries account ${address}`, () =>
+      this.server.getLedgerEntries(key),
+    );
+    const entry = res.entries[0];
+    if (!entry) return null;
+    const obj = entry.val.toXdrObject() as { account?: { balance?: bigint } };
+    return obj.account?.balance ?? null;
+  }
+
   /** Deposit up to 32 commitments in one transaction (contract cap). */
   async deposit(signer: TransactionSigner, commitmentsHex: string[]): Promise<TxResult> {
     if (commitmentsHex.length === 0 || commitmentsHex.length > 32)
@@ -253,10 +326,25 @@ export class PoolClient {
         "deposit_chunk_size",
         `deposit chunk must be 1..32 commitments, got ${commitmentsHex.length}`,
       );
-    return this.invoke(signer, "deposit", [
-      scAddress(signer.publicKey()),
-      scVec(commitmentsHex.map(scBytes)),
-    ]);
+    try {
+      return await this.invoke(signer, "deposit", [
+        scAddress(signer.publicKey()),
+        scVec(commitmentsHex.map(scBytes)),
+      ]);
+    } catch (err) {
+      // Error #10 during a deposit is the token SAC's insufficient-
+      // balance error, not the pool's BatchTooLarge (that is the
+      // redeem cap; the deposit cap is DepositTooLarge #6 and the
+      // chunk size is validated above). Mapping it through the pool
+      // table told low-balance users "BatchTooLarge" (stress #34).
+      if (err instanceof PoolCallError && err.contractError === "BatchTooLarge")
+        throw new InsufficientBalanceError(
+          `insufficient balance: wallet ${signer.publicKey()} cannot cover ` +
+            `${commitmentsHex.length} ticket(s) plus fees/reserve ` +
+            `(token contract rejected the transfer, SAC error #10)`,
+        );
+      throw err;
+    }
   }
 
   /** Settle up to 3 proofs to `merchant` in one transaction (contract cap). */
@@ -277,7 +365,7 @@ export class PoolClient {
   }
 
   async health(): Promise<{ latestLedger: number; oldestLedger: number; retention: number }> {
-    const h = await this.server.getHealth();
+    const h = await this.rpcCall("getHealth", () => this.server.getHealth());
     return {
       latestLedger: h.latestLedger,
       oldestLedger: h.oldestLedger,
@@ -331,7 +419,7 @@ export class PoolClient {
             filters: [{ type: "contract" as const, contractIds: [this.poolId] }],
             limit: 200,
           };
-      const res = await this.server.getEvents(req);
+      const res = await this.rpcCall("getEvents", () => this.server.getEvents(req));
       for (const ev of res.events) {
         const topic = ev.topic[0] ? scValToNative(ev.topic[0]) : null;
         if (topic !== "deposit") continue;

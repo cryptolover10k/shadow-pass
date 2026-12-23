@@ -222,3 +222,78 @@ test("validateRequest rejects before payment; oversized body is 413 JSON (#47/#4
   assert.equal(s.validProofs, 0, "nothing queued");
   assert.equal(s.waiting, 0);
 });
+
+test("dead RPC -> 503 rpc_unavailable + Retry-After, ticket not burned (#32)", async (t) => {
+  await initPoseidon();
+  const { RpcUnavailableError } = await import("@shadowpass/client");
+  const merchant = Keypair.random();
+  const payTo = merchant.publicKey();
+  const tickets = Array.from({ length: 8 }, (_, i) =>
+    ticketFromSecrets(BigInt(3000 + i), BigInt(4000 + i), i),
+  );
+  const tree = new MerkleTree(20, tickets.map((x) => BigInt("0x" + x.commitment)));
+  const knownRoot = tree.root().toString(16).padStart(64, "0");
+  let rpcDown = true;
+  const chain: PoolChain = {
+    isKnownRoot: async (r) => {
+      if (rpcDown) throw new RpcUnavailableError("https://127.0.0.1:9", "isKnownRoot failed");
+      return r === knownRoot;
+    },
+    isSpent: async () => {
+      if (rpcDown) throw new RpcUnavailableError("https://127.0.0.1:9", "isSpent failed");
+      return false;
+    },
+    redeemBatch: async () => ({ hash: "ee".repeat(32) }),
+    simulateRedeem: async () => null,
+  };
+  const pay = shadowPass({
+    price: "0.1",
+    payTo,
+    pool: POOL,
+    asset: ASSET,
+    vk: join(root, "circuits/artifacts/verification_key.json"),
+    settler: new KeypairSigner(merchant),
+    chain,
+  });
+  const app = express();
+  app.use(pay.router);
+  app.post("/ask", pay, (_req, res) => res.json({ answer: "ok" }));
+  const server = app.listen(0);
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const body = JSON.stringify({ q: "dead rpc question?" });
+  const prover = new SnarkjsProver({
+    wasm: join(root, "circuits/artifacts/ticket_spend.wasm"),
+    zkey: join(root, "circuits/artifacts/ticket_spend.zkey"),
+  });
+  const proved = await prover.prove(tickets[0]!, payTo, { method: "POST", path: "/ask", body }, tree);
+  const paymentHeader = base64EncodeJson({
+    x402Version: 2,
+    payload: proved.payload,
+  });
+  const post = () =>
+    fetch(`${base}/ask`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "PAYMENT-SIGNATURE": paymentHeader },
+      body,
+    });
+
+  const down = await post();
+  assert.equal(down.status, 503, "retryable 503, not 500");
+  assert.equal(down.headers.get("retry-after"), "5");
+  assert.match(down.headers.get("content-type") ?? "", /application\/json/);
+  const downBody = (await down.json()) as { error: string; retryAfterSeconds: number };
+  assert.equal(downBody.error, "rpc_unavailable");
+  assert.equal(downBody.retryAfterSeconds, 5);
+  assert.equal(pay.stats().waiting, 0, "nothing queued on RPC failure");
+  assert.equal(pay.stats().validProofs, 0);
+
+  // Same proof after RPC recovers: reservation was released, ticket intact.
+  rpcDown = false;
+  const retry = await post();
+  assert.equal(retry.status, 200, "same proof accepted after RPC recovery");
+  assert.equal(pay.stats().waiting, 1);
+});

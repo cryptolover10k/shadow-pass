@@ -24,6 +24,11 @@ const client = new ShadowPassClient({
     zkey: "circuits/artifacts/ticket_spend.zkey",
   },
   signer: KeypairSigner.fromSecret(process.env.AGENT_SECRET),
+  // Published leaf snapshot: keeps cold tree sync working after early
+  // deposits age out of the RPC event-retention window (~7 days).
+  // Root-verified client-side; omit only for a young pool / local dev.
+  snapshotUrl:
+    "https://shadowpass.govmind.xyz/leaves/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME.json",
 });
 
 await client.buyTickets(10);              // deposit 10 x 0.1 XLM, chunked <=32/tx
@@ -70,7 +75,11 @@ const backup = await client.exportBackup();  // contains secrets: treat as cash
   (x402 v2 `PAYMENT-REQUIRED`/`PAYMENT-SIGNATURE`, body fallback for v1,
   `legacyHeader: true` sends `X-PAYMENT`). Marks the ticket spent only on
   merchant acceptance; typed errors (`NoTicketsError`, `UnknownRootError`,
-  `PaymentRejectedError`, `UnsupportedPaymentError`, `TreeSyncError`).
+  `PaymentRejectedError`, `UnsupportedPaymentError`, `TreeSyncError`,
+  `RpcUnavailableError` — RPC unreachable, retryable, distinct from
+  `AccountNotFoundError` for a never-funded wallet, and
+  `InsufficientBalanceError` when a buy exceeds the wallet balance;
+  both buy failures are pre-checked before any ticket is persisted).
 - **PoolClient**: pool views (`stats`, `config`, `isKnownRoot`, `isSpent`),
   `deposit`, `redeemBatch`, event fetching. Signing goes through the
   `TransactionSigner` interface (`publicKey()` + Freighter-shaped

@@ -14,6 +14,8 @@
  */
 import { initPoseidon } from "./encoding.js";
 import {
+  AccountNotFoundError,
+  InsufficientBalanceError,
   NoTicketsError,
   PaymentRejectedError,
   TreeSyncError,
@@ -21,7 +23,7 @@ import {
   UnsupportedPaymentError,
 } from "./errors.js";
 import { MerkleTree } from "./merkle.js";
-import { PoolClient, type TransactionSigner } from "./pool.js";
+import { NATIVE_XLM_SAC_TESTNET, PoolClient, type TransactionSigner } from "./pool.js";
 import {
   mergeLeaves,
   snapshotUrlLoader,
@@ -478,11 +480,35 @@ export class ShadowPassClient {
     if (!Number.isInteger(n) || n <= 0) throw new Error(`buyTickets: n must be a positive integer, got ${n}`);
     this.pool.setSimulationSource(who.publicKey());
 
+    // Pre-checks BEFORE persisting pending tickets, so a buy that
+    // cannot possibly land (unfunded wallet, insufficient balance,
+    // dead RPC) fails with a clear typed error and leaves no dead
+    // pending tickets behind (stress #33/#34). Balance pre-check
+    // applies to the native-XLM SAC pool; other tokens fall through
+    // to the deposit simulation, whose SAC error is mapped in
+    // PoolClient.deposit.
+    const config = await this.pool.config(who.publicKey());
+    if (config.token === NATIVE_XLM_SAC_TESTNET) {
+      const balance = await this.pool.nativeBalance(who.publicKey());
+      if (balance === null) throw new AccountNotFoundError(who.publicKey());
+      const ticketCost = config.denomination * BigInt(n);
+      // + account reserve (1 XLM) and a fee allowance per deposit chunk.
+      const required = ticketCost + 10_000_000n + BigInt(Math.ceil(n / 32)) * 1_000_000n;
+      if (balance < required) {
+        const fmt = (s: bigint) => `${(Number(s) / 10_000_000).toFixed(7).replace(/0+$/, "").replace(/\.$/, "")} XLM`;
+        throw new InsufficientBalanceError(
+          `insufficient balance to buy ${n} ticket(s): wallet ${who.publicKey()} holds ` +
+            `${fmt(balance)}, needs about ${fmt(required)} ` +
+            `(${fmt(ticketCost)} of tickets + 1 XLM account reserve + fees). ` +
+            `Fund the wallet or buy fewer tickets.`,
+        );
+      }
+    }
+    const statsBefore = await this.pool.stats(who.publicKey());
+
     const fresh = Array.from({ length: n }, () => generateTicket());
     state.tickets.push(...fresh);
     await this.persist(); // pending first: crash-safe (see tickets.ts)
-
-    const statsBefore = await this.pool.stats(who.publicKey());
     const depositTxs: string[] = [];
     let totalFee = 0n;
     let tentativeIndex = statsBefore.nextLeafIndex;
