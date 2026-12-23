@@ -1110,8 +1110,11 @@ per request on the payer side, settlement capped at 3 proofs/tx
 a 64-root ring that deposit load can evict proofs from (forced and
 reproduced), the two-merchant settlement race, and the ephemeral-queue
 wipe window (both reproduced exactly as disclosed). Nothing here
-breaks the judge flow before the Dec 29 deadline; the fixes worth
-doing are small and listed at the end.
+breaks the judge flow before the Dec 29 deadline. History: the first
+run (2026-12-23 morning) was 46/48 — dead-RPC merchant returned 500
+(#32) and the server README omitted validateRequest (#42), plus
+misleading failure errors (#31/#34). I fixed those the same day
+(commit a8eaaa8, see Fixes applied) and this rerun is the result.
 
 ## Measurements (this run, testnet, this host)
 
@@ -1183,17 +1186,14 @@ ${failed.length === 0 ? "No case failed. The documented-limit reproductions belo
   the 240 seed tickets and stress tickets with discarded secrets.
   Disclosed in the README, but the effective set hiding a real
   spender is smaller than the headline number.
-- **Misleading errors on failure paths (#31/#34):** with a dead RPC
-  endpoint, client sync rejects with "Account not found" (the
-  simulation-source lookup fails first), and a low-balance deposit
-  surfaces as "BatchTooLarge (#10)" — that is the token contract's
-  error #10 mapped through the pool's error table. Both fail safely
-  (no tickets activated, nothing burned) but neither message tells
-  the user what actually went wrong.
-- **Dead pending tickets (#33/#34):** failed buys leave pending
-  tickets in the store. Harmless (never spendable, reconciled on
-  sync if a deposit did land) but they accumulate in the wallet UI
-  count if not filtered.
+- **Failure-path errors (#31/#33/#34), fixed 2026-12-23:** dead RPC
+  now rejects as typed rpc_unavailable (the SDK's getAccount collapses
+  transport failure into "Account not found"; the client probes RPC
+  health to tell them apart), an unfunded wallet is account_not_found,
+  and a low-balance buy is insufficient_balance — pre-checked before
+  any pending ticket is persisted, so failed buys leave no dead
+  pending tickets. All three reproduced clean in cases #31/#33/#34
+  of this rerun.
 
 ## Ceilings — what breaks first as load grows
 
@@ -1222,25 +1222,37 @@ ${results.map((r) => `| ${r.n} | ${r.category} | ${r.name} | ${r.pass ? "PASS" :
 
 ## Documentation freshness (claims audit)
 
-The core claims tested above held, but a read-only audit of the
-README/package READMEs found stale numbers a judge could trip on
-(flagged, not rewritten, in this run):
+The first run's audit found stale README numbers (482/440 headline
+pool count, 41-vs-44 test counts, 51/51 badge foregrounding, client
+snippet omitting snapshotUrl, server README missing the native-XLM
+SAC id). Fixed 2026-12-23 in the same pass as #32/#42: headline and
+Measured pool counts re-checked live and dated, badges 100/100 and
+72 tests, snapshotUrl in the client snippet, SAC id + validateRequest
+in the server README, load ceilings stated in Honest limits. Headline
+copy ("Leave no trail") remains stronger than the qualified
+honest-limits body; the qualifications are present and verified in
+case #19.
 
-- Headline pool count "482 deposited, 42 redeemed, 440 unspent"
-  (re-checked 2026-12-18) sits above a 1,610-leaf snapshot line
-  (2026-12-21); live pool was 2,034 leaves after this stress run.
-  Dated, but "Pool right now" wording overclaims.
-- Run-it-yourself comment says npm test is 41 tests; measured
-  table says 44/44 root. Scenario badge foregrounds 51/51 while
-  100/100 (2026-12-21) is further down.
-- Client README usage snippet omits snapshotUrl (prose explains
-  it) — a fresh cold client copy-pasting the snippet is the most
-  likely fresh-user sync failure now that early deposits age out
-  of RPC retention. Server README never gives the native-XLM SAC
-  id a fresh integrator needs for asset.
-- Headline copy ("Leave no trail", "unlinkable") is stronger than
-  the qualified honest-limits body; the qualifications are present
-  and were verified in case #19, but the headline alone overstates.
+## Fixes applied (2026-12-23, commit a8eaaa8)
+
+- **#32 dead-RPC merchant 500 -> 503:** server middleware maps RPC
+  transport failure to 503 {error: "rpc_unavailable",
+  retryAfterSeconds: 5} + Retry-After; nullifier reservation released,
+  nothing queued, same proof retryable. Unit test with real proof:
+  503 while RPC down, same header 200 after recovery. Rerun case #32:
+  dead RPC -> HTTP 503 in 41ms, ticket not burned.
+- **#42 SDK READMEs:** server README documents validateRequest with
+  the empty-question example and gives the native-XLM SAC id; client
+  README snippet includes snapshotUrl. Rerun case #42 passes.
+- **#31/#34 misleading errors:** typed RpcUnavailableError /
+  AccountNotFoundError / InsufficientBalanceError; buy pre-checks
+  balance (native-XLM pool) before persisting pending tickets; SAC
+  error #10 during deposit mapped contextually. Rerun #31/#33/#34
+  show the clear errors and 0 dead pending tickets.
+- **README freshness:** as above.
+- Suites after fixes: root 47/47 (3 new tests), web 8/8, pool 17/17
+  in CI. Ceilings (concurrent proving, settlement 3/tx, no rate
+  limiting) are documented limits, not changed pre-deadline.
 
 ## What was not tested
 

@@ -1,135 +1,135 @@
 {
-  "runAt": "2026-12-23T14:26:21.079Z",
-  "passed": 46,
+  "runAt": "2026-12-23T15:44:08.809Z",
+  "passed": 48,
   "total": 48,
   "metrics": {
     "poolAtStart": {
-      "leaves": 1796,
-      "redeemed": 245,
-      "unspent": 1551
+      "leaves": 2034,
+      "redeemed": 330,
+      "unspent": 1704
     },
     "buy128": {
-      "ms": 25288,
-      "feeStroops": 190095
+      "ms": 28311,
+      "feeStroops": 191446
     },
-    "syncSnapshotMs": 736,
-    "syncEventsMs": 2106,
+    "syncSnapshotMs": 1471,
+    "syncEventsMs": 2978,
     "concSameWallet": {
-      "wallMs": 32033,
+      "wallMs": 32719,
       "prove": {
         "n": 12,
-        "min": 9671,
-        "p50": 27101,
-        "p95": 28393,
-        "max": 28393
+        "min": 11345,
+        "p50": 26574,
+        "p95": 29020,
+        "max": 29020
       },
       "total": {
         "n": 12,
-        "min": 11395,
-        "p50": 31784,
-        "p95": 32033,
-        "max": 32033
+        "min": 18817,
+        "p50": 32531,
+        "p95": 32719,
+        "max": 32719
       }
     },
     "concDistinct": {
-      "wallMs": 42910,
+      "wallMs": 41320,
       "total": {
         "n": 16,
-        "min": 12799,
-        "p50": 42596,
-        "p95": 42910,
-        "max": 42910
+        "min": 15587,
+        "p50": 40674,
+        "p95": 41320,
+        "max": 41320
       }
     },
-    "preprove24Ms": 63676,
+    "preprove24Ms": 64749,
     "merchantConc24": {
-      "wallMs": 3536,
+      "wallMs": 3509,
       "latency": {
         "n": 24,
-        "min": 3121,
-        "p50": 3309,
-        "p95": 3474,
-        "max": 3523
+        "min": 2827,
+        "p50": 3224,
+        "p95": 3403,
+        "max": 3501
       }
     },
     "backlogDrain": {
       "proofs": 53,
       "batches": 18,
-      "ms": 91722,
-      "feesStroops": 2332457,
-      "feePerProof": 44009
+      "ms": 88137,
+      "feesStroops": 2424527,
+      "feePerProof": 45746
     },
-    "autoSettleMs": 34983,
+    "autoSettleMs": 35874,
     "autoSettleBatches": 6,
     "invalidFlood": {
-      "wallMs": 5108,
-      "validMs": 4954,
+      "wallMs": 2507,
+      "validMs": 2394,
       "invalidLatency": {
         "n": 40,
-        "min": 4755,
-        "p50": 4894,
-        "p95": 5097,
-        "max": 5102
+        "min": 362,
+        "p50": 1703,
+        "p95": 2451,
+        "max": 2503
       }
     },
     "unpaidFlood": {
-      "wallMs": 282,
+      "wallMs": 247,
       "latency": {
         "n": 100,
-        "min": 137,
-        "p50": 146,
-        "p95": 265,
-        "max": 275
+        "min": 125,
+        "p50": 131,
+        "p95": 230,
+        "max": 239
       }
     },
-    "depositContentionFailures": 55,
+    "depositContentionFailures": 52,
     "rootEviction": {
       "depositTxs": 65,
-      "ms": 128804
+      "ms": 130297
     },
-    "prodHealthMs": 650,
+    "prodHealthMs": 501,
     "liveSnapshot": {
       "generatedAt": "2026-12-23T09:59:41.789Z",
       "leafCount": 1610,
-      "ageHours": 4.4,
-      "poolLeaves": 2031
+      "ageHours": 5.7,
+      "poolLeaves": 2269
     },
     "poolAtEnd": {
-      "leaves": 2034,
-      "redeemed": 330,
-      "unspent": 1704
+      "leaves": 2272,
+      "redeemed": 415,
+      "unspent": 1857
     },
     "proveMs": {
       "n": 86,
-      "min": 1979,
-      "p50": 2399,
-      "p95": 34857,
-      "max": 36856
+      "min": 2032,
+      "p50": 2458,
+      "p95": 32752,
+      "max": 34808
     },
     "settleFeesByBatchSize": {
       "1": {
         "n": 3,
-        "min": 51936,
-        "p50": 51936,
-        "p95": 52069,
-        "max": 52069
+        "min": 53576,
+        "p50": 53695,
+        "p95": 53695,
+        "max": 53695
       },
       "2": {
         "n": 2,
-        "min": 92010,
-        "p50": 92010,
-        "p95": 92010,
-        "max": 92010
+        "min": 95290,
+        "p50": 95528,
+        "p95": 95528,
+        "max": 95528
       },
       "3": {
         "n": 19,
-        "min": 131672,
-        "p50": 131707,
-        "p95": 132103,
-        "max": 132103
+        "min": 136988,
+        "p50": 137023,
+        "p95": 137023,
+        "max": 137023
       }
     },
-    "runtimeMs": 871989,
+    "runtimeMs": 853268,
     "walletsGenerated": 29
   },
   "results": [
@@ -138,14 +138,14 @@
       "category": "Scale & throughput",
       "name": "Buy 128 tickets in one call (chunked deposits)",
       "expected": "4 deposit txs of 32, 128 unspent, timed",
-      "actual": "128 tickets (64+64, 4 txs) in 25288ms, deposit fees 190095 stroops",
+      "actual": "128 tickets (64+64, 4 txs) in 28311ms, deposit fees 191446 stroops",
       "pass": true,
-      "durationMs": 35364,
+      "durationMs": 37763,
       "txs": [
-        "89307c1f11b33af9b0c029abcc48c02388f8ac955975d840c4d557ac0d972ab1",
-        "8acb556ad4b80b462040e195e6dc28dec721cd25b18641af5468dd9e55ba455e",
-        "041dff0cc2035be3e3789cb8afe2e17b474139af5164e2608feadfd5ff7a6b27",
-        "6825e0c2766554fe7e247fa50b6268808cc2fcaef71985727fb1aae13ee6074b"
+        "6ace5b0400a40a9c7b727f01f32df29c7c413e9cf1799bfc8aff392ccf40f593",
+        "0ca5855c2cd96ab13783fc6691f75b3c6dabd02243f7c460ef8eb82dc440134c",
+        "7bcb734b9c1dcdf2181b5e9a8186ed8faba36809219ac68e997f52c12b3c393b",
+        "88f102d76b8de30f64f7bf2d3cc7c7e917cccb9dd9160376a6fa5200c3eff04f"
       ]
     },
     {
@@ -153,9 +153,9 @@
       "category": "Scale & throughput",
       "name": "Fresh-wallet tree sync from published snapshot + newer events",
       "expected": "root verifies against contract, timed at current leaf count",
-      "actual": "snapshot 1610 leaves (generated 2026-12-23T09:59:41.789Z) + events -> 1924 leaves, root verified in 736ms",
+      "actual": "snapshot 1610 leaves (generated 2026-12-23T09:59:41.789Z) + events -> 2162 leaves, root verified in 1471ms",
       "pass": true,
-      "durationMs": 3858,
+      "durationMs": 8943,
       "txs": []
     },
     {
@@ -163,9 +163,9 @@
       "category": "Scale & throughput",
       "name": "Fresh-wallet tree sync from deposit events only (no snapshot)",
       "expected": "root verifies, timed; this is the path RPC retention eventually breaks",
-      "actual": "events-only sync to 1924 leaves, root verified in 2106ms",
+      "actual": "events-only sync to 2162 leaves, root verified in 2978ms",
       "pass": true,
-      "durationMs": 6560,
+      "durationMs": 6305,
       "txs": []
     },
     {
@@ -173,9 +173,9 @@
       "category": "Scale & throughput",
       "name": "Spend newest ticket of a 64-ticket wallet (manual proof)",
       "expected": "HTTP 200, proof queued at local merchant",
-      "actual": "leaf 1923 spent, prove 2568ms, merchant answered in 484ms",
+      "actual": "leaf 2161 spent, prove 2340ms, merchant answered in 469ms",
       "pass": true,
-      "durationMs": 3397,
+      "durationMs": 3257,
       "txs": []
     },
     {
@@ -183,9 +183,9 @@
       "category": "Scale & throughput",
       "name": "12 concurrent paid requests, same wallet (client.fetch)",
       "expected": "all 200, 12 distinct nullifiers, no ticket double-picked",
-      "actual": "12/12 in 32033ms wall; prove p50 27101ms p95 28393ms (parallel proving on this host)",
+      "actual": "12/12 in 32719ms wall; prove p50 26574ms p95 29020ms (parallel proving on this host)",
       "pass": true,
-      "durationMs": 32033,
+      "durationMs": 32719,
       "txs": []
     },
     {
@@ -193,9 +193,9 @@
       "category": "Scale & throughput",
       "name": "16 concurrent paid requests from 8 distinct wallets",
       "expected": "all 200, distinct nullifiers, merchant keeps up",
-      "actual": "16/16 from 8 wallets in 42910ms wall (incl. proving); per-request p50 42596ms p95 42910ms",
+      "actual": "16/16 from 8 wallets in 41320ms wall (incl. proving); per-request p50 40674ms p95 41320ms",
       "pass": true,
-      "durationMs": 157574,
+      "durationMs": 123548,
       "txs": []
     },
     {
@@ -203,9 +203,9 @@
       "category": "Scale & throughput",
       "name": "24 pre-proved requests submitted concurrently (merchant verify under load)",
       "expected": "all 200; merchant-side latency p50/p95 measured without proving in the path",
-      "actual": "24/24 in 3536ms wall; merchant latency p50 3309ms p95 3474ms max 3523ms; waiting=53 lastVerifyMs=115",
+      "actual": "24/24 in 3509ms wall; merchant latency p50 3224ms p95 3403ms max 3501ms; waiting=53 lastVerifyMs=92",
       "pass": true,
-      "durationMs": 67216,
+      "durationMs": 68261,
       "txs": []
     },
     {
@@ -213,28 +213,28 @@
       "category": "Scale & throughput",
       "name": "Settlement backlog drain (50+ queued proofs, batches of 3)",
       "expected": "all settle, batches <=3, drain time + fees measured, merchant paid",
-      "actual": "53 proofs in 18 batches drained in 91722ms (0.6 proofs/s settlement); fees 2332457 stroops = 44009/proof (4.4% of ticket); earned=5.3 XLM; balance delta=50667543 stroops",
+      "actual": "53 proofs in 18 batches drained in 88137ms (0.6 proofs/s settlement); fees 2424527 stroops = 45746/proof (4.6% of ticket); earned=5.3 XLM; balance delta=50575473 stroops",
       "pass": true,
-      "durationMs": 93024,
+      "durationMs": 90006,
       "txs": [
-        "a2bb438daf76124a9ba5d50489f4c86ea2425fa7bcb35183a8f6162f62606b1a",
-        "e1a57b60f35a6873c3474f8393ba865720fe84c11289ed8b462cf0a2753c9834",
-        "e854262c599e3c63a00c89e12997542b88ccdae3c4bc2950fb02903de7faa008",
-        "7030a2e99331c2df6d45e1400e6293c8acb0f19bbab68883638ca22ff7bff216",
-        "7e15a01391cb46141788856ced67d4dec5e3d014e521b6040840d2d6f7e5a985",
-        "3d091de1784d7c2d6e6cee78bade635f83108171efceec629633d954ca5ce505",
-        "3d5f16a855afacd5744e35bc62b3e9cd1a5d74da112bad6b0fc348459970d009",
-        "a970f6357b06540ae106357b900c94ad69a8ddedcd5fecf4ec5c99bf7366a7f8",
-        "734692ed537ab9259cc91448be4f48800e62de585b3e39bbed0698b19463a41b",
-        "04b8efada064e643c826a4cddaf7ee88bd116324a8180afaef95d653bd9650e6",
-        "2a8fd384bb9f196ba5bcfe77cf1a545f5eb33ac8f3a0cdab2e41263dd6b99ed5",
-        "876a1641cb454178f119c3634e874041d55ac3e5e327bca60b534783e5b5e178",
-        "e07db570afa4d43531fa15cb221840d18a9ffb64fa676ed294b8a7b38d4e57d8",
-        "68ccc2010e937d84cfda0e957327e3844aefed52d1fc106e3a70526ce22c84d3",
-        "3d6eac6b2ca25435ff6fc26f790db1949ac6452be478bc159e2ba09b88b78e12",
-        "3ef326982f40e4419773b143154a595d320c853013001e0d65f7c81e7c7ec943",
-        "9f5a0a759c0df127be78027cfb291ec5477c10d33c6e95aa3fc2ee8368f7830f",
-        "4cee2cde67d55ec0b47b7176b823bfce332e72fdbf1e9ea26f4f395b7c4cbaa7"
+        "6d1a5aafa6d603ef1e05b4999c6a2c4bd5f641a870a6f6342efc9618340322fe",
+        "7efc473a67269394a6daeeadbc5b4bb6339beccc042d250430e0dfd326b477c4",
+        "474dbae37ff173693f74965ec83909cf858de6e2c2292fd5ee5759a12ca1c13c",
+        "132f6101f526d2bc6aa2c31a9d1611ec23e2362ef40705f836adb55d9fd7249a",
+        "b234bb345e9b075377c3be4a4f997bcee190399682b399baa2bae1922223acb6",
+        "31c094218d2e72984c93f847027a000d2bd3712774932da8258dc245f8be9a2a",
+        "e6accb1e91c4c38db97ce21fb270d3907e256729e35ac3750ca46f878cf43706",
+        "c43b89d3a40713f84a85aee5fd32a8b920f66da78576b20a244bbd18ed9285da",
+        "3df700e5a0bc8334e0d1f862b34082e79861842dd22066665a321c200aa0b066",
+        "7f53688aa0ea6e10d59bb653ed35e1d359fe3242a9d5ee75b769407c1c27373b",
+        "d93a0fcf040cc4ab97603bb9b47bc52781903fb517780d7c4f40b9f326f36ae0",
+        "befe0a8feb48348d571814948428fae3827447211b240125b8dbfd2aacc048b9",
+        "c3763dc0d0bef534f1fe63ebf29224af27f56fca7c91f70b2bc17d49a1c7f5df",
+        "7f7c639a3143da8dc1b12a732655ec939ccc1a8fc87e7676133b8841224e9a5e",
+        "7ba7dab60c5ba21642fc4bb7956255e1e7f0b34ad48e595e1b79fbaeea0e9c1e",
+        "2787225110a95c68a71b4463994f3f4e8742afdb150b350c4def798ac0a6b5c2",
+        "ac34cdad8aa4bfa95be26d18978314c80bd6f4257eff14e6c6ba5bc0a058c3f3",
+        "55c505f71cd552fb2b47c3cda6306acd8d1448a69c7834a174bc93f68ec8081b"
       ]
     },
     {
@@ -242,9 +242,9 @@
       "category": "Scale & throughput",
       "name": "Auto-settle under sustained load (threshold 3 + 2s sweep)",
       "expected": "9 sequential paid requests settle without manual trigger",
-      "actual": "9 paid + auto-settled in 6 batches, earned=0.9 XLM, total 34983ms, no manual settle",
+      "actual": "9 paid + auto-settled in 6 batches, earned=0.9 XLM, total 35874ms, no manual settle",
       "pass": true,
-      "durationMs": 34984,
+      "durationMs": 35875,
       "txs": []
     },
     {
@@ -254,7 +254,7 @@
       "expected": "6 queued proofs settle on restart before new paid requests; replay blocked",
       "actual": "boot settle paid 6/6 restored proofs; replay after restart rejected nullifier_reused; earned=0.6 XLM",
       "pass": true,
-      "durationMs": 29371,
+      "durationMs": 28053,
       "txs": []
     },
     {
@@ -264,7 +264,7 @@
       "expected": "validProofs/earned/waiting match what was actually submitted and settled",
       "actual": "validProofs=53, earned=5.3 XLM, waiting=0, batches=18, payer=unknown — stats match submitted load exactly",
       "pass": true,
-      "durationMs": 2,
+      "durationMs": 4,
       "txs": []
     },
     {
@@ -272,9 +272,9 @@
       "category": "Scale & throughput",
       "name": "Oldest ticket of a large wallet still spends after newer spends",
       "expected": "HTTP 200 for the lowest leaf index ticket",
-      "actual": "oldest remaining leaf 1890 spent fine (newest was leaf 1923)",
+      "actual": "oldest remaining leaf 2128 spent fine (newest was leaf 2161)",
       "pass": true,
-      "durationMs": 3255,
+      "durationMs": 3321,
       "txs": []
     },
     {
@@ -284,7 +284,7 @@
       "expected": "payload keys are proof+public inputs only; no address/secret/commitment anywhere in header",
       "actual": "payload keys=[nullifierHash,proof,requestHash,root]; header contains no payer address, ticket secret or commitment (checked all four)",
       "pass": true,
-      "durationMs": 2812,
+      "durationMs": 2985,
       "txs": []
     },
     {
@@ -304,7 +304,7 @@
       "expected": "nullifiers/proofs differ; only root + requestHash + timing are shared",
       "actual": "nullifier+proof differ; root same (no deposit between spends), requestHash same (same question) — merchant sees two anonymous payments for the same question, nothing tying them to one wallet",
       "pass": true,
-      "durationMs": 5867,
+      "durationMs": 6259,
       "txs": []
     },
     {
@@ -314,7 +314,7 @@
       "expected": "requestHash differs too; no shared payer field",
       "actual": "nullifier, proof and requestHash all differ; shared fields are only root/merchantHash (pool + merchant, not payer)",
       "pass": true,
-      "durationMs": 6219,
+      "durationMs": 5927,
       "txs": []
     },
     {
@@ -322,11 +322,11 @@
       "category": "Privacy fitness",
       "name": "Chain observer: settlement tx carries no deposit identifier",
       "expected": "settlement envelope contains nullifier+merchant, not payer key or ticket commitment",
-      "actual": "settlement tx 6c26d24c3ec0… envelope: merchant key present, payer key absent, ticket commitment absent",
+      "actual": "settlement tx 3e9b19d262c1… envelope: merchant key present, payer key absent, ticket commitment absent",
       "pass": true,
-      "durationMs": 11695,
+      "durationMs": 11344,
       "txs": [
-        "6c26d24c3ec051eaf2488bca1bb32aefa8cbd94330dffa4c39a441f502b5dd3b"
+        "3e9b19d262c1bfe073980b7e362d5cf3a08f94c75eeb64c897cf4b8c58b0e37c"
       ]
     },
     {
@@ -336,7 +336,7 @@
       "expected": "no duplicate nullifier in any queue (settled or pending)",
       "actual": "74 queued/settled proofs across 3 merchants, 0 duplicate nullifiers",
       "pass": true,
-      "durationMs": 1,
+      "durationMs": 0,
       "txs": []
     },
     {
@@ -346,7 +346,7 @@
       "expected": "README honest limits name timing, network metadata, anonymity set, seed",
       "actual": "all six caveats present in README honest limits: timing, ip, anonymitySet, seedDisclosed, race, rootHistory",
       "pass": true,
-      "durationMs": 21,
+      "durationMs": 9,
       "txs": []
     },
     {
@@ -356,7 +356,7 @@
       "expected": "request_hash_mismatch + invalid_proof, then correct submission succeeds",
       "actual": "body swap -> request_hash_mismatch; other merchant -> invalid_proof; same proof then accepted by right merchant (failed attempts burn nothing)",
       "pass": true,
-      "durationMs": 3495,
+      "durationMs": 3406,
       "txs": []
     },
     {
@@ -366,7 +366,7 @@
       "expected": "same merchant nullifier_reused; other merchant invalid_proof; never served twice",
       "actual": "settled proof replay: same merchant 402 nullifier_reused, other merchant 402 nullifier_reused",
       "pass": true,
-      "durationMs": 7294,
+      "durationMs": 7157,
       "txs": []
     },
     {
@@ -376,7 +376,7 @@
       "expected": "exactly one served, nine nullifier_reused",
       "actual": "exactly 1 served, 9 rejected nullifier_reused under concurrent identical replay",
       "pass": true,
-      "durationMs": 2837,
+      "durationMs": 2888,
       "txs": []
     },
     {
@@ -386,7 +386,7 @@
       "expected": "both serve (documented), only first settler is paid, second dropped with reason",
       "actual": "both merchants served the same ticket; first settler paid, second's proof dropped at settlement (NullifierAlreadySpent isolation) — documented race reproduced exactly as disclosed",
       "pass": true,
-      "durationMs": 11439,
+      "durationMs": 11387,
       "txs": []
     },
     {
@@ -396,7 +396,7 @@
       "expected": "all rejected invalid_proof, none queued",
       "actual": "20/20 forged rejected invalid_proof, queue unchanged; genuine proof still accepted after",
       "pass": true,
-      "durationMs": 7965,
+      "durationMs": 5726,
       "txs": []
     },
     {
@@ -404,9 +404,9 @@
       "category": "Adversarial",
       "name": "Invalid-proof flood (40 concurrent) with a valid request inside it",
       "expected": "valid request still served; flood all rejected; latency measured",
-      "actual": "40 forged rejected, valid served in 4954ms inside flood (wall 5108ms); no rate limiting exists — each forged proof costs merchant a pairing verify + 2 RPC simulations",
+      "actual": "40 forged rejected, valid served in 2394ms inside flood (wall 2507ms); no rate limiting exists — each forged proof costs merchant a pairing verify + 2 RPC simulations",
       "pass": true,
-      "durationMs": 7930,
+      "durationMs": 5263,
       "txs": []
     },
     {
@@ -416,7 +416,7 @@
       "expected": "all clean 402 JSON, no 500s, merchant responsive after",
       "actual": "50/50 malformed -> 402 JSON (malformed_payment, payment_required); merchant responsive, waiting=2",
       "pass": true,
-      "durationMs": 128,
+      "durationMs": 169,
       "txs": []
     },
     {
@@ -426,7 +426,7 @@
       "expected": "400 before payment, 413 JSON, queue unchanged",
       "actual": "empty q -> 400 pre-payment; 1.1MB body -> 413 JSON; nothing queued",
       "pass": true,
-      "durationMs": 14,
+      "durationMs": 15,
       "txs": []
     },
     {
@@ -434,9 +434,9 @@
       "category": "Adversarial",
       "name": "100 concurrent unpaid 402 challenges",
       "expected": "all 402, latency p50/p95 measured, no queue growth",
-      "actual": "100/100 402 in 282ms wall; latency p50 146ms p95 265ms (each challenge persists queue counters to disk)",
+      "actual": "100/100 402 in 247ms wall; latency p50 131ms p95 230ms (each challenge persists queue counters to disk)",
       "pass": true,
-      "durationMs": 284,
+      "durationMs": 250,
       "txs": []
     },
     {
@@ -446,7 +446,7 @@
       "expected": "unauthenticated settle works by default (documented); settleEndpoint:false -> 404",
       "actual": "default merchant: unauthenticated POST /__shadowpass/settle succeeds (documented demo convenience, only pays merchant); settleEndpoint:false correctly 404s",
       "pass": true,
-      "durationMs": 8417,
+      "durationMs": 9469,
       "txs": []
     },
     {
@@ -456,7 +456,7 @@
       "expected": "served-but-unsettled proof is lost; same ticket can be served again, paid once",
       "actual": "merchant served the ticket, lost the queued proof on wipe, served the SAME ticket again after restart and was paid once — exactly the documented ~60s ephemeral-queue window, reproduced",
       "pass": true,
-      "durationMs": 15361,
+      "durationMs": 14527,
       "txs": []
     },
     {
@@ -464,9 +464,9 @@
       "category": "Failure & recovery",
       "name": "Dead RPC endpoint: client tree sync error quality",
       "expected": "sync fails with a clear typed error, bounded time, no hang/crash",
-      "actual": "sync rejected in 2ms: [Error] Account not found: GBSJA4RORISHCAHATKX6HAHDUSOBWZWLUFKQZCWGLQQVW7URQLRT7YVH",
+      "actual": "sync rejected in 5ms: [rpc_unavailable] Stellar RPC endpoint unreachable (https://127.0.0.1:9): getAccount(GA2V4DD34UC4EOBFHN5PAR4B2KRFCE4JWPIHTZCFF5BNHE2MFSXDFBPB) failed and the RPC health probe als",
       "pass": true,
-      "durationMs": 4897,
+      "durationMs": 5449,
       "txs": []
     },
     {
@@ -474,9 +474,9 @@
       "category": "Failure & recovery",
       "name": "Dead RPC endpoint: merchant paid-request behaviour",
       "expected": "merchant returns a retryable 502/503 JSON (not 500), ticket not burned",
-      "actual": "FAILED: dead-RPC merchant returned HTTP 500 {\"error\":\"internal_error\"} in 6ms (expected retryable 502/503); ticket itself was not burned",
-      "pass": false,
-      "durationMs": 3132,
+      "actual": "dead RPC -> HTTP 503 in 41ms; ticket not burned",
+      "pass": true,
+      "durationMs": 3381,
       "txs": []
     },
     {
@@ -484,9 +484,9 @@
       "category": "Failure & recovery",
       "name": "Unfunded wallet cannot buy",
       "expected": "buy rejects, zero unspent tickets",
-      "actual": "rejected (Account not found: GAOQKZQY6YF6QBM625W2I2HO5IR34P5OARN64IH7DU4QPRKKGKRERTU4); 0 unspent, 1 dead pending ticket left in store",
+      "actual": "rejected (account GCJEDVEN3LIVRDOOAKZPS6ARZ64KDOHT2QUDESIBS3JLHZN4WXFZVHYK not found on-chain — it h); 0 unspent, 0 dead pending ticket left in store",
       "pass": true,
-      "durationMs": 65,
+      "durationMs": 93,
       "txs": []
     },
     {
@@ -494,9 +494,9 @@
       "category": "Failure & recovery",
       "name": "Low-balance wallet buying more than it can afford",
       "expected": "buy rejects cleanly, no partial unspent tickets",
-      "actual": "~1.2 XLM wallet buying 20 tickets rejected (pool.deposit failed: BatchTooLarge (#10)); 0 unspent, 20 pending left",
+      "actual": "~1.2 XLM wallet buying 20 tickets rejected (insufficient balance to buy 20 ticket(s): wallet GBRKPMRN2T674PECLUPAJQBFMRWLHAJDVIXYGXWG3); 0 unspent, 0 pending left",
       "pass": true,
-      "durationMs": 12703,
+      "durationMs": 10811,
       "txs": []
     },
     {
@@ -504,9 +504,9 @@
       "category": "Failure & recovery",
       "name": "Snapshot missing (loader returns null): event-only fallback",
       "expected": "fresh sync succeeds from events, root verified",
-      "actual": "no snapshot -> event sync to 1956 leaves, root verified",
+      "actual": "no snapshot -> event sync to 2194 leaves, root verified",
       "pass": true,
-      "durationMs": 7655,
+      "durationMs": 9481,
       "txs": []
     },
     {
@@ -516,7 +516,7 @@
       "expected": "sync falls back to events instead of bricking",
       "actual": "corrupt snapshot ignored, event sync verified root (Dec 21 fix holds under stress run)",
       "pass": true,
-      "durationMs": 9790,
+      "durationMs": 11492,
       "txs": []
     },
     {
@@ -524,9 +524,9 @@
       "category": "Failure & recovery",
       "name": "Root-ring eviction forced: 65 real deposit txs between proof and submit",
       "expected": "old proof rejected unknown_root; same ticket re-proved at new root succeeds",
-      "actual": "65 deposit txs in 128804ms (55 concurrent-deposit attempts failed and were retried — distinct wallets contend on pool storage) evicted the proof's root from the 64-root ring; stale proof -> 402 unknown_root (merchant never served it, so no loss here — loss needs serve-then-delay-settle); same ticket re-proved at new root -> 200",
+      "actual": "65 deposit txs in 130297ms (52 concurrent-deposit attempts failed and were retried — distinct wallets contend on pool storage) evicted the proof's root from the 64-root ring; stale proof -> 402 unknown_root (merchant never served it, so no loss here — loss needs serve-then-delay-settle); same ticket re-proved at new root -> 200",
       "pass": true,
-      "durationMs": 161807,
+      "durationMs": 163375,
       "txs": []
     },
     {
@@ -534,11 +534,11 @@
       "category": "Failure & recovery",
       "name": "Settlement after eviction pressure + stats still consistent",
       "expected": "queued proofs settle; pool redeemed count advanced by our settlements",
-      "actual": "settled 1 queued proofs post-eviction; pool now 2021 leaves / 326 redeemed (start 1796/245)",
+      "actual": "settled 1 queued proofs post-eviction; pool now 2259 leaves / 411 redeemed (start 2034/330)",
       "pass": true,
-      "durationMs": 5179,
+      "durationMs": 6180,
       "txs": [
-        "ede8daa43abb8b276e8a6bbe14cb683e7dd312022508fbfd99ac961c5ffca874"
+        "6fdaf83d50fc7892c3d28fa4a82b08f4782f308688b071a2e7e093f361bbe2f8"
       ]
     },
     {
@@ -548,7 +548,7 @@
       "expected": "custom paid route serves on proof, stats payer=unknown",
       "actual": "README-shaped server (price/payTo/pool/asset/vk/settler/queueFile) served custom /paid route on first proof; stats payer=unknown validProofs=1",
       "pass": true,
-      "durationMs": 16182,
+      "durationMs": 15106,
       "txs": []
     },
     {
@@ -556,9 +556,9 @@
       "category": "SDK fitness",
       "name": "Fresh client script from @shadowpass/client README usage only",
       "expected": "child process pays SDK merchant, receipt shows payer hidden",
-      "actual": "README-shaped client paid fresh SDK merchant: status 200, settlement=pending, prove 3018ms, 41 tickets left",
+      "actual": "README-shaped client paid fresh SDK merchant: status 200, settlement=pending, prove 2844ms, 41 tickets left",
       "pass": true,
-      "durationMs": 8268,
+      "durationMs": 9163,
       "txs": []
     },
     {
@@ -568,7 +568,7 @@
       "expected": "buys, asks 3, replay blocked, settles, balance delta = tickets - fee",
       "actual": "CLI agent bought tickets, paid 3 questions (payer hidden), replay blocked, settled with balance delta printed",
       "pass": true,
-      "durationMs": 35629,
+      "durationMs": 36203,
       "txs": []
     },
     {
@@ -576,9 +576,9 @@
       "category": "SDK fitness",
       "name": "SDK READMEs alone are enough for a safe integration",
       "expected": "server README covers validateRequest + settle-endpoint protection; client README covers backup-as-cash + snapshot",
-      "actual": "FAILED: README gaps: server: validateRequest (empty-body ticket burn) — a fresh integrator following the server README puts input validation in the handler, after payment is queued",
-      "pass": false,
-      "durationMs": 4,
+      "actual": "all six integration-safety topics covered in package READMEs",
+      "pass": true,
+      "durationMs": 6,
       "txs": []
     },
     {
@@ -586,9 +586,9 @@
       "category": "Production smoke",
       "name": "Live site routes",
       "expected": "5 routes HTTP 200",
-      "actual": "/ 200 415ms; /app 200 96ms; /app/demo 200 277ms; /app/merchant 200 203ms; /app/chain 200 241ms",
+      "actual": "/ 200 797ms; /app 200 164ms; /app/demo 200 134ms; /app/merchant 200 161ms; /app/chain 200 107ms",
       "pass": true,
-      "durationMs": 1233,
+      "durationMs": 1363,
       "txs": []
     },
     {
@@ -596,9 +596,9 @@
       "category": "Production smoke",
       "name": "Production merchant health + stats (light, no load)",
       "expected": "healthy on current pool, denomination 0.1 XLM, payer unknown",
-      "actual": "/health ok in 650ms on current pool, waiting=0; stats denomination=1000000 payer=unknown",
+      "actual": "/health ok in 501ms on current pool, waiting=0; stats denomination=1000000 payer=unknown",
       "pass": true,
-      "durationMs": 775,
+      "durationMs": 658,
       "txs": []
     },
     {
@@ -606,9 +606,9 @@
       "category": "Production smoke",
       "name": "Live leaf snapshot freshness",
       "expected": "generated <48h ago, leafCount <= pool leaves",
-      "actual": "live snapshot 1610 leaves generated 2026-12-23T09:59:41.789Z (4.4h ago); pool at 2031 leaves — snapshot lags deposits since last daily run, events cover the gap",
+      "actual": "live snapshot 1610 leaves generated 2026-12-23T09:59:41.789Z (5.7h ago); pool at 2269 leaves — snapshot lags deposits since last daily run, events cover the gap",
       "pass": true,
-      "durationMs": 325,
+      "durationMs": 346,
       "txs": []
     },
     {
@@ -616,12 +616,12 @@
       "category": "Production smoke",
       "name": "Production fresh-wallet buy -> ask -> replay -> settle",
       "expected": "judge flow works on production right now",
-      "actual": "fresh wallet bought 3, paid production merchant (prove 2270ms, disclaimer present), replay rejected nullifier_reused, settled 1 proof(s) waiting=0",
+      "actual": "fresh wallet bought 3, paid production merchant (prove 2775ms, disclaimer present), replay rejected nullifier_reused, settled 1 proof(s) waiting=0",
       "pass": true,
-      "durationMs": 22450,
+      "durationMs": 26662,
       "txs": [
-        "de81623fa2a845b43778521bacf708c3184a65f694201edde8c8a6a42b843cd7",
-        "5138c8042361013a0610d114a905143a116b732a7ba9db3403451b44cfc973da"
+        "d2741625035ffe2c0fd6c72eabc1c11a0b5067e2b1e3cbb5cc5c24212dedcf9f",
+        "b2580cfef40d1a9edf97684f5b24ba27b145ec09e17382027b91d5ec8ffd5061"
       ]
     },
     {
@@ -631,7 +631,7 @@
       "expected": "exit 0, 25 passed 0 failed",
       "actual": "verify:evidence 25 passed, 0 failed against public sources",
       "pass": true,
-      "durationMs": 6603,
+      "durationMs": 9442,
       "txs": []
     },
     {
@@ -639,9 +639,9 @@
       "category": "Production smoke",
       "name": "Pool state + anonymity set after stress",
       "expected": "pool grew by stress deposits/settlements; unspent set reported honestly",
-      "actual": "pool 1796 -> 2034 leaves, redeemed 245 -> 330, nominal unspent set 1704 (includes 240 seed + stress tickets whose secrets were discarded — effective anonymity for a real spender is smaller than the headline count)",
+      "actual": "pool 2034 -> 2272 leaves, redeemed 330 -> 415, nominal unspent set 1857 (includes 240 seed + stress tickets whose secrets were discarded — effective anonymity for a real spender is smaller than the headline count)",
       "pass": true,
-      "durationMs": 374,
+      "durationMs": 537,
       "txs": []
     }
   ]

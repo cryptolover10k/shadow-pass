@@ -1,8 +1,8 @@
 # ShadowPass
 
 [![CI](https://github.com/cryptolover10k/shadow-pass/actions/workflows/ci.yml/badge.svg)](https://github.com/cryptolover10k/shadow-pass/actions/workflows/ci.yml)
-![scenarios](https://img.shields.io/badge/scenarios-51%2F51-brightgreen)
-![tests](https://img.shields.io/badge/tests-69%20passing-brightgreen)
+![scenarios](https://img.shields.io/badge/scenarios-100%2F100-brightgreen)
+![tests](https://img.shields.io/badge/tests-72%20passing-brightgreen)
 ![live](https://img.shields.io/badge/live-Stellar%20testnet-7C5CFF)
 ![Soroban](https://img.shields.io/badge/Soroban-BN254%20%2B%20Poseidon-D4FF3A)
 
@@ -29,9 +29,12 @@ the payment is a Groth16 proof, and batched on-chain settlement.
 **Live on Stellar testnet now.** Pool
 [`CDP6VC5I…WUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME)
 (0.1 XLM/ticket, seeded with 240 tickets so early spenders hide among
-many): 482 tickets deposited, 42 redeemed, **440 unspent tickets
-hiding each other** when I re-checked on 2026-12-18 with
-[`npm run verify:evidence`](evidence/README.md). A recorded batch of
+many): 2,511 tickets deposited, 445 redeemed, **2,066 nominally
+unspent tickets** when I re-checked on 2026-12-23 with
+[`npm run verify:evidence`](evidence/README.md) — nominal, because
+that count includes the 240 seed tickets and test tickets whose
+secrets were discarded; the effective set hiding a real spender is
+smaller, as disclosed below. A recorded batch of
 3 proofs settled from the pool to the demo merchant:
 [`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1).
 
@@ -115,11 +118,15 @@ Each finding links to its data and to the check that re-reads it.
    double-spend redeem is rejected by the nullifier check (contract
    error #12, recorded in `deployments/testnet.json`).
    [Scenario #17](docs/test-report-50.md#the-51-scenarios)
-4. **51 scenarios, 17 generated wallets, 51/51.** Buying 1/10/32/33/
-   100 tickets, backup export/import, replay/tamper/wrong-merchant/
-   unknown-root rejection, concurrent spends, settlement batches,
-   production smoke, and a simulated aged-out RPC window — all
-   against the live pool. [Test report](docs/test-report-50.md)
+4. **51 scenarios 51/51, then 100 harder scenarios 100/100, then a
+   48-case stress test.** Buying 1/10/32/33/100/128 tickets, backup
+   export/import, replay/tamper/wrong-merchant/unknown-root
+   rejection, concurrent spends, settlement backlogs, privacy
+   inspection of payload/queue/settlement tx, production smoke, and
+   a simulated aged-out RPC window — all against the live pool.
+   [Test report](docs/test-report-50.md) ·
+   [100 scenarios](docs/FEEDBACK-100-SCENARIOS.md) ·
+   [stress test](docs/FEEDBACK-STRESS-TEST.md)
 5. **The anonymity set is real and disclosed.** The pool was seeded
    with 240 tickets from 12 accounts whose secrets I discarded, so
    seed tickets are unspendable by design and only exist to hide
@@ -158,15 +165,15 @@ linked reports. Timings and fees vary slightly per run.
 
 | What | Measured |
 | --- | --- |
-| Pool right now (re-checked 2026-12-18) | **482 deposited, 42 redeemed, 440 unspent** tickets hiding each other; denomination 0.1 XLM, depth 20 |
+| Pool (re-checked 2026-12-23) | **2,511 deposited, 445 redeemed, 2,066 nominally unspent** (includes 240 seed + discarded-secret test tickets; effective anonymity set is smaller); denomination 0.1 XLM, depth 20 |
 | Proving a ticket spend (depth 20, 5,388 constraints) | **median 2,340ms** in Node (min 2,124 / max 6,374, n=34, 2026-12-17); 2.2–3.0s in the browser |
-| Merchant proof verification (off-chain) | **31–64ms** after boot warm-up (first cold production check was 4,994ms; warm-up fixed it) |
+| Merchant proof verification (off-chain) | **31–64ms** single-request after boot warm-up (first cold production check was 4,994ms; warm-up fixed it); under 24 concurrent pre-proved requests, latency p50 was 3,309ms (2026-12-23 stress) — milliseconds is a single-request figure |
 | Settlement batch | up to **3 proofs/tx** (~101.7M simulated instructions at 3, against the 100M cap — measured, so the cap is 3); fees 101,647 stroops (batch of 1) to 282,693 (batch of 3) on 2026-12-17, and 144,545 to 409,930 on 2026-12-21 — ≈0.0094–0.0137 XLM per proof, ≈9.4–13.7% of a 0.1 XLM ticket (network fees move; both measurements dated) |
 | Deposit | up to **32 tickets/tx** (Poseidon insert cost); clients chunk larger buys automatically |
-| Scenario harness | **51/51 passed**, 17 freshly generated wallets/merchants, latest rerun 2026-12-17 ([report](docs/test-report-50.md)) |
-| Test suites | **44/44** root (`npm test`), **8/8** web, **17/17** pool contract (`cargo test`, in CI) |
-| Evidence re-check | **25 passed, 0 failed** (2026-12-21; first run 2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
-| Leaf snapshot | 1,610 leaves at last refresh (2026-12-21), root-verified, refreshed daily by GitHub Action — `generatedAt` advances daily even with no new deposits, so freshness proves the Action is alive (bot commit → Vercel deploy proven 2026-12-17) |
+| Scenario harnesses | **51/51** (2026-12-17, [report](docs/test-report-50.md)), **100/100** after fixing the 6 findings from a 94/100 first run (2026-12-21, [feedback](docs/FEEDBACK-100-SCENARIOS.md)), **48-case stress test** load/concurrency/privacy (2026-12-23, [feedback](docs/FEEDBACK-STRESS-TEST.md)) |
+| Test suites | **47/47** root (`npm test`), **8/8** web, **17/17** pool contract (`cargo test`, in CI) — 72 total |
+| Evidence re-check | **25 passed, 0 failed** (2026-12-23; first run 2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
+| Leaf snapshot | 2,511 leaves at last refresh (2026-12-23), root-verified, refreshed daily by GitHub Action — `generatedAt` advances daily even with no new deposits, so freshness proves the Action is alive (bot commit → Vercel deploy proven 2026-12-17) |
 
 ### Check it yourself in 90 seconds
 
@@ -189,7 +196,7 @@ linked reports. Timings and fees vary slightly per run.
 
 | Judged on | Where to see it |
 | --- | --- |
-| **Execution:** a working product, end to end | Live app + production merchant; recorded current-pool deposit → 3 paid questions → settlement batch ([`c5bb138b…`](https://stellar.expert/explorer/testnet/tx/c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0) → [`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1)); 51/51 scenarios |
+| **Execution:** a working product, end to end | Live app + production merchant; recorded current-pool deposit → 3 paid questions → settlement batch ([`c5bb138b…`](https://stellar.expert/explorer/testnet/tx/c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0) → [`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1)); 100/100 scenarios, 48-case stress test |
 | **Integration:** Stellar does real work | BN254 Groth16 verification and Poseidon Merkle tree inside the Soroban pool; SAC transfers; deposit events + snapshot sync; x402 v2 scheme. Nothing about the privacy claim is off-chain theatre — the contract re-verifies every proof before paying |
 | **Usefulness:** a problem real users have | x402 makes agent payments public by default; ShadowPass removes the payer trail while keeping per-request pricing. Client/server SDKs drop into an Express API and a `fetch` call |
 | **Craft:** readable code, working demo, documentation | CI green on every push (contracts + JS + web build); [100 findings](docs/findings.md); evidence script anyone can run; honest limits below, including what is unverified |
@@ -319,9 +326,10 @@ harness also reran 51/51). Detail and per-finding fixes:
 [docs/FEEDBACK-100-SCENARIOS.md](docs/FEEDBACK-100-SCENARIOS.md)
 (rerun with `npm run scenarios:100`).
 Stress follow-up 2026-12-23: 48 load/concurrency/privacy/adversarial
-cases against the submitted system — **46/48**, two small findings
-(dead-RPC merchant returns 500 not 502/503; server README omits
-`validateRequest`), documented limits reproduced under load:
+cases against the submitted system — **46/48** first run (dead-RPC
+merchant returned 500 not 503; server README omitted
+`validateRequest`; misleading failure errors), all fixed the same
+day, rerun **48/48**, documented limits reproduced under load:
 [docs/FEEDBACK-STRESS-TEST.md](docs/FEEDBACK-STRESS-TEST.md)
 (rerun with `npm run stress:shadowpass`).
 
@@ -339,7 +347,7 @@ proving min 2,124ms / median 2,340ms / max 6,374ms (n=34, depth 20);
 merchant proof verification 31–64ms after boot warm-up (the first
 production check before warm-up took 4,994ms cold); settlement fees
 101,647 stroops (batch of 1) to 282,693 stroops (batch of 3).
-Existing suites, separately (2026-12-21): `npm test` 44/44, web tests 8/8, pool
+Existing suites, separately (2026-12-23): `npm test` 47/47, web tests 8/8, pool
 cargo tests 17/17. Rerun the 51 with `npm run test:50` (generates
 fresh wallets, ~5 minutes, testnet only), or re-check the headline
 numbers with `npm run verify:evidence`.
@@ -371,6 +379,7 @@ findings: [docs/findings.md](docs/findings.md).
 - **The trusted setup** was done by me for the hackathon; production needs a proper ceremony.
 - **RPC event retention:** deposit events age out of Soroban RPC after ~7 days; cold tree sync then depends on the published leaf snapshot (refreshed daily, root-verified client-side). If the daily snapshot job stopped for over a week, new wallets could not sync until it resumed — existing wallets with a leaf cache would be unaffected.
 - **Freighter** signing is implemented but not yet click-tested against the real extension; the built-in demo wallet is the verified path.
+- **Load ceilings (measured 2026-12-23):** proving is ~2.4s per request on the payer side and concurrent proving in one SDK process serialises on CPU (12 concurrent: p50 27.1s — run one process per agent); settlement drains ~0.6 proofs/s at 3 proofs/tx, so a merchant serving faster accumulates unsettled exposure; the merchant has no rate limiting (a forged-proof flood still let a valid request through, but a public API needs one). Detail: [stress feedback](docs/FEEDBACK-STRESS-TEST.md).
 - **Not audited.** Testnet only, no real funds.
 - **The demo API's answers are canned,** not medical advice.
 
@@ -379,7 +388,7 @@ findings: [docs/findings.md](docs/findings.md).
 ```bash
 npm install
 npm run build
-npm test                   # 41 tests: vectors, stores, 402 parsing, real-proof integration
+npm test                   # 47 tests: vectors, stores, 402 parsing, real-proof integration
 npm run verify:evidence    # re-check headline claims against public RPC/Horizon (no keys)
 npm run merchant           # terminal 1: Private Health AI on http://127.0.0.1:4021
 npm run agent -- --replay  # terminal 2: buy tickets, ask 3, replay demo, settle
