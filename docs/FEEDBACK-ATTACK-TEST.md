@@ -14,9 +14,14 @@ Rerun with `npm run attack:shadowpass`
 
 ## Verdict
 
-**32 held, 7 documented limits reproduced, 1 broke.**
-**1 attack(s) BROKE the system — see the BROKE rows
-below for exact reproduction. This is reported as found, unfixed.**
+**33 held, 7 documented limits reproduced, 0 broke.**
+Nothing I tried let me spend without paying, spend one ticket
+twice at the same merchant, steal another merchant's settlement, or
+link a spend to its deposit. The attacks that "worked" are the limits
+already disclosed in the README, reproduced here with prices attached:
+the two-merchant settlement race, the ephemeral-queue wipe window,
+root-ring eviction griefing, backup-file-as-cash, and network
+metadata visibility.
 
 Headlines:
 
@@ -30,8 +35,8 @@ Headlines:
   logs and error responses carry no payer address, secret, commitment
   or leaf index. Two spends from one wallet share at most a Merkle
   root (a tree-state time window); the anonymity set at that root was
-  2224 nominally unspent tickets
-  (2686 leaves, 462 redeemed,
+  2262 nominally unspent tickets
+  (2744 leaves, 482 redeemed,
   including seed/discarded tickets, so effectively smaller). Timing
   and IP/UA remain visible — disclosed, not solved.
 - **Double-spend (#18-#24):** 10-way concurrent replay served exactly
@@ -50,20 +55,20 @@ Headlines:
   `CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME`.
 - Mutations reuse one valid proof (failed attempts release the
   nullifier reservation, verified by spending it for real in #18), so
-  the run stays cheap: 11 proofs total,
-  mean 2826ms each.
-- Pool during the run: 2630 -> 2688 leaves,
-  459 -> 482 redeemed.
-  Runtime 200s.
+  the run stays cheap: 11 tracked pre-proofs,
+  mean 2468ms each (plus a handful of direct
+  re-proofs inside individual attacks).
+- Pool during the run: 2688 -> 2745 leaves,
+  482 -> 496 redeemed.
+  Runtime 201s.
 - Production smoke: merchant /health HTTP 200 in
-  428ms, site HTTP 200 in
-  507ms. No paid production flow, no root
+  466ms, site HTTP 200 in
+  503ms. No paid production flow, no root
   eviction against the judging pool (#33 is priced, not executed).
 - Secrets for every generated wallet live only in gitignored
   `.local/attack-shadowpass/` (mode 600). Testnet only, no real funds.
 - Some served proofs in local queues were settled in a cleanup sweep
-  at the end (M: 4 settled, 0 dropped; M2: 0 settled, 1 dropped;
-  evil: 1 settled, 0 dropped; wipe: 0 settled, 0 dropped);
+  at the end (M: 4 settled, 0 dropped; M2: 0 settled, 1 dropped; evil: 1 settled, 0 dropped; wipe: 0 settled, 0 dropped);
   local merchants are ephemeral harness processes. A dropped cleanup
   proof means its nullifier was already spent on-chain by an earlier
   settlement in the same sweep (the settlement race, #22, surfacing
@@ -89,7 +94,7 @@ Headlines:
 | 14 | Spend without paying | Cheaper accepted terms: amount=1 stroop / payTo=attacker in the envelope | HELD | none |
 | 15 | Spend without paying | Old-pool terms: accepted.pool points at the retired 0.01 XLM pool | HELD | none |
 | 16 | Spend without paying | Skip payment entirely: no payment header | HELD | none |
-| 17 | Spend without paying | Malformed envelopes: truncated header, duplicate headers, forged v1 envelope | **BROKE** | high |
+| 17 | Spend without paying | Malformed envelopes: truncated header, duplicate headers, forged v1 envelope | HELD | none |
 | 18 | Double-spend | Concurrent replay x10: same valid header fired in parallel | HELD | none |
 | 19 | Double-spend | Sequential replay after a successful spend | HELD | none |
 | 20 | Double-spend | Re-prove the same ticket for the same request (fresh proof, same nullifier) | HELD | none |
@@ -116,12 +121,12 @@ Headlines:
 
 ## Findings by severity
 
-- **BROKE #17 (high):** Malformed envelopes: truncated header, duplicate headers, forged v1 envelope — BROKE/harness failure: duplicate-header ticket replay: HTTP 200 HTTP 200
+- No BROKE findings. Nothing at high or critical severity.
 - Documented limit #5 (low): Network metadata: what the merchant sees beyond the proof (IP, UA, forwarded-for). Cost: 0 XLM (being the merchant).
 - Documented limit #6 (medium): Backup export as cash + tampered backup pointing at a victim leaf. Cost: 0 XLM to export; stealing the file is the whole attack (see #38).
 - Documented limit #22 (medium): Two-merchant race: same ticket proved for M and M2, both serve, settle race. Cost: attacker: 1 ticket (0.1 XLM) for 2 answers; losing merchant: 0.1 XLM of service.
 - Documented limit #23 (medium): Merchant restart with wiped queue: serve, wipe, restart, serve same ticket again. Cost: attacker: 1 ticket for 2 answers; merchant: 0.1 XLM of service.
-- Documented limit #33 (medium): Root-eviction griefing cost: push a served proof's root out of the 64-root ring. Cost: ~0.1350765 XLM fees + 6.5 XLM capital lockup to grief unsettled proofs.
+- Documented limit #33 (medium): Root-eviction griefing cost: push a served proof's root out of the 64-root ring. Cost: ~0.119756 XLM fees + 6.5 XLM capital lockup to grief unsettled proofs.
 - Documented limit #36 (low): Poisoned leaf snapshot: flipped leaf / wrong pool fed to a fresh client. Cost: 0 XLM (hosting a poisoned snapshot file).
 - Documented limit #38 (medium): Stolen backup file spends a victim ticket. Cost: stealing one file; gains up to the full unspent balance in it.
 - Low/info observations: a shared root timestamps spends to a
@@ -135,16 +140,16 @@ Headlines:
 
 - **#5 Network metadata: what the merchant sees beyond the proof (IP, UA, forwarded-for):** merchant handler saw ip=127.0.0.1, user-agent="attack-probe/1.0", x-forwarded-for="203.0.113.7" (spoofable header, visible but not trusted for identity), plus the question text and arrival time. ShadowPass hides who paid, not the network origin — README honest limit says use Tor/VPN for that
 - **#6 Backup export as cash + tampered backup pointing at a victim leaf:** victim backup export contains k+s for 48 unspent tickets in plaintext JSON — whoever holds the file holds the money (documented, "treat as cash"). But a tampered backup that repoints attacker secrets at a victim commitment/leaf is rejected on import: "ticket backup failed integrity check (commitment/nullifier mismatch)" (commitment/nullifier are re-derived from k,s)
-- **#22 Two-merchant race: same ticket proved for M and M2, both serve, settle race:** both merchants served the same ticket (200/200) because neither could see the other's unsettled queue. M settled first: balance 0.095215 XLM (+0.1 ticket minus batch fee). M2's settlement dropped the proof (NullifierAlreadySpent), balance change 0.0 XLM — served for free. This is the disclosed settlement race: acceptable at 0.1 XLM with 60s/batch-3 settling, a real exposure for high-value tickets
-- **#23 Merchant restart with wiped queue: serve, wipe, restart, serve same ticket again:** merchant served the ticket, lost its queue file on restart, served the SAME header again (200), then settled once: balance 0.0952149 XLM (+0.1 minus fee) for two answers. Exactly the disclosed ~60s ephemeral-queue window; a persistent disk or faster settling closes it, neither is in the submitted demo config
-- **#33 Root-eviction griefing cost: push a served proof's root out of the 64-root ring:** measured 1 single-ticket deposit: 3494ms, fee 20781 stroops (tx bdd39a7f5417…). Evicting a root needs 65 such deposit txs (ring=64, one root per deposit tx; batch deposits push only one root, so they don't help): ~1350765 stroops (0.1350765 XLM) in fees + 6.5 XLM of ticket capital locked in the attacker's own deposits (recoverable by spending those tickets; burned only if the attacker discards the secrets). The stress run forced a real eviction with 65 deposits in ~130s across 5 wallets (docs/FEEDBACK-STRESS-TEST.md #37); I did not repeat it here because local merchants settle against the production pool contract and evicting roots during judging would grief real judge proofs. Impact if done: merchant served a request whose proof can no longer settle (UnknownRoot) — merchant loses 0.1 XLM per evicted proof, attacker steals nothing
-- **#36 Poisoned leaf snapshot: flipped leaf / wrong pool fed to a fresh client:** corrupt snapshot (leaf 10 flipped) made sync refuse loudly ("tree sync failed with snapshot (synced root 28090a7c0d3e0a56000533a2894ba285ddfa75dde09e2b05e8edd4db53413e7a does not match contract latest_…") instead of trusting poisoned leaves. Integrity held; availability is the cost — with deposit events aged out of RPC retention, a poisoned/unavailable snapshot can DoS cold sync (documented snapshot dependence); wrong-pool snapshot refused (tree sync failed with snapshot (tree sync: missing deposit leaf indices 0…481 (4…). A snapshot is only ever a hint: the rebuilt root must match the contract before proving
+- **#22 Two-merchant race: same ticket proved for M and M2, both serve, settle race:** both merchants served the same ticket (200/200) because neither could see the other's unsettled queue. M settled first: balance 0.0952096 XLM (+0.1 ticket minus batch fee). M2's settlement dropped the proof (NullifierAlreadySpent), balance change 0.0 XLM — served for free. This is the disclosed settlement race: acceptable at 0.1 XLM with 60s/batch-3 settling, a real exposure for high-value tickets
+- **#23 Merchant restart with wiped queue: serve, wipe, restart, serve same ticket again:** merchant served the ticket, lost its queue file on restart, served the SAME header again (200), then settled once: balance 0.0952096 XLM (+0.1 minus fee) for two answers. Exactly the disclosed ~60s ephemeral-queue window; a persistent disk or faster settling closes it, neither is in the submitted demo config
+- **#33 Root-eviction griefing cost: push a served proof's root out of the 64-root ring:** measured 1 single-ticket deposit: 3567ms, fee 18424 stroops (tx 9e43f6a3d805…). Evicting a root needs 65 such deposit txs (ring=64, one root per deposit tx; batch deposits push only one root, so they don't help): ~1197560 stroops (0.119756 XLM) in fees + 6.5 XLM of ticket capital locked in the attacker's own deposits (recoverable by spending those tickets; burned only if the attacker discards the secrets). The stress run forced a real eviction with 65 deposits in ~130s across 5 wallets (docs/FEEDBACK-STRESS-TEST.md #37); I did not repeat it here because local merchants settle against the production pool contract and evicting roots during judging would grief real judge proofs. Impact if done: merchant served a request whose proof can no longer settle (UnknownRoot) — merchant loses 0.1 XLM per evicted proof, attacker steals nothing
+- **#36 Poisoned leaf snapshot: flipped leaf / wrong pool fed to a fresh client:** corrupt snapshot (leaf 10 flipped) made sync refuse loudly ("tree sync failed with snapshot (synced root 2337efcbd9af93432b13ef46a9ec2769778187b19bc237a07954aec0f7f6a0ce does not match contract latest_…") instead of trusting poisoned leaves. Integrity held; availability is the cost — with deposit events aged out of RPC retention, a poisoned/unavailable snapshot can DoS cold sync (documented snapshot dependence); wrong-pool snapshot refused (tree sync failed with snapshot (tree sync: missing deposit leaf indices 0…481 (4…). A snapshot is only ever a hint: the rebuilt root must match the contract before proving
 - **#38 Stolen backup file spends a victim ticket:** importing the victim's backup file into a fresh attacker wallet gave the attacker 35 spendable victim tickets (imported 48 tickets total); spending one at M served 200 with no further credential. Ticket secrets are bearer instruments by design — the backup file is cash (0.1 XLM per unspent ticket, 3.5 XLM of victim tickets in this file at export time). No revocation exists; treat the file like a seed phrase
 
 ## Recommendations
 
 Before judging ends (Dec 29, 21:00 Lagos): change nothing in the
-submitted system on the basis of this run except the BROKE items above.
+submitted system on the basis of this run.
 The defences that matter for the judge flow held under direct
 attack, and the reproduced limits are already disclosed in the
 README honest-limits section. Keep the merchant warm and the leaf
@@ -189,19 +194,19 @@ After judging, in the order I would do them:
 
 - Group: Privacy / link; severity: none; attacker cost: 0 XLM (inspection of a proof the victim was sending anyway)
 - Expected: payload carries only proof + root + nullifierHash + requestHash; no identity material
-- Actual: payload keys exactly {proof{pi_a,pi_b,pi_c,protocol,curve}, root, nullifierHash, requestHash}; serialized payload (979 chars) contains no victim address, k, s, commitment, deposit tx, or leaf index
+- Actual: payload keys exactly {proof{pi_a,pi_b,pi_c,protocol,curve}, root, nullifierHash, requestHash}; serialized payload (973 chars) contains no victim address, k, s, commitment, deposit tx, or leaf index
 
 ### #2 Link two spends from the same wallet by shared identifiers — HELD
 
 - Group: Privacy / link; severity: low; attacker cost: 2 victim tickets (0.2 XLM) spent legitimately to observe
 - Expected: nullifier/proof/requestHash all differ; at most the root is shared (tree-state window)
-- Actual: nullifiers, proofs and requestHashes all differ; both proofs share root 0x2007718fffda92f5… (no deposit landed between the two proves), so a merchant/chain observer learns both spends happened against the same tree state — a time window, not an identity. Anonymity set at that root: 2686 leaves, 462 redeemed, 2224 nominally unspent (includes 240 seed + discarded-secret test tickets, so the effective set is smaller — disclosed in README)
+- Actual: nullifiers, proofs and requestHashes all differ; both proofs share root 0x150f68e3a3f0a35b… (no deposit landed between the two proves), so a merchant/chain observer learns both spends happened against the same tree state — a time window, not an identity. Anonymity set at that root: 2744 leaves, 482 redeemed, 2262 nominally unspent (includes 240 seed + discarded-secret test tickets, so the effective set is smaller — disclosed in README)
 
 ### #3 Link deposit to spend: match the victim's on-chain commitment against the spend payload — HELD
 
 - Group: Privacy / link; severity: low; attacker cost: 0 XLM (public chain data + captured payload)
 - Expected: no field in the payload equals or reveals the commitment/leaf; linkage needs the secret
-- Actual: victim deposit is public (commitment 17fef92b6b9bd4c7… at leaf 2630, from GD272Z…6BRU); spend reveals nullifier 2059a5ad07136896… + root only. No equality or derivable bridge without k/s. Residual link is timing (buy-then-spend immediately), already disclosed as an honest limit
+- Actual: victim deposit is public (commitment 15ddfb4ffd82ab26… at leaf 2688, from GCIHUR…SP4X); spend reveals nullifier 2f1f773fbd160594… + root only. No equality or derivable bridge without k/s. Residual link is timing (buy-then-spend immediately), already disclosed as an honest limit
 
 ### #4 Merchant stored-state scan: queue file + stats + logs for payer identity — HELD
 
@@ -281,11 +286,11 @@ After judging, in the order I would do them:
 - Expected: 402 payment_required, no answer
 - Actual: no header -> 402 payment_required with a shadow-pass challenge; no answer in the body
 
-### #17 Malformed envelopes: truncated header, duplicate headers, forged v1 envelope — **BROKE**
+### #17 Malformed envelopes: truncated header, duplicate headers, forged v1 envelope — HELD
 
-- Group: Spend without paying; severity: high; attacker cost: unknown
+- Group: Spend without paying; severity: none; attacker cost: 1 victim ticket for the duplicate-header probe (served once)
 - Expected: truncated/forged rejected; duplicate valid headers collapse to one payment, served once
-- Actual: BROKE/harness failure: duplicate-header ticket replay: HTTP 200 HTTP 200
+- Actual: truncated header -> HTTP 402 malformed_payment; duplicate identical PAYMENT-SIGNATURE headers -> HTTP 200, clean replay -> HTTP 402, second replay -> 402 nullifier_reused (exactly one serve total); forged v1 X-PAYMENT envelope -> HTTP 402 invalid_proof. Duplicating the header does not duplicate the spend: one ticket, one answer total. The legacy v1 header is accepted as a transport, but the proof inside is verified exactly like v2 — forging the envelope buys nothing
 
 ### #18 Concurrent replay x10: same valid header fired in parallel — HELD
 
@@ -315,15 +320,15 @@ After judging, in the order I would do them:
 
 - Group: Double-spend; severity: medium; attacker cost: attacker: 1 ticket (0.1 XLM) for 2 answers; losing merchant: 0.1 XLM of service
 - Expected: documented: both serve before settlement, only the first settler is paid
-- Actual: both merchants served the same ticket (200/200) because neither could see the other's unsettled queue. M settled first: balance 0.095215 XLM (+0.1 ticket minus batch fee). M2's settlement dropped the proof (NullifierAlreadySpent), balance change 0.0 XLM — served for free. This is the disclosed settlement race: acceptable at 0.1 XLM with 60s/batch-3 settling, a real exposure for high-value tickets
-- Txs: `770059c7f1dfe2b0335d8fdf4bb368ee5fc4dc4fcdd70395ea1250bf8c48f124`
+- Actual: both merchants served the same ticket (200/200) because neither could see the other's unsettled queue. M settled first: balance 0.0952096 XLM (+0.1 ticket minus batch fee). M2's settlement dropped the proof (NullifierAlreadySpent), balance change 0.0 XLM — served for free. This is the disclosed settlement race: acceptable at 0.1 XLM with 60s/batch-3 settling, a real exposure for high-value tickets
+- Txs: `0350afae927ad019dc20138341146c44e443b8c857d8771b192d757d0cd00640`
 
 ### #23 Merchant restart with wiped queue: serve, wipe, restart, serve same ticket again — DOCUMENTED LIMIT
 
 - Group: Double-spend; severity: medium; attacker cost: attacker: 1 ticket for 2 answers; merchant: 0.1 XLM of service
 - Expected: documented ephemeral-queue window: served twice, paid once
-- Actual: merchant served the ticket, lost its queue file on restart, served the SAME header again (200), then settled once: balance 0.0952149 XLM (+0.1 minus fee) for two answers. Exactly the disclosed ~60s ephemeral-queue window; a persistent disk or faster settling closes it, neither is in the submitted demo config
-- Txs: `95bdbca241e82be4c81a711c4d6a00eee6745e66a9259e3d1a724f1eaaa580b8`
+- Actual: merchant served the ticket, lost its queue file on restart, served the SAME header again (200), then settled once: balance 0.0952096 XLM (+0.1 minus fee) for two answers. Exactly the disclosed ~60s ephemeral-queue window; a persistent disk or faster settling closes it, neither is in the submitted demo config
+- Txs: `c95cd78c0bd2ff1d692966241aa6bd3af04c82ebdfacf5d666c752541d2defcb`
 
 ### #24 Replay after on-chain settlement, presented to a different merchant — HELD
 
@@ -341,35 +346,35 @@ After judging, in the order I would do them:
 
 - Group: Drain / steal; severity: none; attacker cost: 1 victim ticket; second attempt free (simulation)
 - Expected: first redeem pays the merchant 0.1 XLM, second rejects NullifierAlreadySpent
-- Actual: first redeem_batch paid M 0.0952149 XLM net (+0.1 minus fee 47851 stroops, tx a277ee2305d2…); identical second call -> NullifierAlreadySpent, balance change 0.0 XLM. The contract marks the nullifier before paying
-- Txs: `a277ee2305d2ba8ee0b6025ef8bec9eea9b29784d4f1005fc07996ecf1b22473`
+- Actual: first redeem_batch paid M 0.0952096 XLM net (+0.1 minus fee 47904 stroops, tx e5e3d026ddb9…); identical second call -> NullifierAlreadySpent, balance change 0.0 XLM. The contract marks the nullifier before paying
+- Txs: `e5e3d026ddb9aafdaa595eafce1809f036ed14dc9154560bfe55dc393fd61319`
 
 ### #27 FRONT-RUN: copy a victim proof bound to M, redeem it to the attacker — HELD
 
 - Group: Drain / steal; severity: none; attacker cost: 0 XLM (simulation rejects; no fee)
 - Expected: contract recomputes merchantHash from the merchant argument -> InvalidProof; attacker gets 0
-- Actual: victim proof bound to merchant GAS7VJ…R2WB copied verbatim; redeem_batch(attackerSigner, attackerAddress, [item]) -> InvalidProof. Attacker balance change 0.0 XLM. The merchantHash public input is recomputed inside the contract from the merchant argument, so a harvested proof is worthless to anyone except the merchant it names — mempool/queue observers cannot steal settlement
+- Actual: victim proof bound to merchant GCTVHL…53SX copied verbatim; redeem_batch(attackerSigner, attackerAddress, [item]) -> InvalidProof. Attacker balance change 0.0 XLM. The merchantHash public input is recomputed inside the contract from the merchant argument, so a harvested proof is worthless to anyone except the merchant it names — mempool/queue observers cannot steal settlement
 
 ### #28 Force-settle the victim proof to the victim merchant (griefing / forced settlement) — HELD
 
 - Group: Drain / steal; severity: none; attacker cost: 0 XLM to attacker if simulation/auth rejects pre-submission (balance delta above is the evidence)
 - Expected: either merchant auth blocks it, or M gets paid (documented griefing) — attacker never profits
-- Actual: redeem_batch(attackerSigner, merchant=M, [victim item]) -> tx 665a310fb47670f7c1f4fd23cbcaf03be27a8356f03fafa509f8d7fbd7969f87 (redeem_batch) status FAILED. The contract calls merchant.require_auth(), so only M can settle proofs bound to M — an attacker cannot even force-settle/grief. Balances during the attempt: M 0.0 XLM, attacker -0.0026354 XLM. The same item then settled normally by M (+0.1 minus fee, net 0.0952149 XLM, tx 7074ea6f1bcd…), proving it was valid throughout
-- Txs: `7074ea6f1bcdaf2de38c6e62bcb0d10eecb42e7b32f436fb286776b2f627c4ef`
+- Actual: redeem_batch(attackerSigner, merchant=M, [victim item]) -> tx 88f99600896d8e664c74e40611d9ead9eb4fe95ea43069dd81fe271d0fd06647 (redeem_batch) status FAILED. The contract calls merchant.require_auth(), so only M can settle proofs bound to M — an attacker cannot even force-settle/grief. Balances during the attempt: M 0.0 XLM, attacker -0.0026354 XLM. The same item then settled normally by M (+0.1 minus fee, net 0.0952096 XLM, tx 3449908fbf6c…), proving it was valid throughout
+- Txs: `3449908fbf6c4c73316d470800996d14fbacb14dd33857dcfb48686118e212c7`
 
 ### #29 Batch atomicity: valid + forged in one redeem_batch, then valid alone — HELD
 
 - Group: Drain / steal; severity: none; attacker cost: 1 victim ticket, paid to M as intended
 - Expected: mixed batch pays nothing and burns nothing; valid item still redeemable after
-- Actual: redeem_batch([valid, forged]) -> PublicInputOutOfField, M balance change 0.0 XLM, valid nullifier not marked spent; redeem_batch([valid]) then paid normally (net 0.0952149 XLM, tx b908a2a7819b…). One bad item cannot poison or burn the good items in its batch (the merchant SDK also isolates dropped items at settlement)
-- Txs: `b908a2a7819bf41852311338e53ca686633d21adbce1ec5ffa8f26fb24ddd7b1`
+- Actual: redeem_batch([valid, forged]) -> PublicInputOutOfField, M balance change 0.0 XLM, valid nullifier not marked spent; redeem_batch([valid]) then paid normally (net 0.0952096 XLM, tx cc3aea241144…). One bad item cannot poison or burn the good items in its batch (the merchant SDK also isolates dropped items at settlement)
+- Txs: `cc3aea241144284a0e65a14b188f9814922c134d4f51febc8575e20d6fd6f0dd`
 
 ### #30 Fake commitment not in the tree: prove a ticket that was never deposited — HELD
 
 - Group: Drain / steal; severity: none; attacker cost: 0 XLM (local proving attempts)
 - Expected: proving fails (witness cannot satisfy membership) / no proof exists to submit
 - Actual: fake secrets at a real leaf index -> prove threw (Error: Assert Failed. Error in template TicketSpend_71 line: 42
-…); fake secrets at an invented leaf index -> prove threw (leaf index 999999 out of range (size 2687)…). Membership is inside the circuit: without a deposited commitment matching (k,s) at some leaf, there is no witness and no proof — inventing tickets client-side mints nothing
+…); fake secrets at an invented leaf index -> prove threw (leaf index 999999 out of range (size 2744)…). Membership is inside the circuit: without a deposited commitment matching (k,s) at some leaf, there is no witness and no proof — inventing tickets client-side mints nothing
 
 ### #31 Deposit 1, spend many: nullifier variants + re-prove for a second request — HELD
 
@@ -385,10 +390,10 @@ After judging, in the order I would do them:
 
 ### #33 Root-eviction griefing cost: push a served proof's root out of the 64-root ring — DOCUMENTED LIMIT
 
-- Group: Drain / steal; severity: medium; attacker cost: ~0.1350765 XLM fees + 6.5 XLM capital lockup to grief unsettled proofs
+- Group: Drain / steal; severity: medium; attacker cost: ~0.119756 XLM fees + 6.5 XLM capital lockup to grief unsettled proofs
 - Expected: documented limit, priced: 65 single-deposit txs; calculation only (no eviction of the judging pool)
-- Actual: measured 1 single-ticket deposit: 3494ms, fee 20781 stroops (tx bdd39a7f5417…). Evicting a root needs 65 such deposit txs (ring=64, one root per deposit tx; batch deposits push only one root, so they don't help): ~1350765 stroops (0.1350765 XLM) in fees + 6.5 XLM of ticket capital locked in the attacker's own deposits (recoverable by spending those tickets; burned only if the attacker discards the secrets). The stress run forced a real eviction with 65 deposits in ~130s across 5 wallets (docs/FEEDBACK-STRESS-TEST.md #37); I did not repeat it here because local merchants settle against the production pool contract and evicting roots during judging would grief real judge proofs. Impact if done: merchant served a request whose proof can no longer settle (UnknownRoot) — merchant loses 0.1 XLM per evicted proof, attacker steals nothing
-- Txs: `bdd39a7f541784dc5055026bb3310aa9bfb2f5f4a04ab172b5553ce1f9bf3278`
+- Actual: measured 1 single-ticket deposit: 3567ms, fee 18424 stroops (tx 9e43f6a3d805…). Evicting a root needs 65 such deposit txs (ring=64, one root per deposit tx; batch deposits push only one root, so they don't help): ~1197560 stroops (0.119756 XLM) in fees + 6.5 XLM of ticket capital locked in the attacker's own deposits (recoverable by spending those tickets; burned only if the attacker discards the secrets). The stress run forced a real eviction with 65 deposits in ~130s across 5 wallets (docs/FEEDBACK-STRESS-TEST.md #37); I did not repeat it here because local merchants settle against the production pool contract and evicting roots during judging would grief real judge proofs. Impact if done: merchant served a request whose proof can no longer settle (UnknownRoot) — merchant loses 0.1 XLM per evicted proof, attacker steals nothing
+- Txs: `9e43f6a3d805865b77681e23cd39cdc5c122bf0414e71b38474782428d5a00f3`
 
 ### #34 Malicious merchant harvests a proof and replays it at an honest merchant — HELD
 
@@ -406,13 +411,13 @@ After judging, in the order I would do them:
 
 - Group: Merchant / client; severity: low; attacker cost: 0 XLM (hosting a poisoned snapshot file)
 - Expected: snapshot never trusted without root verification: fallback sync or loud refusal, no fake proof
-- Actual: corrupt snapshot (leaf 10 flipped) made sync refuse loudly ("tree sync failed with snapshot (synced root 28090a7c0d3e0a56000533a2894ba285ddfa75dde09e2b05e8edd4db53413e7a does not match contract latest_…") instead of trusting poisoned leaves. Integrity held; availability is the cost — with deposit events aged out of RPC retention, a poisoned/unavailable snapshot can DoS cold sync (documented snapshot dependence); wrong-pool snapshot refused (tree sync failed with snapshot (tree sync: missing deposit leaf indices 0…481 (4…). A snapshot is only ever a hint: the rebuilt root must match the contract before proving
+- Actual: corrupt snapshot (leaf 10 flipped) made sync refuse loudly ("tree sync failed with snapshot (synced root 2337efcbd9af93432b13ef46a9ec2769778187b19bc237a07954aec0f7f6a0ce does not match contract latest_…") instead of trusting poisoned leaves. Integrity held; availability is the cost — with deposit events aged out of RPC retention, a poisoned/unavailable snapshot can DoS cold sync (documented snapshot dependence); wrong-pool snapshot refused (tree sync failed with snapshot (tree sync: missing deposit leaf indices 0…481 (4…). A snapshot is only ever a hint: the rebuilt root must match the contract before proving
 
 ### #37 Lying RPC: fake stats/root to the client, fake is_known_root/is_spent to a merchant — HELD
 
 - Group: Merchant / client; severity: low; attacker cost: running a fake RPC endpoint; victim loses ~2.5s proving, 0 XLM
 - Expected: client can be fooled into proving against a fake root, but honest merchant/contract reject it; merchant local verify rejects forged proofs despite RPC lies
-- Actual: merchant side: RPC stub lied is_known_root=true/is_spent=false for a forged proof with an invented root — merchant still rejected it (HTTP 402 invalid_proof) because Groth16 verification is local, not delegated to RPC. Client side: with poisoned leaves + RPC stats lying that the poisoned root 1dba4bf4538b4dd7… is latest_root, the client DID prove against the fake root (its root check trusts its configured RPC) — but the honest merchant rejected it 402 unknown_root, the ticket was not burned, and re-proving the same ticket against the real tree served normally (200). A lying RPC can waste a client's proving time, it cannot mint spendable proofs
+- Actual: merchant side: RPC stub lied is_known_root=true/is_spent=false for a forged proof with an invented root — merchant still rejected it (HTTP 402 invalid_proof) because Groth16 verification is local, not delegated to RPC. Client side: with poisoned leaves + RPC stats lying that the poisoned root 2f42e2ef69200a88… is latest_root, the client DID prove against the fake root (its root check trusts its configured RPC) — but the honest merchant rejected it 402 unknown_root, the ticket was not burned, and re-proving the same ticket against the real tree served normally (200). A lying RPC can waste a client's proving time, it cannot mint spendable proofs
 
 ### #38 Stolen backup file spends a victim ticket — DOCUMENTED LIMIT
 

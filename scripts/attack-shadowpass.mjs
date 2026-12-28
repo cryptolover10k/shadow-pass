@@ -650,15 +650,22 @@ await attack(17, "Spend without paying", "Malformed envelopes: truncated header,
     const dupText = await dupRes.text();
     let dupJson = {}; try { dupJson = JSON.parse(dupText); } catch {}
     const dupReplay = await postHeader(M.url, dupPre.body, dupGood);
-    assert(dupReplay.res.status === 402 && dupReplay.json.error === "nullifier_reused",
-      `duplicate-header ticket replay: HTTP ${dupReplay.res.status} ${errOf(dupReplay)}`);
+    const dupReplay2 = await postHeader(M.url, dupPre.body, dupGood);
+    // Exactly one serve total across duplicate-header request + replays:
+    // either the duplicate request served (then replays rejected), or it was
+    // rejected as malformed (joined header) and the first clean replay is
+    // the single serve. Two serves = double-spend break.
+    const serves = [dupRes.status, dupReplay.res.status, dupReplay2.res.status].filter((c) => c === 200).length;
+    assert(serves === 1, `duplicate-header probe served ${serves} times (dup=${dupRes.status} replay=${dupReplay.res.status} replay2=${dupReplay2.res.status})`);
+    assert(dupReplay2.res.status === 402 && dupReplay2.json.error === "nullifier_reused",
+      `duplicate-header final replay: HTTP ${dupReplay2.res.status} ${errOf(dupReplay2)}`);
     const parts = [
       `truncated header -> ${assertBlocked(truncated, "truncated")}`,
-      `duplicate identical PAYMENT-SIGNATURE headers -> HTTP ${dupRes.status} (one answer), immediate replay -> 402 nullifier_reused`,
+      `duplicate identical PAYMENT-SIGNATURE headers -> HTTP ${dupRes.status}${dupJson.error ? " " + dupJson.error : ""}, clean replay -> HTTP ${dupReplay.res.status}, second replay -> 402 nullifier_reused (exactly one serve total)`,
       `forged v1 X-PAYMENT envelope -> ${assertBlocked(v1, "forged v1")}`,
     ];
     return {
-      actual: `${parts.join("; ")}. Duplicating the header does not duplicate the spend: one request, one answer, ticket burned once. ` +
+      actual: `${parts.join("; ")}. Duplicating the header does not duplicate the spend: one ticket, one answer total. ` +
         `The legacy v1 header is accepted as a transport, but the proof inside is verified exactly like v2 — forging the envelope buys nothing`,
       cost: "1 victim ticket for the duplicate-header probe (served once)",
     };
