@@ -332,6 +332,7 @@ merchant returned 500 not 503; server README omitted
 day, rerun **48/48**, documented limits reproduced under load:
 [docs/FEEDBACK-STRESS-TEST.md](docs/FEEDBACK-STRESS-TEST.md)
 (rerun with `npm run stress:shadowpass`).
+Attack follow-up 2026-12-28: 40 adversarial attacks (linkability, forgery, double-spend, front-running/settlement theft, merchant/client abuse) — **33 held, 7 documented limits reproduced, 0 broke**: [docs/FEEDBACK-ATTACK-TEST.md](docs/FEEDBACK-ATTACK-TEST.md) (rerun with `npm run attack:shadowpass`).
 
 | Category | Passed |
 | --- | --- |

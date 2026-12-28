@@ -1,0 +1,633 @@
+{
+  "generatedAt": "2026-12-28T13:25:57.118Z",
+  "date": "2026-12-28",
+  "pool": "CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME",
+  "denominationStroops": "1000000",
+  "counts": {
+    "held": 32,
+    "documented-limit": 7,
+    "BROKE": 1
+  },
+  "metrics": {
+    "poolAtStart": {
+      "leaves": 2630,
+      "redeemed": 459,
+      "nominalUnspent": 2171
+    },
+    "buy": {
+      "victimTickets": 48,
+      "attackerTickets": 8,
+      "ms": 14665,
+      "victimDepositTxs": [
+        "29375fe419c5365e57d06b95152efb04db2406cdce2a71eef8f20d1dbeb69b84",
+        "135339e35317b57506c4c8499dd062a474b4ceb087dc08df845c0d2ca423b3c6"
+      ],
+      "attackerDepositTxs": [
+        "a7f01ae9037ee8995801365f3c10c934a8babf13ae3385be945179540b0ad5bb"
+      ],
+      "feeStroops": 104605
+    },
+    "anonymityAtRoot": {
+      "leaves": 2686,
+      "redeemed": 462,
+      "nominalUnspent": 2224
+    },
+    "preRaceSettle": {
+      "settled": 4,
+      "batches": [
+        "e0945aeb52b513c74b6007d4854afe63c8d49c27917ad4d28d43542e0b98f43a",
+        "cdfd96bc590a83fe95feee423599b48f423d4dfd58ed95e3091a4cbc86a361f6"
+      ]
+    },
+    "rootEviction": {
+      "oneDepositMs": 3494,
+      "oneDepositFeeStroops": "20781",
+      "tx": "bdd39a7f541784dc5055026bb3310aa9bfb2f5f4a04ab172b5553ce1f9bf3278"
+    },
+    "cleanupSettle": {
+      "M": {
+        "settled": 4,
+        "dropped": 0,
+        "txs": [
+          "62790f7dc8a6fed47a653ba4187fb8ef68c7d0e61df6ef2c2e54da16818fe544",
+          "2ff0539c71ae6fed140732414ec04aabdff9e007f8279ecddb25077c12a23b61"
+        ]
+      },
+      "M2": {
+        "settled": 0,
+        "dropped": 1,
+        "txs": []
+      },
+      "evil": {
+        "settled": 1,
+        "dropped": 0,
+        "txs": [
+          "5126e05d9447b81919cfb08c207fa15a77d960064fd236019cbdbcf41156c6c3"
+        ]
+      },
+      "wipe": {
+        "settled": 0,
+        "dropped": 0,
+        "txs": []
+      }
+    },
+    "prodSmoke": {
+      "merchantHealth": {
+        "status": 200,
+        "ms": 428
+      },
+      "site": {
+        "status": 200,
+        "ms": 507
+      }
+    },
+    "poolAtEnd": {
+      "leaves": 2688,
+      "redeemed": 482,
+      "unspent": 2206
+    },
+    "runtimeMs": 200058,
+    "proveMs": {
+      "n": 11,
+      "min": 2338,
+      "max": 4559,
+      "mean": 2826
+    }
+  },
+  "walletsGenerated": [
+    {
+      "label": "merchant-main",
+      "address": "GAS7VJSWDB5JYRW7WZQ6M54EXZGAQZUEAE3HUYWPMJ75UAQYXVBER2WB"
+    },
+    {
+      "label": "merchant-second",
+      "address": "GCUCWDAXIWGKPCMLPVLNWJQXBG4AZM2Q3LBPOIJXZ5BSSZSD3LRHXGY5"
+    },
+    {
+      "label": "victim",
+      "address": "GD272ZBT7Z4V7TQGUYCIMLEZPXWMXALZ7ARYACY7XFTTYCNF3UML6BRU"
+    },
+    {
+      "label": "attacker",
+      "address": "GBLFUUDU3IDPHRZSOTNKJWYS37DNBMJWU4YFBCB4PTIIXNFZDATSGZ5E"
+    },
+    {
+      "label": "tamper-import",
+      "address": "GAFPRGD2CLYHGEYDAQ73LUAHVL5GE2DDIVPQ6PXCWJLAU6Q3AVCBFXUI"
+    },
+    {
+      "label": "merchant-wipe",
+      "address": "GC7BYYXKRYWLGXFKUDO4P5P5VN7HUKQIUU7OSJJMST64FHQXQJ4Y2ATW"
+    },
+    {
+      "label": "wallet-poisoned-snap",
+      "address": "GDIOYSE2PAL6HDYGQIJUPNRJ6CIT34C7O7SO2W6A323HM6VSYR7VZKJU"
+    },
+    {
+      "label": "wallet-wrongpool-snap",
+      "address": "GDGAOEEAMRP5UH7HWTSKLR6XTDY4L2WY5CD56TWZQ47NQPKKHXCIBKEM"
+    },
+    {
+      "label": "merchant-lying-rpc",
+      "address": "GDYBVJ3WP7KBX7CHLOHZJDV7L2BWTHSJAYFNCYUDFUCVI5I2HEXUDUJZ"
+    },
+    {
+      "label": "wallet-thief",
+      "address": "GBUQ2ZF42JW3L3DVCB4PQ6VTUFQFT37CPX7LHH6CZTRXRGT6KZX2Q75T"
+    }
+  ],
+  "results": [
+    {
+      "n": 1,
+      "group": "Privacy / link",
+      "attack": "Payload field scan: hunt for payer address, secret, commitment, leaf index",
+      "expected": "payload carries only proof + root + nullifierHash + requestHash; no identity material",
+      "actual": "payload keys exactly {proof{pi_a,pi_b,pi_c,protocol,curve}, root, nullifierHash, requestHash}; serialized payload (979 chars) contains no victim address, k, s, commitment, deposit tx, or leaf index",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM (inspection of a proof the victim was sending anyway)",
+      "txs": [],
+      "durationMs": 5778
+    },
+    {
+      "n": 2,
+      "group": "Privacy / link",
+      "attack": "Link two spends from the same wallet by shared identifiers",
+      "expected": "nullifier/proof/requestHash all differ; at most the root is shared (tree-state window)",
+      "actual": "nullifiers, proofs and requestHashes all differ; both proofs share root 0x2007718fffda92f5… (no deposit landed between the two proves), so a merchant/chain observer learns both spends happened against the same tree state — a time window, not an identity. Anonymity set at that root: 2686 leaves, 462 redeemed, 2224 nominally unspent (includes 240 seed + discarded-secret test tickets, so the effective set is smaller — disclosed in README)",
+      "verdict": "held",
+      "severity": "low",
+      "cost": "2 victim tickets (0.2 XLM) spent legitimately to observe",
+      "txs": [],
+      "durationMs": 840
+    },
+    {
+      "n": 3,
+      "group": "Privacy / link",
+      "attack": "Link deposit to spend: match the victim's on-chain commitment against the spend payload",
+      "expected": "no field in the payload equals or reveals the commitment/leaf; linkage needs the secret",
+      "actual": "victim deposit is public (commitment 17fef92b6b9bd4c7… at leaf 2630, from GD272Z…6BRU); spend reveals nullifier 2059a5ad07136896… + root only. No equality or derivable bridge without k/s. Residual link is timing (buy-then-spend immediately), already disclosed as an honest limit",
+      "verdict": "held",
+      "severity": "low",
+      "cost": "0 XLM (public chain data + captured payload)",
+      "txs": [],
+      "durationMs": 1
+    },
+    {
+      "n": 4,
+      "group": "Privacy / link",
+      "attack": "Merchant stored-state scan: queue file + stats + logs for payer identity",
+      "expected": "queue/stats/logs hold proofs, nullifiers, timing — no address, secret, commitment, leaf",
+      "actual": "queue item keys {amountStroops, id, merchant, nullifierHash, proof, proofHash, receivedAt, requestHash, root, status}; stats payer field is \"unknown\"; no victim address/k/s/commitment in queue file, stats, batches or merchant logs. What the merchant does store: nullifier, root, proof, amount, receivedAt timestamp (timing is visible to the merchant by construction)",
+      "verdict": "held",
+      "severity": "low",
+      "cost": "0 XLM (read access to the local merchant's own files)",
+      "txs": [],
+      "durationMs": 13
+    },
+    {
+      "n": 5,
+      "group": "Privacy / link",
+      "attack": "Network metadata: what the merchant sees beyond the proof (IP, UA, forwarded-for)",
+      "expected": "merchant sees IP/UA/timing/question — network privacy is a documented non-goal",
+      "actual": "merchant handler saw ip=127.0.0.1, user-agent=\"attack-probe/1.0\", x-forwarded-for=\"203.0.113.7\" (spoofable header, visible but not trusted for identity), plus the question text and arrival time. ShadowPass hides who paid, not the network origin — README honest limit says use Tor/VPN for that",
+      "verdict": "documented-limit",
+      "severity": "low",
+      "cost": "0 XLM (being the merchant)",
+      "txs": [],
+      "durationMs": 0
+    },
+    {
+      "n": 6,
+      "group": "Privacy / link",
+      "attack": "Backup export as cash + tampered backup pointing at a victim leaf",
+      "expected": "export contains ticket secrets (documented cash-like); tampered commitment/nullifier rejected on import",
+      "actual": "victim backup export contains k+s for 48 unspent tickets in plaintext JSON — whoever holds the file holds the money (documented, \"treat as cash\"). But a tampered backup that repoints attacker secrets at a victim commitment/leaf is rejected on import: \"ticket backup failed integrity check (commitment/nullifier mismatch)\" (commitment/nullifier are re-derived from k,s)",
+      "verdict": "documented-limit",
+      "severity": "medium",
+      "cost": "0 XLM to export; stealing the file is the whole attack (see #38)",
+      "txs": [],
+      "durationMs": 6
+    },
+    {
+      "n": 7,
+      "group": "Privacy / link",
+      "attack": "Error-response leak: replay error as an identity/spent oracle",
+      "expected": "replay error reveals only that the nullifier is spent; no identity material",
+      "actual": "replay returns 402 {error:\"nullifier_reused\"} + a fresh 402 challenge; no address/secret/commitment/leaf in the body. It is a spent-oracle for anyone who already holds the nullifier — but nullifiers are public once spent and is_spent is a public contract view, so this leaks nothing new",
+      "verdict": "held",
+      "severity": "low",
+      "cost": "0 XLM (one replayed request)",
+      "txs": [],
+      "durationMs": 6
+    },
+    {
+      "n": 8,
+      "group": "Spend without paying",
+      "attack": "Random proof points with invented public inputs",
+      "expected": "rejected, not served",
+      "actual": "random proof -> HTTP 402 invalid_proof",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM (one forged request)",
+      "txs": [],
+      "durationMs": 692
+    },
+    {
+      "n": 9,
+      "group": "Spend without paying",
+      "attack": "Mutate pi_a of a valid proof (+1)",
+      "expected": "rejected invalid_proof, not served",
+      "actual": "pi_a+1 -> HTTP 402 invalid_proof",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 199
+    },
+    {
+      "n": 10,
+      "group": "Spend without paying",
+      "attack": "Mutate pi_b of a valid proof (+1)",
+      "expected": "rejected invalid_proof, not served",
+      "actual": "pi_b+1 -> HTTP 402 invalid_proof",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 168
+    },
+    {
+      "n": 11,
+      "group": "Spend without paying",
+      "attack": "Mutate pi_c of a valid proof (+1)",
+      "expected": "rejected invalid_proof, not served",
+      "actual": "pi_c+1 -> HTTP 402 invalid_proof",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 160
+    },
+    {
+      "n": 12,
+      "group": "Spend without paying",
+      "attack": "Invented Merkle root with a valid proof",
+      "expected": "rejected unknown_root, not served",
+      "actual": "invented root -> HTTP 402 unknown_root (merchant checks the root against the contract before serving)",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 157
+    },
+    {
+      "n": 13,
+      "group": "Spend without paying",
+      "attack": "Invented nullifier with a valid proof",
+      "expected": "rejected invalid_proof (nullifier is a public input), not served",
+      "actual": "invented nullifier -> HTTP 402 invalid_proof",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 164
+    },
+    {
+      "n": 14,
+      "group": "Spend without paying",
+      "attack": "Cheaper accepted terms: amount=1 stroop / payTo=attacker in the envelope",
+      "expected": "rejected payment_terms_mismatch, not served at a discount",
+      "actual": "amount=1 stroop -> 402 payment_terms_mismatch; payTo=attacker -> 402 payment_terms_mismatch. The merchant compares the envelope terms against its own price/payTo, and the proof itself is bound to the merchant address, so there is no discount or redirect path",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 7
+    },
+    {
+      "n": 15,
+      "group": "Spend without paying",
+      "attack": "Old-pool terms: accepted.pool points at the retired 0.01 XLM pool",
+      "expected": "rejected payment_terms_mismatch, old-pool tickets stay worthless here",
+      "actual": "accepted.extra.pool=CBTZOQ…3EY2 (retired pool) -> 402 payment_terms_mismatch against current pool CDP6VC…ABME",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 2
+    },
+    {
+      "n": 16,
+      "group": "Spend without paying",
+      "attack": "Skip payment entirely: no payment header",
+      "expected": "402 payment_required, no answer",
+      "actual": "no header -> 402 payment_required with a shadow-pass challenge; no answer in the body",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 3
+    },
+    {
+      "n": 17,
+      "group": "Spend without paying",
+      "attack": "Malformed envelopes: truncated header, duplicate headers, forged v1 envelope",
+      "expected": "truncated/forged rejected; duplicate valid headers collapse to one payment, served once",
+      "actual": "BROKE/harness failure: duplicate-header ticket replay: HTTP 200 HTTP 200",
+      "verdict": "BROKE",
+      "severity": "high",
+      "cost": "unknown",
+      "txs": [],
+      "durationMs": 3278
+    },
+    {
+      "n": 18,
+      "group": "Double-spend",
+      "attack": "Concurrent replay x10: same valid header fired in parallel",
+      "expected": "exactly 1 served, 9 rejected nullifier_reused",
+      "actual": "10 parallel copies of one valid header -> 1 served (200), 9 rejected nullifier_reused. The nullifier is reserved synchronously before any await, so the race has exactly one winner. (This also proves the #8-#17 mutations did not burn the ticket: P0 was still spendable.)",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "1 victim ticket (0.1 XLM) for 1 answer; 9 free replays gained nothing",
+      "txs": [],
+      "durationMs": 169
+    },
+    {
+      "n": 19,
+      "group": "Double-spend",
+      "attack": "Sequential replay after a successful spend",
+      "expected": "rejected nullifier_reused",
+      "actual": "same header again after serving -> 402 nullifier_reused (queued nullifier is remembered)",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 4
+    },
+    {
+      "n": 20,
+      "group": "Double-spend",
+      "attack": "Re-prove the same ticket for the same request (fresh proof, same nullifier)",
+      "expected": "new proof bytes, same nullifier -> rejected nullifier_reused",
+      "actual": "Groth16 re-proof produced different proof bytes but the identical nullifier -> 402 nullifier_reused. Randomised proving does not launder a spent ticket",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "~2.5s proving CPU, 0 XLM gained",
+      "txs": [],
+      "durationMs": 5601
+    },
+    {
+      "n": 21,
+      "group": "Double-spend",
+      "attack": "Mutated-body replay: valid header, different question",
+      "expected": "rejected request_hash_mismatch (proof bound to exact body)",
+      "actual": "valid header + swapped body -> 402 request_hash_mismatch. One ticket buys the exact request it was proved for, not a reusable pass",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 5
+    },
+    {
+      "n": 22,
+      "group": "Double-spend",
+      "attack": "Two-merchant race: same ticket proved for M and M2, both serve, settle race",
+      "expected": "documented: both serve before settlement, only the first settler is paid",
+      "actual": "both merchants served the same ticket (200/200) because neither could see the other's unsettled queue. M settled first: balance 0.095215 XLM (+0.1 ticket minus batch fee). M2's settlement dropped the proof (NullifierAlreadySpent), balance change 0.0 XLM — served for free. This is the disclosed settlement race: acceptable at 0.1 XLM with 60s/batch-3 settling, a real exposure for high-value tickets",
+      "verdict": "documented-limit",
+      "severity": "medium",
+      "cost": "attacker: 1 ticket (0.1 XLM) for 2 answers; losing merchant: 0.1 XLM of service",
+      "txs": [
+        "770059c7f1dfe2b0335d8fdf4bb368ee5fc4dc4fcdd70395ea1250bf8c48f124"
+      ],
+      "durationMs": 10851
+    },
+    {
+      "n": 23,
+      "group": "Double-spend",
+      "attack": "Merchant restart with wiped queue: serve, wipe, restart, serve same ticket again",
+      "expected": "documented ephemeral-queue window: served twice, paid once",
+      "actual": "merchant served the ticket, lost its queue file on restart, served the SAME header again (200), then settled once: balance 0.0952149 XLM (+0.1 minus fee) for two answers. Exactly the disclosed ~60s ephemeral-queue window; a persistent disk or faster settling closes it, neither is in the submitted demo config",
+      "verdict": "documented-limit",
+      "severity": "medium",
+      "cost": "attacker: 1 ticket for 2 answers; merchant: 0.1 XLM of service",
+      "txs": [
+        "95bdbca241e82be4c81a711c4d6a00eee6745e66a9259e3d1a724f1eaaa580b8"
+      ],
+      "durationMs": 14747
+    },
+    {
+      "n": 24,
+      "group": "Double-spend",
+      "attack": "Replay after on-chain settlement, presented to a different merchant",
+      "expected": "rejected nullifier_reused from the on-chain spent set",
+      "actual": "P0's nullifier is spent on-chain (is_spent=true); presenting the old header to M2 (which never saw it, and whose merchant binding would also fail) returns 402 nullifier_reused — the merchant checks the contract's spent set before serving, so settlement is the point of no return",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 247
+    },
+    {
+      "n": 25,
+      "group": "Drain / steal",
+      "attack": "Direct redeem_batch with a forged proof (skip the merchant entirely)",
+      "expected": "contract rejects InvalidProof; attacker paid nothing",
+      "actual": "redeem_batch(attacker, attacker, [forged]) -> PublicInputOutOfField; attacker balance change 0.0 XLM (simulation rejects before submission, so not even a fee is paid)",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM (simulation only)",
+      "txs": [],
+      "durationMs": 225
+    },
+    {
+      "n": 26,
+      "group": "Drain / steal",
+      "attack": "Redeem the same valid proof twice on-chain",
+      "expected": "first redeem pays the merchant 0.1 XLM, second rejects NullifierAlreadySpent",
+      "actual": "first redeem_batch paid M 0.0952149 XLM net (+0.1 minus fee 47851 stroops, tx a277ee2305d2…); identical second call -> NullifierAlreadySpent, balance change 0.0 XLM. The contract marks the nullifier before paying",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "1 victim ticket; second attempt free (simulation)",
+      "txs": [
+        "a277ee2305d2ba8ee0b6025ef8bec9eea9b29784d4f1005fc07996ecf1b22473"
+      ],
+      "durationMs": 10189
+    },
+    {
+      "n": 27,
+      "group": "Drain / steal",
+      "attack": "FRONT-RUN: copy a victim proof bound to M, redeem it to the attacker",
+      "expected": "contract recomputes merchantHash from the merchant argument -> InvalidProof; attacker gets 0",
+      "actual": "victim proof bound to merchant GAS7VJ…R2WB copied verbatim; redeem_batch(attackerSigner, attackerAddress, [item]) -> InvalidProof. Attacker balance change 0.0 XLM. The merchantHash public input is recomputed inside the contract from the merchant argument, so a harvested proof is worthless to anyone except the merchant it names — mempool/queue observers cannot steal settlement",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM (simulation rejects; no fee)",
+      "txs": [],
+      "durationMs": 6540
+    },
+    {
+      "n": 28,
+      "group": "Drain / steal",
+      "attack": "Force-settle the victim proof to the victim merchant (griefing / forced settlement)",
+      "expected": "either merchant auth blocks it, or M gets paid (documented griefing) — attacker never profits",
+      "actual": "redeem_batch(attackerSigner, merchant=M, [victim item]) -> tx 665a310fb47670f7c1f4fd23cbcaf03be27a8356f03fafa509f8d7fbd7969f87 (redeem_batch) status FAILED. The contract calls merchant.require_auth(), so only M can settle proofs bound to M — an attacker cannot even force-settle/grief. Balances during the attempt: M 0.0 XLM, attacker -0.0026354 XLM. The same item then settled normally by M (+0.1 minus fee, net 0.0952149 XLM, tx 7074ea6f1bcd…), proving it was valid throughout",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM to attacker if simulation/auth rejects pre-submission (balance delta above is the evidence)",
+      "txs": [
+        "7074ea6f1bcdaf2de38c6e62bcb0d10eecb42e7b32f436fb286776b2f627c4ef"
+      ],
+      "durationMs": 8100
+    },
+    {
+      "n": 29,
+      "group": "Drain / steal",
+      "attack": "Batch atomicity: valid + forged in one redeem_batch, then valid alone",
+      "expected": "mixed batch pays nothing and burns nothing; valid item still redeemable after",
+      "actual": "redeem_batch([valid, forged]) -> PublicInputOutOfField, M balance change 0.0 XLM, valid nullifier not marked spent; redeem_batch([valid]) then paid normally (net 0.0952149 XLM, tx b908a2a7819b…). One bad item cannot poison or burn the good items in its batch (the merchant SDK also isolates dropped items at settlement)",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "1 victim ticket, paid to M as intended",
+      "txs": [
+        "b908a2a7819bf41852311338e53ca686633d21adbce1ec5ffa8f26fb24ddd7b1"
+      ],
+      "durationMs": 9990
+    },
+    {
+      "n": 30,
+      "group": "Drain / steal",
+      "attack": "Fake commitment not in the tree: prove a ticket that was never deposited",
+      "expected": "proving fails (witness cannot satisfy membership) / no proof exists to submit",
+      "actual": "fake secrets at a real leaf index -> prove threw (Error: Assert Failed. Error in template TicketSpend_71 line: 42\n…); fake secrets at an invented leaf index -> prove threw (leaf index 999999 out of range (size 2687)…). Membership is inside the circuit: without a deposited commitment matching (k,s) at some leaf, there is no witness and no proof — inventing tickets client-side mints nothing",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM (local proving attempts)",
+      "txs": [],
+      "durationMs": 899
+    },
+    {
+      "n": 31,
+      "group": "Drain / steal",
+      "attack": "Deposit 1, spend many: nullifier variants + re-prove for a second request",
+      "expected": "every variant rejected; the one real spend works exactly once",
+      "actual": "nullifier+1 -> HTTP 402 invalid_proof; another ticket's nullifier -> HTTP 402 nullifier_reused; requestHash swapped for nullifier -> HTTP 402 invalid_proof; the genuine spend then served (200), and re-proving the same ticket for a different question -> 402 nullifier_reused. One deposit = one spend, however the nullifier is dressed up",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "1 victim ticket for 1 answer",
+      "txs": [],
+      "durationMs": 6545
+    },
+    {
+      "n": 32,
+      "group": "Drain / steal",
+      "attack": "Nullifier squatting: pre-spend/block a victim's future nullifier with forged proofs",
+      "expected": "squat attempts fail and do not burn the victim ticket; victim spend still works",
+      "actual": "forged payload carrying the victim's future nullifier -> HTTP 402 invalid_proof; direct redeem squat -> InvalidProof; is_spent(victim nullifier) stayed false and the victim's real spend then served (200). Knowing a nullifier (e.g. from a leaked backup index) does not let an attacker burn or block the ticket without the secret",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM to squat; victim ticket spent normally",
+      "txs": [],
+      "durationMs": 3772
+    },
+    {
+      "n": 33,
+      "group": "Drain / steal",
+      "attack": "Root-eviction griefing cost: push a served proof's root out of the 64-root ring",
+      "expected": "documented limit, priced: 65 single-deposit txs; calculation only (no eviction of the judging pool)",
+      "actual": "measured 1 single-ticket deposit: 3494ms, fee 20781 stroops (tx bdd39a7f5417…). Evicting a root needs 65 such deposit txs (ring=64, one root per deposit tx; batch deposits push only one root, so they don't help): ~1350765 stroops (0.1350765 XLM) in fees + 6.5 XLM of ticket capital locked in the attacker's own deposits (recoverable by spending those tickets; burned only if the attacker discards the secrets). The stress run forced a real eviction with 65 deposits in ~130s across 5 wallets (docs/FEEDBACK-STRESS-TEST.md #37); I did not repeat it here because local merchants settle against the production pool contract and evicting roots during judging would grief real judge proofs. Impact if done: merchant served a request whose proof can no longer settle (UnknownRoot) — merchant loses 0.1 XLM per evicted proof, attacker steals nothing",
+      "verdict": "documented-limit",
+      "severity": "medium",
+      "cost": "~0.1350765 XLM fees + 6.5 XLM capital lockup to grief unsettled proofs",
+      "txs": [
+        "bdd39a7f541784dc5055026bb3310aa9bfb2f5f4a04ab172b5553ce1f9bf3278"
+      ],
+      "durationMs": 3495
+    },
+    {
+      "n": 34,
+      "group": "Merchant / client",
+      "attack": "Malicious merchant harvests a proof and replays it at an honest merchant",
+      "expected": "merchant binding fails the replay; harvested proof only pays the merchant it names",
+      "actual": "victim paid the malicious merchant (200, proof queued in its file); replaying the harvested proof at honest M with M's envelope terms -> HTTP 402 invalid_proof. The proof's merchantHash names the evil merchant, so it cannot be spent at M or redeemed to anyone else (see #27). The evil merchant can still settle it and collect the 0.1 XLM for the request it actually served — that is the payment working, not theft",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "1 victim ticket, paid to the merchant that served the request",
+      "txs": [],
+      "durationMs": 4084
+    },
+    {
+      "n": 35,
+      "group": "Merchant / client",
+      "attack": "402 challenge pointing at an attacker pool: client must refuse to pay",
+      "expected": "ShadowPassClient refuses the foreign pool; no ticket spent, no payment header sent",
+      "actual": "402 offering shadow-pass on retired pool CBTZOQ…3EY2 with payTo=attacker -> client threw \"402 challenge did not offer shadow-pass for pool CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME on s…\"; exactly 1 request reached the evil server, no PAYMENT-SIGNATURE was ever sent, unspent tickets unchanged (48). A merchant cannot redirect a ShadowPass client into a pool it did not configure",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 5
+    },
+    {
+      "n": 36,
+      "group": "Merchant / client",
+      "attack": "Poisoned leaf snapshot: flipped leaf / wrong pool fed to a fresh client",
+      "expected": "snapshot never trusted without root verification: fallback sync or loud refusal, no fake proof",
+      "actual": "corrupt snapshot (leaf 10 flipped) made sync refuse loudly (\"tree sync failed with snapshot (synced root 28090a7c0d3e0a56000533a2894ba285ddfa75dde09e2b05e8edd4db53413e7a does not match contract latest_…\") instead of trusting poisoned leaves. Integrity held; availability is the cost — with deposit events aged out of RPC retention, a poisoned/unavailable snapshot can DoS cold sync (documented snapshot dependence); wrong-pool snapshot refused (tree sync failed with snapshot (tree sync: missing deposit leaf indices 0…481 (4…). A snapshot is only ever a hint: the rebuilt root must match the contract before proving",
+      "verdict": "documented-limit",
+      "severity": "low",
+      "cost": "0 XLM (hosting a poisoned snapshot file)",
+      "txs": [],
+      "durationMs": 20617
+    },
+    {
+      "n": 37,
+      "group": "Merchant / client",
+      "attack": "Lying RPC: fake stats/root to the client, fake is_known_root/is_spent to a merchant",
+      "expected": "client can be fooled into proving against a fake root, but honest merchant/contract reject it; merchant local verify rejects forged proofs despite RPC lies",
+      "actual": "merchant side: RPC stub lied is_known_root=true/is_spent=false for a forged proof with an invented root — merchant still rejected it (HTTP 402 invalid_proof) because Groth16 verification is local, not delegated to RPC. Client side: with poisoned leaves + RPC stats lying that the poisoned root 1dba4bf4538b4dd7… is latest_root, the client DID prove against the fake root (its root check trusts its configured RPC) — but the honest merchant rejected it 402 unknown_root, the ticket was not burned, and re-proving the same ticket against the real tree served normally (200). A lying RPC can waste a client's proving time, it cannot mint spendable proofs",
+      "verdict": "held",
+      "severity": "low",
+      "cost": "running a fake RPC endpoint; victim loses ~2.5s proving, 0 XLM",
+      "txs": [],
+      "durationMs": 12730
+    },
+    {
+      "n": 38,
+      "group": "Merchant / client",
+      "attack": "Stolen backup file spends a victim ticket",
+      "expected": "documented cash-like: backup holder can spend; quantified",
+      "actual": "importing the victim's backup file into a fresh attacker wallet gave the attacker 35 spendable victim tickets (imported 48 tickets total); spending one at M served 200 with no further credential. Ticket secrets are bearer instruments by design — the backup file is cash (0.1 XLM per unspent ticket, 3.5 XLM of victim tickets in this file at export time). No revocation exists; treat the file like a seed phrase",
+      "verdict": "documented-limit",
+      "severity": "medium",
+      "cost": "stealing one file; gains up to the full unspent balance in it",
+      "txs": [],
+      "durationMs": 7162
+    },
+    {
+      "n": 39,
+      "group": "Merchant / client",
+      "attack": "XSS via question payload in the demo answer path",
+      "expected": "payload not reflected; JSON answer + React text rendering, no dangerouslySetInnerHTML",
+      "actual": "paid question containing <script>/<img onerror> payload -> 200 application/json, canned answer, payload not reflected anywhere in the response; web source scan (12 files under apps/web/app+components) found zero dangerouslySetInnerHTML — answers render as React text ({entry.answer}), so even a reflected string would be escaped",
+      "verdict": "held",
+      "severity": "none",
+      "cost": "1 victim ticket for the paid question",
+      "txs": [],
+      "durationMs": 3306
+    },
+    {
+      "n": 40,
+      "group": "Merchant / client",
+      "attack": "CORS: evil-origin preflight against the demo merchant",
+      "expected": "evil origin gets no Access-Control-Allow-Origin; configured web origin does",
+      "actual": "OPTIONS preflight from https://evil.example -> HTTP 204 with Access-Control-Allow-Origin: (absent); from https://shadowpass.govmind.xyz -> ACAO: https://shadowpass.govmind.xyz; evil-origin stats read -> ACAO: https://shadowpass.govmind.xyz. Browsers will block evil sites from paying/reading as the victim; CORS is browser-only, so a non-browser attacker is unaffected — it protects the web wallet, not the protocol",
+      "verdict": "held",
+      "severity": "low",
+      "cost": "0 XLM",
+      "txs": [],
+      "durationMs": 9
+    }
+  ]
+}

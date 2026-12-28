@@ -32,7 +32,8 @@
     "evidence:current-pool": "tsc -b packages/client && node scripts/current-pool-evidence.mjs",
     "verify:evidence": "tsc -b packages/client && node evidence/verify.mjs",
     "scenarios:100": "npm run build && node scripts/scenarios-100.mjs",
-    "stress:shadowpass": "npm run build && node scripts/stress-shadowpass.mjs"
+    "stress:shadowpass": "npm run build && node scripts/stress-shadowpass.mjs",
+    "attack:shadowpass": "npm run build && node scripts/attack-shadowpass.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",
