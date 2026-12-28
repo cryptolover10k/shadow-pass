@@ -29,8 +29,8 @@ the payment is a Groth16 proof, and batched on-chain settlement.
 **Live on Stellar testnet now.** Pool
 [`CDP6VC5I…WUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME)
 (0.1 XLM/ticket, seeded with 240 tickets so early spenders hide among
-many): 2,511 tickets deposited, 445 redeemed, **2,066 nominally
-unspent tickets** when I re-checked on 2026-12-23 with
+many): 2,517 tickets deposited, 449 redeemed, **2,068 nominally
+unspent tickets** when I re-checked on 2026-12-28 with
 [`npm run verify:evidence`](evidence/README.md) — nominal, because
 that count includes the 240 seed tickets and test tickets whose
 secrets were discarded; the effective set hiding a real spender is
@@ -165,15 +165,15 @@ linked reports. Timings and fees vary slightly per run.
 
 | What | Measured |
 | --- | --- |
-| Pool (re-checked 2026-12-23) | **2,511 deposited, 445 redeemed, 2,066 nominally unspent** (includes 240 seed + discarded-secret test tickets; effective anonymity set is smaller); denomination 0.1 XLM, depth 20 |
+| Pool (re-checked 2026-12-28) | **2,517 deposited, 449 redeemed, 2,068 nominally unspent** (includes 240 seed + discarded-secret test tickets; effective anonymity set is smaller); denomination 0.1 XLM, depth 20 |
 | Proving a ticket spend (depth 20, 5,388 constraints) | **median 2,340ms** in Node (min 2,124 / max 6,374, n=34, 2026-12-17); 2.2–3.0s in the browser |
 | Merchant proof verification (off-chain) | **31–64ms** single-request after boot warm-up (first cold production check was 4,994ms; warm-up fixed it); under 24 concurrent pre-proved requests, latency p50 was 3,309ms (2026-12-23 stress) — milliseconds is a single-request figure |
 | Settlement batch | up to **3 proofs/tx** (~101.7M simulated instructions at 3, against the 100M cap — measured, so the cap is 3); fees 101,647 stroops (batch of 1) to 282,693 (batch of 3) on 2026-12-17, and 144,545 to 409,930 on 2026-12-21 — ≈0.0094–0.0137 XLM per proof, ≈9.4–13.7% of a 0.1 XLM ticket (network fees move; both measurements dated) |
 | Deposit | up to **32 tickets/tx** (Poseidon insert cost); clients chunk larger buys automatically |
 | Scenario harnesses | **51/51** (2026-12-17, [report](docs/test-report-50.md)), **100/100** after fixing the 6 findings from a 94/100 first run (2026-12-21, [feedback](docs/FEEDBACK-100-SCENARIOS.md)), **48-case stress test** load/concurrency/privacy (2026-12-23, [feedback](docs/FEEDBACK-STRESS-TEST.md)) |
 | Test suites | **47/47** root (`npm test`), **8/8** web, **17/17** pool contract (`cargo test`, in CI) — 72 total |
-| Evidence re-check | **25 passed, 0 failed** (2026-12-23; first run 2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
-| Leaf snapshot | 2,511 leaves at last refresh (2026-12-23), root-verified, refreshed daily by GitHub Action — `generatedAt` advances daily even with no new deposits, so freshness proves the Action is alive (bot commit → Vercel deploy proven 2026-12-17) |
+| Evidence re-check | **25 passed, 0 failed** (2026-12-28; first run 2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
+| Leaf snapshot | 2,514 leaves at last refresh (generated 2026-12-27 by the daily Action; re-checked 2026-12-28), root-verified, refreshed daily by GitHub Action — `generatedAt` advances daily even with no new deposits, so freshness proves the Action is alive (bot commit → Vercel deploy proven 2026-12-17) |
 
 ### Check it yourself in 90 seconds
 
