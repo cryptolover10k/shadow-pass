@@ -65,6 +65,28 @@ export default async function LandingPage() {
         </p>
       </section>
 
+      <section className="section" aria-labelledby="proof-strip" style={{ paddingTop: 0 }}>
+        <h2 id="proof-strip">Tested against the live pool, then attacked</h2>
+        <p className="sub">Every report is in the repo with its harness, so a judge can rerun it.</p>
+        <div className="grid-3">
+          {[
+            ["100/100 scenarios", "Wallet, payment, settlement, crypto and production flows against the live pool, after fixing the 6 findings from a 94/100 first run.", "docs/FEEDBACK-100-SCENARIOS.md"],
+            ["48/48 stress cases", "Concurrency, settlement backlog drain, privacy inspection and failure recovery under load.", "docs/FEEDBACK-STRESS-TEST.md"],
+            ["40 attacks, 0 broke", "Linkability, forged proofs, double-spend races and settlement front-running tried against the submitted system; 7 documented limits reproduced.", "docs/FEEDBACK-ATTACK-TEST.md"],
+          ].map(([title, body, doc]) => (
+            <div className="card" key={title}>
+              <h3>{title}</h3>
+              <p className="muted">{body}</p>
+              <p>
+                <a href={`${GITHUB_URL}/blob/main/${doc}`} target="_blank" rel="noreferrer">
+                  Read the report
+                </a>
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="problem">
         <h2 id="problem">The problem: x402 payments are a public trail</h2>
         <p className="sub">

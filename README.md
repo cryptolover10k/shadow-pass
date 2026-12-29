@@ -29,8 +29,8 @@ the payment is a Groth16 proof, and batched on-chain settlement.
 **Live on Stellar testnet now.** Pool
 [`CDP6VC5I…WUABME`](https://stellar.expert/explorer/testnet/contract/CDP6VC5IKUSUZHBKZRSDS6LXIXQDM666ZANUHINW2CMBJUWCODWUABME)
 (0.1 XLM/ticket, seeded with 240 tickets so early spenders hide among
-many): 2,517 tickets deposited, 449 redeemed, **2,068 nominally
-unspent tickets** when I re-checked on 2026-12-28 with
+many): 2,745 tickets deposited, 496 redeemed, **2,249 nominally
+unspent tickets** when I re-checked on 2026-12-29 with
 [`npm run verify:evidence`](evidence/README.md) — nominal, because
 that count includes the 240 seed tickets and test tickets whose
 secrets were discarded; the effective set hiding a real spender is
@@ -118,15 +118,18 @@ Each finding links to its data and to the check that re-reads it.
    double-spend redeem is rejected by the nullifier check (contract
    error #12, recorded in `deployments/testnet.json`).
    [Scenario #17](docs/test-report-50.md#the-51-scenarios)
-4. **51 scenarios 51/51, then 100 harder scenarios 100/100, then a
-   48-case stress test.** Buying 1/10/32/33/100/128 tickets, backup
-   export/import, replay/tamper/wrong-merchant/unknown-root
-   rejection, concurrent spends, settlement backlogs, privacy
-   inspection of payload/queue/settlement tx, production smoke, and
-   a simulated aged-out RPC window — all against the live pool.
+4. **51 scenarios 51/51, 100 harder scenarios 100/100, a 48-case
+   stress test, then 40 attacks trying to break it — 33 held, 7
+   documented limits reproduced, 0 broke.** Linkability inspection,
+   forged/mutated proofs, concurrent double-spend (exactly 1 of 10
+   served), settlement front-running (a copied proof cannot be
+   redeemed to an attacker — the contract recomputes the merchant
+   binding), pool-drain attempts, malicious merchant/snapshot/RPC —
+   all against local merchants and the live pool.
    [Test report](docs/test-report-50.md) ·
    [100 scenarios](docs/FEEDBACK-100-SCENARIOS.md) ·
-   [stress test](docs/FEEDBACK-STRESS-TEST.md)
+   [stress test](docs/FEEDBACK-STRESS-TEST.md) ·
+   [attack test](docs/FEEDBACK-ATTACK-TEST.md)
 5. **The anonymity set is real and disclosed.** The pool was seeded
    with 240 tickets from 12 accounts whose secrets I discarded, so
    seed tickets are unspendable by design and only exist to hide
@@ -165,15 +168,15 @@ linked reports. Timings and fees vary slightly per run.
 
 | What | Measured |
 | --- | --- |
-| Pool (re-checked 2026-12-28) | **2,517 deposited, 449 redeemed, 2,068 nominally unspent** (includes 240 seed + discarded-secret test tickets; effective anonymity set is smaller); denomination 0.1 XLM, depth 20 |
+| Pool (re-checked 2026-12-29) | **2,745 deposited, 496 redeemed, 2,249 nominally unspent** (includes 240 seed + discarded-secret test tickets; effective anonymity set is smaller); denomination 0.1 XLM, depth 20 |
 | Proving a ticket spend (depth 20, 5,388 constraints) | **median 2,340ms** in Node (min 2,124 / max 6,374, n=34, 2026-12-17); 2.2–3.0s in the browser |
 | Merchant proof verification (off-chain) | **31–64ms** single-request after boot warm-up (first cold production check was 4,994ms; warm-up fixed it); under 24 concurrent pre-proved requests, latency p50 was 3,309ms (2026-12-23 stress) — milliseconds is a single-request figure |
 | Settlement batch | up to **3 proofs/tx** (~101.7M simulated instructions at 3, against the 100M cap — measured, so the cap is 3); fees 101,647 stroops (batch of 1) to 282,693 (batch of 3) on 2026-12-17, and 144,545 to 409,930 on 2026-12-21 — ≈0.0094–0.0137 XLM per proof, ≈9.4–13.7% of a 0.1 XLM ticket (network fees move; both measurements dated) |
 | Deposit | up to **32 tickets/tx** (Poseidon insert cost); clients chunk larger buys automatically |
-| Scenario harnesses | **51/51** (2026-12-17, [report](docs/test-report-50.md)), **100/100** after fixing the 6 findings from a 94/100 first run (2026-12-21, [feedback](docs/FEEDBACK-100-SCENARIOS.md)), **48-case stress test** load/concurrency/privacy (2026-12-23, [feedback](docs/FEEDBACK-STRESS-TEST.md)) |
+| Scenario harnesses | **51/51** (2026-12-17, [report](docs/test-report-50.md)), **100/100** after fixing the 6 findings from a 94/100 first run (2026-12-21, [feedback](docs/FEEDBACK-100-SCENARIOS.md)), **48-case stress test** load/concurrency/privacy (2026-12-23, [feedback](docs/FEEDBACK-STRESS-TEST.md)), **40 attacks: 33 held / 7 documented limits / 0 broke** (2026-12-28, [feedback](docs/FEEDBACK-ATTACK-TEST.md)) |
 | Test suites | **47/47** root (`npm test`), **8/8** web, **17/17** pool contract (`cargo test`, in CI) — 72 total |
-| Evidence re-check | **25 passed, 0 failed** (2026-12-28; first run 2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
-| Leaf snapshot | 2,514 leaves at last refresh (generated 2026-12-27 by the daily Action; re-checked 2026-12-28), root-verified, refreshed daily by GitHub Action — `generatedAt` advances daily even with no new deposits, so freshness proves the Action is alive (bot commit → Vercel deploy proven 2026-12-17) |
+| Evidence re-check | **25 passed, 0 failed** (2026-12-29; first run 2026-12-18) — [`npm run verify:evidence`](evidence/README.md) re-reads pool, snapshot, recorded txs, merchant and live site from public sources, no keys |
+| Leaf snapshot | 2,745 leaves at last refresh (generated 2026-12-29 by the daily Action; re-checked 2026-12-29), root-verified, refreshed daily by GitHub Action — `generatedAt` advances daily even with no new deposits, so freshness proves the Action is alive (bot commit → Vercel deploy proven 2026-12-17) |
 
 ### Check it yourself in 90 seconds
 
@@ -194,12 +197,15 @@ linked reports. Timings and fees vary slightly per run.
 
 ### For the judges
 
-| Judged on | Where to see it |
+Scored on the official criteria — working product 30, innovation 25,
+market fit 25, code quality 20:
+
+| Criterion | Where to see it |
 | --- | --- |
-| **Execution:** a working product, end to end | Live app + production merchant; recorded current-pool deposit → 3 paid questions → settlement batch ([`c5bb138b…`](https://stellar.expert/explorer/testnet/tx/c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0) → [`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1)); 100/100 scenarios, 48-case stress test |
-| **Integration:** Stellar does real work | BN254 Groth16 verification and Poseidon Merkle tree inside the Soroban pool; SAC transfers; deposit events + snapshot sync; x402 v2 scheme. Nothing about the privacy claim is off-chain theatre — the contract re-verifies every proof before paying |
-| **Usefulness:** a problem real users have | x402 makes agent payments public by default; ShadowPass removes the payer trail while keeping per-request pricing. Client/server SDKs drop into an Express API and a `fetch` call |
-| **Craft:** readable code, working demo, documentation | CI green on every push (contracts + JS + web build); [100 findings](docs/findings.md); evidence script anyone can run; honest limits below, including what is unverified |
+| **Working product — 30.** Does it build, run and do what the README says? | Live app + production merchant, nothing to install; recorded current-pool deposit → 3 paid questions → settlement batch ([`c5bb138b…`](https://stellar.expert/explorer/testnet/tx/c5bb138b75e49824a365fa5bdcee6e9c5766f15f0c4903244854f5735ca671e0) → [`d37711ca…`](https://stellar.expert/explorer/testnet/tx/d37711ca107387753a2a48b13c01e218879a44dce35ac505470d9c95935b04b1)); 100/100 scenarios, 48/48 stress, 40 attacks 0 broke; `npm run verify:evidence` re-checks the numbers in 90 seconds |
+| **Innovation — 25.** New for Stellar, or a real twist? | x402 agent payments are public by default; ShadowPass makes the payment a Groth16 proof instead of a wallet transfer, verified again inside the Soroban pool (BN254 + Poseidon host functions) before payout. A copied proof cannot be front-run to another merchant — tested |
+| **Market fit — 25.** Who is it for, would they use it? | AI agents and APIs paying per request where the payer trail itself is sensitive (health, legal, trading data). Client SDK pays 402s from a `fetch` wrapper; server SDK is Express middleware — an API adds anonymous per-request pricing without accounts or API keys |
+| **Code quality — 20.** Would another developer trust it? | CI green on every push (contracts + JS + web build), 72 tests, typed SDKs with READMEs, [100 findings](docs/findings.md), evidence script anyone can run, honest limits below including what is unverified (Freighter) |
 
 ### How it runs
 
@@ -384,7 +390,7 @@ findings: [docs/findings.md](docs/findings.md).
 - **Not audited.** Testnet only, no real funds.
 - **The demo API's answers are canned,** not medical advice.
 
-## Run it yourself
+## How to run
 
 ```bash
 npm install
