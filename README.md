@@ -48,6 +48,14 @@ smaller, as disclosed below. A recorded batch of
 Testnet only, not audited, no real funds. The demo API's answers are
 canned demo content with a disclaimer, not medical advice.
 
+### Who it's for
+
+AI agents and APIs paying per request where the payer trail itself is
+sensitive — health, legal, trading data. The client SDK pays 402s
+automatically from a `fetch` wrapper; the server SDK is Express
+middleware, so an API adds anonymous per-request pricing without
+accounts or API keys.
+
 <table>
 <tr>
 <td><img src="docs/screenshots/fix2-live-demo-receipt.png" width="300" alt="Live demo: a question answered, receipt line 'Paid 0.1 XLM with a ticket, payer hidden', What-the-API-saw panel showing payer Unknown"></td>
